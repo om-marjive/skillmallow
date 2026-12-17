@@ -146,6 +146,21 @@ pub(super) fn lookup(
             return result;
         }
     }
+    if let Some(receipt) = read_text(&real.join(".skillmallow.json"), 8192)
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+    {
+        if let (Some(source), Some(commit)) =
+            (receipt["source"].as_str(), receipt["commit"].as_str())
+        {
+            if crate::marketplace::valid_source(source) && crate::install::revision(commit) {
+                result.url = Some(format!("https://github.com/{source}"));
+                result.evidence = "SkillMallow receipt";
+                result.revision = Some(commit.to_string());
+                return result;
+            }
+        }
+    }
     // Scope the user installer lock to its actual shared directory. An unrelated
     // folder with the same name must never inherit this source.
     if let Some(entry) = lock.get(&real) {

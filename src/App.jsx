@@ -4,6 +4,7 @@ import {duplicates, conflicts, forAgent, linkFindings} from './checks.mjs'
 import Sources from './Sources'
 import SkillLocation from './SkillLocation'
 import Marketplace from './Marketplace'
+import SkillActions from './SkillActions'
 import {DiskUsage, StorageBar} from './DiskUsage'
 import {diskLabel, storageMeter, storageView} from './storage.mjs'
 import { agents, library, filtered, withSources, orderedLocations } from './inventory.mjs'
@@ -112,7 +113,7 @@ function AgentTabs({items,agent,choose}){
   </nav>
 }
 
-export default function App({demo,scan,checkSource,openSkill,fetchBoard,openRepo,initial={},remember,restore}) {
+export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,openRepo,initial={},remember,restore}) {
   const [data,setData]=useState(demo||{records:[],warnings:[]})
   const [state,setState]=useState({...prefs,...initial})
   const [links,setLinks]=useState(()=>{
@@ -187,13 +188,15 @@ export default function App({demo,scan,checkSource,openSkill,fetchBoard,openRepo
   }
   const toggle=key=>change({stars:stars.includes(key)?stars.filter(k=>k!==key):[...stars,key]})
   const load=async(initialLoad)=>{
-    scanNumber.current++;setStatuses({});setScanning(true); setMessage(''); setError('')
+    const generation=++scanNumber.current;setStatuses({});setScanning(true); setMessage(''); setError('')
     try {
       const next=await scan()
+      if(generation!==scanNumber.current)return false
       setData(next)
       if(!initialLoad)setMessage('Scan complete')
-    } catch(err) { setError(String(err)) }
-    finally { setScanning(false) }
+      return true
+    } catch(err) { if(generation===scanNumber.current)setError(String(err)); return false }
+    finally { if(generation===scanNumber.current)setScanning(false) }
   }
   useEffect(()=>{if(scan)load(true)},[])
   useEffect(()=>restore?.(saved=>setState({...prefs,...saved})),[restore])
@@ -234,6 +237,7 @@ export default function App({demo,scan,checkSource,openSkill,fetchBoard,openRepo
     return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('pointerdown',outside)}
   })
   return <div className={'ss-window '+(scan?'ss-native':'ss-preview')} ref={view}>
+    <SkillActions api={manager} reload={()=>load(true)}>
     <header className="ss-sky">
       {scan&&<div className="ss-drag" data-tauri-drag-region=""/>}
       <div className="ss-mast">
@@ -310,5 +314,6 @@ export default function App({demo,scan,checkSource,openSkill,fetchBoard,openRepo
         </>}
       </div>
     </main>
+    </SkillActions>
   </div>
 }

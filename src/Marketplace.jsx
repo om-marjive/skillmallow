@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Artwork,Icon} from './Icons'
+import {InstallButton} from './SkillActions'
 import {cachedBoard,catalogRanking,fresh,githubResults,groupBoard,cloneUrl,installedKeys,loadBoard,rankBoard,repoUrl,searchBoard} from './market.mjs'
 
 const fmt=new Intl.NumberFormat('en-US')
@@ -60,7 +61,8 @@ function InLibrary({count}) {
 function Skill({row,installed}) {
   return <li className="ss-repo-skill">
     <span className="ss-skill-name">{row.slug}{installed&&<InLibrary/>}</span>
-    <span className="ss-skill-installs" title={'Install rank #'+row.rank}>{fmt.format(row.installs)} installs</span>
+    <span className="ss-install-actions"><span className="ss-skill-installs" title={'Install rank #'+row.rank}>{fmt.format(row.installs)} installs</span>
+      <InstallButton source={row.source} slug={row.slug} installed={installed}/></span>
   </li>
 }
 
@@ -86,6 +88,7 @@ function SkillNames({source,fetchBoard,inLibrary,github}) {
     <ul className="ss-repo-skills" aria-label={'Skills in '+source}>
       {names.slice(0,limit).map(slug=><li className="ss-repo-skill" key={slug}>
         <span className="ss-skill-name">{slug}{inLibrary({slug})&&<InLibrary/>}</span>
+        <InstallButton source={source} slug={slug} installed={inLibrary({slug})}/>
       </li>)}
     </ul>
     {limit<names.length&&<button className="ss-repo-more" onClick={()=>setLimit(n=>n+24)}>

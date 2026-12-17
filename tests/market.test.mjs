@@ -247,3 +247,11 @@ test('reject invalid GitHub search rows before rendering repository actions',()=
   assert.throws(()=>githubResults({items:[]}))
   assert.throws(()=>githubResults(Array(101).fill(repo)))
 })
+
+test('an installed skill can have a different display name and repository folder',()=>{
+  const keys=installedKeys([{locations:[{name:'Review code',path:'~/.claude/skills/review/SKILL.md',
+    origin:{url:'https://github.com/org/skills'}}]}])
+  assert.ok(keys.has('org/skills/review'))
+  assert.ok(keys.has('org/skills/review code'))
+  assert.ok(!keys.has('org/other/review'))
+})

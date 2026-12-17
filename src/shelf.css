@@ -487,3 +487,42 @@
 .ss-market-kind button { height:31px; border-radius:16px; padding:0 13px; font-size:14px }
 .ss-app-details { display:grid; gap:7px; padding:10px 0 }
 .ss-app-details p { font-size:14px; color:var(--ss-ink) }
+
+/* Installation review stays in the window's native dialog layer. */
+.ss-install-actions,.ss-repo-skill .ss-install,.ss-manage header,.ss-manage footer,.ss-choices :is(label,button),.ss-action-notice {
+  display:flex; align-items:center; gap:10px;
+}
+.ss-repo-skill .ss-install { font-weight:720; gap:6px; color:var(--ss-on); background:var(--ss-white); border:1px solid var(--ss-line); border-radius:10px; padding:7px 11px; white-space:nowrap }
+.ss-repo-skill .ss-install:hover { color:var(--ss-inverse); background:var(--ss-on) }
+.ss-manage { width:min(475px,92vw); max-height:88vh; background:var(--ss-paper); color:var(--ss-ink); border:1px solid var(--ss-line); border-radius:24px; overflow:hidden; padding:0; box-shadow:0 28px 95px #21103646; font-size:15px }
+.ss-manage[open] { display:flex; flex-direction:column; animation:ss-rise .18s ease }
+.ss-manage::backdrop { background:#17092766; backdrop-filter:blur(5px) }
+.ss-manage header,.ss-manage footer { flex:none; padding:14px 22px; justify-content:space-between }
+.ss-manage header { background:var(--ss-gold); color:var(--ss-purple) }
+.ss-manage header h2 { font-size:21px; font-weight:790; letter-spacing:-.035em }
+.ss-manage header button { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#ffffff65 }
+.ss-manage-body { overflow:auto; padding:20px 22px; overscroll-behavior:contain; overflow-wrap:anywhere }
+.ss-review-title { display:grid; gap:3px; margin-bottom:14px }
+.ss-review-title strong { font-size:19px }
+.ss-review-title span,.ss-manage-body p { font-size:14px; color:var(--ss-muted); line-height:1.45 }
+.ss-manage-body details { background:var(--ss-quiet); border-radius:12px; margin:5px 0; overflow:hidden }
+.ss-manage-body summary { padding:10px 13px; font-weight:670; font-size:14px }
+.ss-manage-body pre,.ss-manage-body code { font:12px/1.5 ui-monospace,monospace; white-space:pre-wrap; user-select:text; -webkit-user-select:text }
+.ss-manage-body pre { padding:0 14px 12px; margin:0; max-height:210px; overflow:auto }
+.ss-choices { display:grid; gap:6px; padding:0; margin:17px 0 13px; min-width:0; border:none }
+.ss-choices legend,.ss-choices h3 { font-size:15px; font-weight:740; padding-bottom:8px }
+.ss-choices label,.ss-choices button { padding:10px 12px; background:var(--ss-white); border:1px solid var(--ss-line); border-radius:13px; cursor:pointer }
+.ss-choices button { justify-content:space-between }
+.ss-choices label:has(:checked) { border-color:var(--ss-on); box-shadow:inset 0 0 0 1px var(--ss-on) }
+.ss-choices label[data-disabled=true] { background:var(--ss-quiet); color:var(--ss-muted); cursor:default }
+.ss-choices input { appearance:auto; flex:none; width:16px; height:16px; accent-color:var(--ss-on) }
+.ss-choices code,.ss-choices small { display:block; color:var(--ss-muted); margin-top:2px }
+.ss-manage footer { justify-content:flex-end; border-top:1px solid var(--ss-line) }
+.ss-manage footer button { font-size:15px; font-weight:720; padding:11px 19px; border-radius:13px }
+.ss-manage footer .ss-primary { background:var(--ss-on); color:var(--ss-inverse) }
+.ss-manage button:disabled { opacity:.48; cursor:default }
+.ss-action-notice { position:fixed; z-index:20; bottom:26px; left:50%; transform:translateX(-50%); padding:12px 20px; background:var(--ss-on); color:var(--ss-inverse); border-radius:18px; font-weight:690; font-size:15px; box-shadow:0 7px 20px #26103a26; overflow-wrap:anywhere }
+.ss-manage .ss-action-error { color:light-dark(#9c2434,#ffaac1) }
+@container shelf (max-width: 610px) {
+  .ss-install-actions { flex-direction:column-reverse; gap:4px }
+}

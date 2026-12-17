@@ -18,6 +18,10 @@ if(isTauri()){
     if(ranking==='members')return invoke('marketplace_members',{source})
     return invoke('marketplace',{ranking})
   }
+  const manager={
+    review:(source,slug,folder)=>invoke('review_install',{source,slug,folder}),
+    install:(id,agent)=>invoke('install_skill',{id,agent})
+  }
   const openSkill=(id,action)=>invoke('open_skill',{id,action})
   const openRepo=source=>invoke('open_repo',{source})
   let initial={}
@@ -25,7 +29,7 @@ if(isTauri()){
   const remember=({stars,layout,builtIns,largest})=>{
     try { localStorage.setItem('ss-prefs',JSON.stringify({stars,layout,builtIns,largest})) } catch {}
   }
-  app.render(<App scan={scan} fetchBoard={fetchBoard} openRepo={openRepo} openSkill={openSkill} checkSource={url=>invoke('check_source',{url})} initial={initial} remember={remember}/>)
+  app.render(<App manager={manager} scan={scan} fetchBoard={fetchBoard} openRepo={openRepo} openSkill={openSkill} checkSource={url=>invoke('check_source',{url})} initial={initial} remember={remember}/>)
 } else {
   import('./demo.mjs').then(({demo})=>app.render(<App demo={demo}/>))
 }

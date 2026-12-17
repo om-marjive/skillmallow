@@ -1,9 +1,20 @@
+mod install;
 mod inventory;
 mod marketplace;
 mod source_check;
 
 use inventory::access::{Action, Targets};
-use std::sync::Mutex;
+use std::{
+    path::{Path, PathBuf},
+    sync::Mutex,
+};
+
+fn config_root(home: &Path, key: &str, fallback: &str) -> PathBuf {
+    std::env::var_os(key)
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| home.join(fallback))
+}
 
 type Locations = Mutex<Targets>;
 
@@ -13,16 +24,10 @@ async fn scan_skills(
 ) -> Result<inventory::Inventory, String> {
     let mut inventory = tauri::async_runtime::spawn_blocking(|| {
         let home = std::env::home_dir().ok_or("Cannot locate the home directory")?;
-        let config = |key, fallback| {
-            std::env::var_os(key)
-                .map(std::path::PathBuf::from)
-                .filter(|p| p.is_absolute())
-                .unwrap_or_else(|| home.join(fallback))
-        };
         Ok::<_, String>(inventory::scan(
             &home,
-            &config("CODEX_HOME", ".codex"),
-            &config("CLAUDE_CONFIG_DIR", ".claude"),
+            &config_root(&home, "CODEX_HOME", ".codex"),
+            &config_root(&home, "CLAUDE_CONFIG_DIR", ".claude"),
         ))
     })
     .await
@@ -50,8 +55,11 @@ async fn open_skill(
 fn main() {
     tauri::Builder::default()
         .manage(Locations::default())
+        .manage(install::Pending::default())
         .invoke_handler(tauri::generate_handler![
             scan_skills,
+            install::review_install,
+            install::install_skill,
             open_skill,
             marketplace::marketplace,
             marketplace::open_repo,

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>See which skills your coding agents share and where their copies differ.</strong><br>
-  A read-only macOS library for Codex, Claude Code, Antigravity and OpenBot.
+  A macOS skill manager for Codex, Claude Code, Antigravity and OpenBot.
 </p>
 
 <p align="center">
@@ -72,12 +72,14 @@ Browse the Global Top 30 and the 30-day or 24-hour trends. Typing filters the cu
 
 ![The dark Marketplace view groups sample GitHub projects by repository with stars, Copy repo and GitHub buttons](docs/images/market.png)
 
-Expand a skill repository to see its skill names. **Copy repo** copies the HTTPS clone link ending in `.git`. **GitHub ↗** opens the project in your browser. [Ranking sources and search limits](docs/guide.md#marketplace)
+Expand a repository in **Skills** and choose **Install** beside a skill. Review the instructions, included files and destination, then confirm. [How skill installation works](docs/guide.md#install-a-skill)
+
+**Copy repo** copies the HTTPS clone link ending in `.git`. **GitHub ↗** opens the project in your browser. [Ranking sources and search limits](docs/guide.md#marketplace)
 
 ## Privacy
 
-- **On your Mac** — SkillMallow reads local skill files and OpenBot workspace metadata. It keeps the inventory on your device and never runs skill instructions, installs packages for agents or deletes their files.
-- **Online** — Opening Marketplace can fetch public rankings. Submitting a search sends the query or repository name to GitHub. **Check URL** contacts the displayed source host only when you select it. [Network activity and stored data](SECURITY.md#data-handling)
+- **On your Mac** — SkillMallow reads local skill files and OpenBot workspace metadata. Scans keep the inventory on your device. Installation writes only after confirmation. SkillMallow never runs downloaded instructions or scripts.
+- **Online** — Opening Marketplace can fetch public rankings. Submitting a search sends the query or repository name to GitHub. Reviewing and installing a skill fetches its files from GitHub. **Check URL** contacts the displayed source host only when you select it. [Network activity and stored data](SECURITY.md#data-handling)
 
 ## Project notes
 

@@ -2,6 +2,10 @@
 
 [Back to SkillMallow](README.md)
 
+## Unreleased
+
+- Install individual public GitHub skills from Marketplace after reviewing the instructions, files and destination.
+
 ## v0.13.0
 
 - Added an Apple silicon DMG with a Retina background and drag-to-Applications installation.

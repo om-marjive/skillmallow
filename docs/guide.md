@@ -43,11 +43,24 @@ Expand a ranked repo to see its listed skills. Install counts cover the first ba
 
 Select **GitHub ↗** beside **Copy repo** on any skill or app to open the repository in your default browser. On narrow windows, use the **↗** button. Your search and ranking stay in place. For example, Hallmark opens at `https://github.com/Nutlope/hallmark`.
 
-**Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. SkillMallow never runs an install command or changes your agents.
+**Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. Copying a link leaves your agents unchanged.
 
 Marketplace caches public rankings for 15 minutes. **Refresh** requests fresh data. Global and monthly skills share one dated snapshot. Daily skills use public GitHub repository lookups. App rankings are cached separately for each period. If a feed fails, the last saved ranking appears with its timestamp when available. The browser preview uses sample data.
 
 GitHub receives the submitted name or owner and repository. Switching between Skills and Apps during a GitHub search repeats the lookup for the selected view. SkillMallow keeps search results in memory and never sends your local inventory or account token. Anonymous GitHub requests are subject to rate limits.
+
+## Install a skill
+
+In **Marketplace → Skills**, expand a listed repository or search by GitHub URL. Choose **Install** on one skill. If more than one folder matches, select the exact folder. Check the repository, commit, SKILL.md and files before you select a destination and confirm. Skills can influence agent behavior and may include executable scripts.
+
+- **Shared** writes to `~/.agents/skills` for Codex and OpenBot. Antigravity and other compatible tools can also see this folder.
+- **Codex** uses the personal skills folder under `CODEX_HOME` (default `~/.codex/skills`). Use Shared for agents that only discover the common location.
+- **Claude Code** uses the personal skills folder under `CLAUDE_CONFIG_DIR` (default `~/.claude/skills`).
+- **Antigravity** uses `~/.gemini/config/skills`.
+
+SkillMallow downloads regular, non-hidden files from the selected folder at the reviewed commit, adds a local source receipt and rescans. **Install elsewhere** offers other destinations. Existing folders and links are never overwritten. Restart your agent if it does not detect the new skill automatically.
+
+Limits include 96 files, 4 MiB per file, 1 MiB for SKILL.md and 16 MiB total. Truncated trees, missing or invalid manifests, unsafe paths, links, submodules and nested skills can prevent installation. The Apps view only offers repository links.
 
 ## Opening a specific installation
 
@@ -79,7 +92,7 @@ Expand a finding to compare versions, source links, paths and the first ten char
 
 ## Track a skill’s source
 
-Open a skill and look under **Source**. A link can come from an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage can point to the upstream project without identifying the exact download. SkillMallow never infers an origin from an unrelated URL in the instruction text.
+Open a skill and look under **Source**. A link can come from a local SkillMallow receipt, an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage can point to the upstream project without identifying the exact download. SkillMallow never infers an origin from an unrelated URL in the instruction text.
 
 If there is no recorded link, choose **Filters → Missing source link** and open a skill. **Add source link** saves an HTTPS repository or website on this Mac. Use a canonical address without credentials, a query or a fragment. A custom link is marked **Saved by you**. Removing it restores the detected source. The app never contacts these URLs during a scan.
 
@@ -100,7 +113,7 @@ Cards group SKILL.md files by the SHA-256 hash of their contents. Two separate O
 
 The OpenBot adapter targets the 0.91.1 database format. When the database has no journal files, the scanner checks its size and modification time before and after a read-only query. Active databases use normal read-only SQLite access so the WAL remains visible.
 
-The scanner discovers direct child skill directories and reads regular SKILL.md files up to 1 MiB. It skips arbitrary project folders, plugin caches, cloud accounts and archived bundles. Packed skills with additional folders may appear separately. Stars are associated with file content and may need to be reapplied after an update. The app stores stars, layout, sort order, source links and the built-in preference locally, outside the repository. It never executes skill text or edits agents.
+The scanner discovers direct child skill directories and reads regular SKILL.md files up to 1 MiB. It skips arbitrary project folders, plugin caches, cloud accounts and archived bundles. Packed skills with additional folders may appear separately. Stars are associated with file content and may need to be reapplied after an update. The app stores stars, layout, sort order, source links and the built-in preference locally, outside the repository. Scanning never executes skill text or edits agents.
 
 ## Development
 

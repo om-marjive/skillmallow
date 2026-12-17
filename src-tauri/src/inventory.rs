@@ -83,7 +83,7 @@ struct Location<'a> {
     assignment: Option<(&'a str, &'a Assignment)>,
 }
 
-fn label(home: &Path, file: &Path) -> String {
+pub(crate) fn label(home: &Path, file: &Path) -> String {
     file.strip_prefix(home)
         .map(|p| format!("~/{}", p.display()))
         .unwrap_or_else(|_| file.display().to_string())
@@ -164,6 +164,11 @@ fn declared_version(yaml: &str, extra: &serde_json::Value) -> Option<String> {
             version_label(nested)
         }
     })
+}
+
+pub(crate) fn manifest_name(text: &str) -> Option<String> {
+    let (header, _) = parse_skill(&text.replace("\r\n", "\n"));
+    (!header.name.trim().is_empty()).then(|| header.name.trim().to_owned())
 }
 
 fn parse_skill(text: &str) -> (Header, &str) {

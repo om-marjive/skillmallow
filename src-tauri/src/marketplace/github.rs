@@ -74,7 +74,7 @@ fn parse(input: &str) -> Result<Query<'_>, &'static str> {
     Ok(Query::Repo(source))
 }
 
-fn get<T: DeserializeOwned>(path: &str) -> Result<T, &'static str> {
+pub(crate) fn get<T: DeserializeOwned>(path: &str) -> Result<T, &'static str> {
     let (code, data) = request(&format!("{API}{path}"), "14").map_err(|err| {
         if err == super::INVALID {
             "GitHub returned too much data to display."

@@ -40,7 +40,7 @@ pub struct Listing {
     stars: Option<u64>,
 }
 
-fn valid_source(source: &str) -> bool {
+pub(crate) fn valid_source(source: &str) -> bool {
     let Some((owner, repo)) = source.split_once('/') else {
         return false;
     };
@@ -162,7 +162,7 @@ fn download(url: &str, timeout: &str) -> Result<Vec<u8>, &'static str> {
     }
 }
 
-fn request(url: &str, timeout: &str) -> Result<(u16, Vec<u8>), &'static str> {
+pub(crate) fn request(url: &str, timeout: &str) -> Result<(u16, Vec<u8>), &'static str> {
     let mut child = Command::new("/usr/bin/curl")
         .args([
             "--disable",

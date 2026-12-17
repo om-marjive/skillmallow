@@ -16,10 +16,15 @@ Use a minimal example with fictional skills. Remove usernames, home directories,
 | Save preferences or a source | The app stores stars, layout, sort order, built-in visibility and custom URLs locally. Avoid putting secrets in saved links. |
 | Browse Marketplace | The selected ranking can contact The Skill Leaderboard, skills.sh, OSS Today and GitHub for public data. The app caches rankings locally. |
 | Search GitHub | GitHub receives the submitted text or the owner and repository. Switching categories during an active search can repeat it. Expanding a result can request the repository’s public file list. |
+| Review and install a skill | SkillMallow requests a public repository revision, file tree and SKILL.md from GitHub. Confirmation downloads the remaining public files from raw.githubusercontent.com at the same revision. It stages the files locally and refuses to replace an existing destination. |
 | Check URL | The selected host receives an anonymous HTTPS request for the displayed URL. Access restrictions can make a working link look unavailable. |
 | Open or copy | The selected page opens in your default browser. Copied URLs and paths go to the system clipboard. Your browser, clipboard manager or sync settings may retain them. |
 
 Keep credentials and private queries out of online searches. Remote services receive ordinary request metadata such as the requester’s IP address. The app does not upload your local inventory to rank repositories.
+
+## Third-party skills
+
+Review the source and file list before installing. A listed repository or local source receipt is not an endorsement. SkillMallow does not execute downloaded files, but an agent may use them. Do not grant a skill access to sensitive information or commands you do not trust.
 
 ## Opening SkillMallow on macOS
 

@@ -67,7 +67,12 @@ export function installedKeys(items) {
   const keys=new Set()
   for(const item of items)for(const loc of item.locations) {
     const repo=/^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/([^/]+\/[^/]+)/i.exec(loc.origin?.url||'')
-    if(repo)keys.add(repo[1].replace(/\.git$/i,'').toLowerCase()+'/'+loc.name.trim().toLowerCase())
+    if(repo) {
+      const prefix=repo[1].replace(/\.git$/i,'').toLowerCase()+'/'
+      keys.add(prefix+loc.name.trim().toLowerCase())
+      const folder=loc.path?.split('/').at(-2)
+      if(folder)keys.add(prefix+folder.toLowerCase())
+    }
   }
   return keys
 }

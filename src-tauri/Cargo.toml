@@ -3,7 +3,7 @@ name = "skillmallow"
 version = "0.13.0"
 edition = "2021"
 license = "MIT"
-description = "Read-only desktop library for local AI agent skills"
+description = "Desktop manager for local AI agent skills"
 
 [build-dependencies]
 tauri-build = { version = "2.6.3", features = [] }
@@ -19,8 +19,6 @@ libc = "0.2"
 percent-encoding = "2"
 pulldown-cmark = { version = "0.13", default-features = false }
 serde-saphyr = "3.1"
-
-[dev-dependencies]
 tempfile = "3"
 
 [features]
