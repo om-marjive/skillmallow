@@ -1,11 +1,12 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Artwork,Icon} from './Icons'
-import {cachedBoard,fresh,installedKeys,installText,loadBoard,searchBoard} from './market.mjs'
+import {cachedBoard,fresh,installedKeys,installText,loadBoard,rankBoard,searchBoard} from './market.mjs'
 
 const fmt=new Intl.NumberFormat('en-US')
 const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 
-function Listing({row,installed}) {
+function Listing({row,installed,byStars}) {
+  const rank=byStars?row.starRank:row.rank
   const [expanded,setExpanded]=useState(false)
   const [copied,setCopied]=useState('')
   const [failed,setFailed]=useState('')
@@ -35,7 +36,7 @@ function Listing({row,installed}) {
   return <li className="ss-listing">
     <div className="ss-listing-row">
       <button className="ss-listing-name" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
-        <span className="ss-rank" data-rank={row.rank}>{row.rank}</span>
+        <span className="ss-rank" data-rank={rank}>{rank??'—'}</span>
         <Artwork name={row.slug}/>
         <span className="ss-listing-title">
           <strong>{row.slug}</strong>
@@ -43,7 +44,13 @@ function Listing({row,installed}) {
         </span>
         <Icon name="more" size={16}/>
       </button>
-      <span className="ss-installs">{fmt.format(row.installs)}<small> installs</small></span>
+      <div className="ss-market-counts" data-stars={byStars}>
+        <span className="ss-repo-stars" title={'GitHub stars for '+row.source}>
+          <Icon name="star" size={15} filled/>
+          {row.stars==null?'—':fmt.format(row.stars)}<span className="ss-sr">{row.stars==null?'Stars unavailable':' GitHub stars'}</span>
+        </span>
+        <span>{fmt.format(row.installs)} installs</span>
+      </div>
       {copyButton('repo','Copy repo')}
     </div>
     {expanded&&<div className="ss-market-details">
@@ -57,7 +64,7 @@ function Listing({row,installed}) {
   </li>
 }
 
-function Ranking({ranking,fetchBoard,sample,query,installed}) {
+function Ranking({ranking,fetchBoard,sample,query,installed,byStars,setByStars}) {
   const [board,setBoard]=useState(()=>fetchBoard?cachedBoard(ranking):{rows:sample})
   const [loading,setLoading]=useState(()=>!!fetchBoard&&!fresh(board))
   const [error,setError]=useState('')
@@ -75,8 +82,11 @@ function Ranking({ranking,fetchBoard,sample,query,installed}) {
     }).finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[attempt,fetchBoard,ranking])
-  useEffect(()=>setLimit(30),[query])
-  const rows=useMemo(()=>searchBoard(board?.rows||[],query),[board,query])
+  useEffect(()=>setLimit(30),[query,byStars])
+  const missing=board?.rows.filter(row=>row.stars==null).length||0
+  const sortStars=byStars&&missing!==board?.rows.length
+  const ranked=useMemo(()=>rankBoard(board?.rows||[],sortStars),[board,sortStars])
+  const rows=useMemo(()=>searchBoard(ranked,query),[ranked,query])
   return <>
     <div className="ss-market-meta">
       <span role="status">
@@ -85,22 +95,34 @@ function Ranking({ranking,fetchBoard,sample,query,installed}) {
         {loading?(board?' · Updating…':' · Loading rankings…'):board?.time&&
           (error?' · Last saved ':' · Fetched ')+dateFormat.format(board.time)}
       </span>
-      {fetchBoard&&<button disabled={loading} onClick={()=>setAttempt(n=>n+1)}><Icon name="refresh" size={15}/>{error?'Retry':'Refresh'}</button>}
+      <div className="ss-market-order" role="group" aria-label="Rank skills by">
+        <span>Rank by</span>
+        <button aria-pressed={sortStars} title="Total stars for each repository. Install rank breaks ties."
+          disabled={!!board&&missing===board.rows.length} onClick={()=>setByStars(true)}>
+          <Icon name="star" size={15} filled={sortStars}/>GitHub stars
+        </button>
+        <button aria-pressed={!sortStars} onClick={()=>setByStars(false)}>Installs</button>
+        {fetchBoard&&<button disabled={loading} onClick={()=>setAttempt(n=>n+1)}><Icon name="refresh" size={15}/>{error?'Retry':'Refresh'}</button>}
+      </div>
     </div>
     {error&&<p className="ss-market-error" role="alert">{error}{board?' Showing the last saved ranking.':''}</p>}
+    {!loading&&missing>0&&<p className="ss-market-missing" role="status">{missing===board.rows.length?
+      'GitHub stars unavailable. Showing install ranks until you refresh.':
+      'Star counts unavailable for '+missing+(missing===1?' skill.':' skills.')+(sortStars?' Unranked skills appear last.':'')}</p>}
     {loading&&!board&&<div className="ss-market-loading" aria-hidden="true">{[0,1,2,3].map(i=><span key={i}/>)}</div>}
     {board&&rows.length>0&&<ol className="ss-listings" aria-label={ranking==='trending'?'Trending skills in the last 24 hours':'All-time skills'}>
-      {rows.slice(0,limit).map(row=><Listing key={row.source+'/'+row.slug} row={row}
+      {rows.slice(0,limit).map(row=><Listing key={row.source+'/'+row.slug} row={row} byStars={sortStars}
         installed={installed.has((row.source+'/'+row.slug).toLowerCase())}/>)}
     </ol>}
     {board&&rows.length===0&&<p className="ss-check-empty">No matching skills in this ranking. Try another skill name or GitHub owner.</p>}
     {rows.length>limit&&<button className="ss-next" onClick={()=>setLimit(n=>n+30)}>Show {Math.min(30,rows.length-limit)} more<Icon name="more"/></button>}
-    {board&&<p className="ss-market-note">GitHub skills only. Rank numbers follow skills.sh. Select a skill to see its install command.</p>}
+    {board&&<p className="ss-market-note">{sortStars?'Skills in the same GitHub repository share its stars. Install rank breaks ties.':'Install ranks follow skills.sh.'} Select a skill to see its install command.</p>}
   </>
 }
 
 export default function Marketplace({fetchBoard,sample,items,back}) {
   const [ranking,setRanking]=useState('trending')
+  const [byStars,setByStars]=useState(true)
   const [query,setQuery]=useState('')
   const input=useRef(null)
   const installed=useMemo(()=>installedKeys(items),[items])
@@ -134,6 +156,6 @@ export default function Marketplace({fetchBoard,sample,items,back}) {
         <button aria-pressed={ranking==='all-time'} onClick={()=>setRanking('all-time')}>All time</button>
       </div>}
     </div>
-    <Ranking key={ranking} {...{ranking,fetchBoard,sample,query,installed}}/>
+    <Ranking key={ranking} {...{ranking,fetchBoard,sample,query,installed,byStars,setByStars}}/>
   </section>
 }

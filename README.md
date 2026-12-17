@@ -15,11 +15,13 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 
 ## Marketplace
 
-**Trending · 24h** and **All time** show GitHub skills from the [skills.sh trending leaderboard](https://www.skills.sh/trending) and [all-time leaderboard](https://www.skills.sh/). The app reads the first batch of each public ranking, keeps the original rank numbers and skips unsupported sources. Counts reflect reported installs. Searches run locally within the selected ranking. **In library** means a visible local skill matches both the name and GitHub repository.
+**Trending · 24h** and **All time** choose the set of skills from the [skills.sh trending leaderboard](https://www.skills.sh/trending) or [all-time leaderboard](https://www.skills.sh/). The app reads the first batch of each public ranking and skips unsupported sources. Searches run locally within the selected ranking. **In library** means a visible local skill matches both the name and GitHub repository.
+
+**GitHub stars** ranks the selected set by total repository stars, highest first. Skills in one repository share its count. Install rank breaks ties. The 24-hour window applies to which skills are trending. Stars are lifetime totals. Select **Installs** to return to the original skills.sh ranks. Search preserves the rank of each match. An unavailable star count appears as a dash and sorts below zero. If no counts are available, the app uses the last saved ranking or falls back to installs.
 
 **Copy repo** copies the HTTPS GitHub URL. Select a skill name to see its URL and **Copy command** for the [skills CLI](https://github.com/vercel-labs/skills). The command selects the named skill from the repository with `--skill`. Review the source and check your agent’s compatibility before running anything. Skill Shelf never runs the command or installs a skill.
 
-Opening Marketplace requests just the selected public ranking when its cached copy is missing or older than 15 minutes. **Refresh** requests it immediately. Your local skill list, source links and search text stay on your Mac. If a request fails or the public page format changes, the app shows the last saved ranking with its timestamp when available. The browser preview uses sample rankings.
+Opening Marketplace fetches the selected public ranking and checks its public repository names with GitHub when cached stars are missing or the ranking is older than 15 minutes. **Refresh** fetches them immediately. The app uses anonymous GitHub requests with no account token. Your local skill list, source links and search text stay on your Mac. If a request fails or the public page format changes, the app shows the last saved ranking with its timestamp when available. The browser preview uses sample rankings.
 
 ## Opening a specific installation
 
@@ -99,8 +101,9 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 | `v0.4.0` | Storage by skill and folder |
 | `v0.5.0` | Open instructions and reveal their location in Finder |
 | `v0.6.0` | Marketplace with trending skills and repository links |
+| `v0.7.0` | Marketplace ranking by GitHub stars |
 
-To inspect the latest changes without changing the current checkout, run `git diff v0.5.0 v0.6.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+To inspect the latest changes without changing the current checkout, run `git diff v0.6.0 v0.7.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

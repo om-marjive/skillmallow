@@ -45,9 +45,9 @@ for(const loc of demo.records) {
 
 // Short, illustrative leaderboard for the offline browser preview only.
 demo.market=[
-  {rank:1,source:'vercel-labs/skills',slug:'find-skills',installs:12340},
-  {rank:2,source:'vercel-labs/agent-browser',slug:'agent-browser',installs:9870},
-  {rank:3,source:'anthropics/skills',slug:'frontend-design',installs:6430},
-  {rank:4,source:'vercel-labs/agent-skills',slug:'web-design-guidelines',installs:4280},
-  {rank:5,source:'anthropics/skills',slug:'skill-creator',installs:3860}
+  {rank:1,source:'vercel-labs/skills',slug:'find-skills',installs:12340,stars:44300},
+  {rank:2,source:'vercel-labs/agent-browser',slug:'agent-browser',installs:9870,stars:72100},
+  {rank:3,source:'anthropics/skills',slug:'frontend-design',installs:6430,stars:209100},
+  {rank:4,source:'vercel-labs/agent-skills',slug:'web-design-guidelines',installs:4280,stars:36500},
+  {rank:5,source:'anthropics/skills',slug:'skill-creator',installs:3860,stars:209100}
 ]

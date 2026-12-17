@@ -1,4 +1,5 @@
 //! Read the public leaderboard, never execute its scripts or load skill content.
+mod stars;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -33,6 +34,7 @@ pub struct Listing {
     source: String,
     slug: String,
     installs: u64,
+    stars: Option<u64>,
 }
 
 fn valid_source(source: &str) -> bool {
@@ -71,6 +73,7 @@ fn listing(row: &Value, rank: usize) -> Option<Listing> {
         source: source.to_owned(),
         slug: slug.to_owned(),
         installs,
+        stars: None,
     })
 }
 
@@ -118,8 +121,8 @@ fn parse(page: &str, ranking: Ranking) -> Result<Vec<Listing>, &'static str> {
     Err(INVALID)
 }
 
-fn fetch(ranking: Ranking) -> Result<Vec<Listing>, &'static str> {
-    // A fixed HTTPS destination, no redirects, credentials, user config or search input.
+// Both call sites construct the URL from fixed hosts and public feed data.
+fn download(url: &str, timeout: &str) -> Result<Vec<u8>, &'static str> {
     let mut child = Command::new("/usr/bin/curl")
         .args([
             "--disable",
@@ -131,9 +134,11 @@ fn fetch(ranking: Ranking) -> Result<Vec<Listing>, &'static str> {
             "--connect-timeout",
             "5",
             "--max-time",
-            "15",
+            timeout,
+            "--user-agent",
+            "Skill-Shelf-Marketplace",
             "--url",
-            ranking.url(),
+            url,
         ])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -154,7 +159,14 @@ fn fetch(ranking: Ranking) -> Result<Vec<Listing>, &'static str> {
     if !status.success() || read.is_err() {
         return Err(UNAVAILABLE);
     }
-    parse(std::str::from_utf8(&data).map_err(|_| INVALID)?, ranking)
+    Ok(data)
+}
+
+fn fetch(ranking: Ranking) -> Result<Vec<Listing>, &'static str> {
+    let data = download(ranking.url(), "15")?;
+    let mut rows = parse(std::str::from_utf8(&data).map_err(|_| INVALID)?, ranking)?;
+    stars::populate(&mut rows, |url| download(url, "8").ok());
+    Ok(rows)
 }
 
 #[tauri::command]
@@ -221,17 +233,18 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "Requests both public leaderboard pages from skills.sh"]
+    #[ignore = "Requests both public leaderboard pages and GitHub repository stars"]
     fn live_marketplace() {
         for view in [Ranking::Trending, Ranking::AllTime] {
             let results = fetch(view).unwrap();
-            assert!(!results.is_empty());
+            let known = results.iter().filter(|row| row.stars.is_some()).count();
+            let top = results.iter().max_by_key(|row| row.stars).unwrap();
+            assert!(known > 0);
             println!(
-                "{view:?}: {} GitHub skills, first {} / {}, {} installs",
+                "{view:?}: {known}/{} skills with stars, top repo {} with {} stars",
                 results.len(),
-                results[0].source,
-                results[0].slug,
-                results[0].installs
+                top.source,
+                top.stars.unwrap()
             );
         }
     }
