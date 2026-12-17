@@ -24,6 +24,7 @@ pub struct Record {
     pub name: String,
     pub description: String,
     pub hash: String,
+    file_key: Option<String>,
     pub path: String,
     pub provider: &'static str,
     pub source: &'static str,
@@ -98,6 +99,21 @@ fn read_text(path: &Path, limit: u64) -> io::Result<String> {
     Ok(text)
 }
 
+// On macOS both hard links and symlinks can expose the same file at
+// multiple paths. Keep this scan-only identity separate from saved sources.
+#[cfg(unix)]
+fn file_key(file: &Path) -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
+    let meta = fs::metadata(file).ok()?;
+    Some(format!("{}:{}", meta.dev(), meta.ino()))
+}
+#[cfg(not(unix))]
+fn file_key(file: &Path) -> Option<String> {
+    file.canonicalize()
+        .ok()
+        .map(|p| p.to_string_lossy().into_owned())
+}
+
 fn parse_skill(text: &str) -> (Header, &str) {
     let text = text.trim_start_matches('\u{feff}');
     if let Some(rest) = text.strip_prefix("---\n") {
@@ -165,6 +181,7 @@ impl Scanner<'_> {
             name: name.to_string(),
             description: description.split_whitespace().collect::<Vec<_>>().join(" "),
             hash: format!("{:x}", Sha256::digest(original.as_bytes())),
+            file_key: file_key(&file),
             path: label(self.home, &file),
             provider: loc.provider,
             source: loc.source,
@@ -543,6 +560,27 @@ mod tests {
         let changed = load();
         assert_eq!(changed.records[1].origin.key, linked.origin.key);
         assert_ne!(changed.records[1].hash, linked.hash);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_share_file_identity_but_copies_do_not() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path();
+        let base = home.join(".codex/skills");
+        fixture(&base, "a/SKILL.md", "same");
+        fixture(&base, "b/SKILL.md", "same");
+        fs::create_dir(base.join("c")).unwrap();
+        fs::hard_link(base.join("a/SKILL.md"), base.join("c/SKILL.md")).unwrap();
+        std::os::unix::fs::symlink("a", base.join("d")).unwrap();
+        let records = scan(home, &home.join(".codex"), &home.join(".claude")).records;
+        assert_eq!(records.len(), 4);
+        assert!(records
+            .iter()
+            .all(|r| r.hash == records[0].hash && r.file_key.is_some()));
+        assert_ne!(records[0].file_key, records[1].file_key);
+        assert_eq!(records[0].file_key, records[2].file_key);
+        assert_eq!(records[0].file_key, records[3].file_key);
     }
 
     #[test]

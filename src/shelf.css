@@ -280,3 +280,37 @@
 .ss-origin-form p[role=alert] { color:light-dark(#a12b2f,#ffb2aa); font-size:14px }
 .ss-origin-actions button[type=submit] { background:var(--ss-on); color:var(--ss-inverse); padding:9px 16px }
 .ss-origin-actions button:nth-child(3) { margin-left:auto }
+
+/* Library checks */
+.ss-nav,.ss-check-head,.ss-check-place { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px }
+.ss-nav .ss-tabs { min-width:0 }
+.ss-nav .ss-check-toggle { display:flex; align-items:center; justify-content:center; gap:7px; background:var(--ss-white); border:1px solid var(--ss-line); height:42px; border-radius:24px; padding:0 14px; font-weight:700; font-size:14px }
+.ss-check-toggle span,.ss-checks h2 span { font-variant-numeric:tabular-nums; padding:2px 7px; font-size:13px; border-radius:20px; background:var(--ss-quiet); color:var(--ss-ink) }
+.ss-check-toggle[aria-pressed=true],.ss-check-toggle:hover { background:var(--ss-on); color:var(--ss-inverse) }
+.ss-copy-label { display:flex; align-items:center; gap:4px; color:light-dark(#654090,#d8b8fc) }
+.ss-checks { padding-top:20px }
+.ss-check-head { margin-bottom:18px }
+.ss-check-head label { display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer }
+.ss-check-head input { appearance:auto; accent-color:#6b3d9d; width:16px; height:16px }
+.ss-checks h2 { display:flex; align-items:center; gap:10px; font-size:24px; letter-spacing:-.025em; margin-bottom:4px }
+.ss-checks p { color:var(--ss-muted); font-size:14px; line-height:1.5 }
+.ss-findings { margin-top:18px; display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
+.ss-finding,.ss-check-empty { background:var(--ss-white); border:1px solid var(--ss-line); border-radius:16px; overflow-wrap:anywhere }
+.ss-check-empty { padding:24px; text-align:center }
+.ss-finding summary { list-style:none; display:flex; align-items:center; gap:12px; padding:17px; cursor:pointer }
+.ss-finding summary::-webkit-details-marker { display:none }
+.ss-finding summary strong { flex:1; min-width:0; font-size:16px }
+.ss-finding summary span { color:var(--ss-muted); font-size:14px; font-weight:600 }
+.ss-finding[open] summary svg:last-child { transform:rotate(180deg) }
+.ss-evidence { padding:0 18px 14px; animation:ss-rise .18s ease }
+.ss-evidence h4 { margin:16px 0 4px; font-size:14px; color:var(--ss-muted) }
+.ss-check-place { padding:12px 0; border-top:1px solid var(--ss-line); font-size:14px; gap:6px }
+.ss-check-place>div { min-width:0; flex:1 1 220px }
+.ss-check-place strong,.ss-check-place button { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+.ss-check-place code { display:block; margin-top:5px; font:13px/1.5 ui-monospace,monospace; color:var(--ss-muted); user-select:all }
+.ss-check-place button { flex-wrap:nowrap; flex:none; background:var(--ss-quiet); padding:8px 12px; border-radius:12px; font-weight:650; white-space:nowrap }
+.ss-check-place button:hover { background:var(--ss-on); color:var(--ss-inverse) }
+@container shelf (min-width:691px) and (max-width:950px) {
+  .ss-nav .ss-tabs { flex:1 1 auto; gap:3px }
+  .ss-nav .ss-tabs button { gap:4px; font-size:13px; padding-inline:7px }
+}

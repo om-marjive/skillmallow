@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
+import Checks, {CheckButton} from './Checks.jsx'
+import {duplicates, forAgent} from './checks.mjs'
 import Sources from './Sources'
 import { agents, library, filtered, withSources } from './inventory.mjs'
 import { Icon, Mark, Artwork } from './Icons'
@@ -26,27 +28,28 @@ function Star({item,starred,toggle}) {
   </button>
 }
 
-function Providers({item}){
+function Providers({item,copies}){
   return <span className="ss-providers">
     {item.providers.map(id=><span key={id} className="ss-provider"><Mark id={id} size={16}/>{agents[id]}</span>)}
+    {copies>1&&<span className="ss-copy-label"><Icon name="copy" size={14}/>{copies} copies</span>}
     {item.locations.some(l=>l.disabled) && <span className="ss-disabled">{item.locations.every(l=>l.disabled)?'Disabled':'Partly disabled'}</span>}
     {item.locations.every(l=>l.source==='Built-in') && <span>Built-in</span>}
   </span>
 }
 
-function Card({item,starred,toggle,open,index}){
+function Card({item,starred,toggle,open,index,copies}){
   return <article className="ss-skill" style={{'--ss-index':Math.min(index,7)}}>
-    <button type="button" className="ss-open" aria-label={'Inspect '+item.name} onClick={e=>open(item.key,e.currentTarget)}>
+    <button type="button" className="ss-open" data-key={item.key} aria-label={'Inspect '+item.name} onClick={()=>open(item.key)}>
       <Artwork name={item.name}/>
       <span className="ss-name">{item.name}</span>
       <span className="ss-desc">{item.description||'No description in SKILL.md'}</span>
-      <Providers item={item}/>
+      <Providers item={item} copies={copies}/>
     </button>
     <Star {...{item,starred,toggle}}/>
   </article>
 }
 
-function Detail({item,back,toggle,starred,native,agent,save}) {
+function Detail({item,back,toggle,starred,native,agent,save,checking}) {
   const btn=useRef(null)
   useEffect(()=>{btn.current?.focus({preventScroll:true})},[])
   const [copied,setCopied]=useState('')
@@ -58,7 +61,7 @@ function Detail({item,back,toggle,starred,native,agent,save}) {
   useEffect(()=>{if(copied){const id=setTimeout(()=>setCopied(''),1600);return()=>clearTimeout(id)}},[copied])
   const places=[...item.locations].sort((a,b)=>Number(b.provider===agent)-Number(a.provider===agent))
   return <section className="ss-detail">
-    <button className="ss-back" ref={btn} onClick={back}><Icon name="arrow"/>Back to skills</button>
+    <button className="ss-back" ref={btn} onClick={back}><Icon name="arrow"/>{checking?"Back to checks":"Back to skills"}</button>
     <div className="ss-detail-top"><Artwork name={item.name}/><h2>{item.name}</h2><Star {...{item,toggle,starred}}/></div>
     <p>{item.description}</p>
     <Sources places={places} save={save} copy={copy} copied={copied}/>
@@ -126,6 +129,7 @@ export default function App({demo,scan,initial={},remember,restore}) {
   const [scanning,setScanning]=useState(!!scan)
   const [message,setMessage]=useState('')
   const [showFilter,setShowFilter]=useState(false)
+  const [checking,setChecking]=useState(false)
   const [selected,setSelected]=useState('')
   const [limit,setLimit]=useState(demo?6:60)
   const [error,setError]=useState('')
@@ -133,6 +137,9 @@ export default function App({demo,scan,initial={},remember,restore}) {
   const reduced=useReduced()
   const {agent,query,stars,layout,shared,disabled,builtIns,starred,missingSource}=state
   const items=useMemo(()=>library(withSources(data.records,links),builtIns),[data,builtIns,links])
+  const duplicateGroups=useMemo(()=>duplicates(items),[items])
+  const visibleDuplicates=forAgent(duplicateGroups,agent)
+  const copyCounts=new Map(duplicateGroups.map(g=>[g.key,g.copies.length]))
   const showing=useMemo(()=>filtered(items,state),[items,state])
   const item=items.find(i=>i.key===selected)
   const agentsFound=new Set(items.flatMap(i=>i.providers)).size
@@ -161,13 +168,13 @@ export default function App({demo,scan,initial={},remember,restore}) {
   const back=()=>{
     setSelected('')
     requestAnimationFrame(()=>{
-      const el=[...view.current.querySelectorAll('.ss-open')].find(b=>b.getAttribute('aria-label')===prev.current?.name)
+      const el=checking?view.current.querySelector('.ss-check-toggle'):[...view.current.querySelectorAll('.ss-open')].find(b=>b.dataset.key===prev.current?.key)
       if(scan)window.scrollTo(0,prev.current?.scroll||0)
       ;(el||search.current)?.focus({preventScroll:true})
     })
   }
-  const open=(key,el)=>{
-    prev.current={name:el.getAttribute('aria-label'),scroll:window.scrollY}
+  const open=key=>{
+    prev.current={key,scroll:window.scrollY}
     setSelected(key)
     setShowFilter(false)
     if(scan) window.scrollTo(0,0)
@@ -175,12 +182,13 @@ export default function App({demo,scan,initial={},remember,restore}) {
   useEffect(()=>{
     const key=e=>{
       if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
-        e.preventDefault();setSelected('');setShowFilter(false)
+        e.preventDefault();setSelected('');setShowFilter(false);setChecking(false)
         requestAnimationFrame(()=>{search.current?.focus();search.current?.select()})
       }
       if(e.key==='Escape'){
         if(showFilter){setShowFilter(false);trigger.current?.focus()}
         else if(item)back()
+        else if(checking)setChecking(false)
         else if(query)change({query:''})
       }
     }
@@ -213,9 +221,14 @@ export default function App({demo,scan,initial={},remember,restore}) {
       <div className="ss-inner">
         {error&&<p role="alert">Scan failed. {error}</p>}
         {!!data.warnings.length&&<details className="ss-warnings"><summary>{data.warnings.length} scan {plural(data.warnings.length,'warning')}</summary>{data.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}
-        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save}/>:
+        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save} checking={checking}/>:
         <>
-          <AgentTabs {...{agent,choose,items}}/>
+          <div className="ss-nav">
+            <AgentTabs {...{agent,choose,items}}/>
+            <CheckButton count={visibleDuplicates.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
+          </div>
+          {checking?<Checks groups={visibleDuplicates} open={open} back={()=>setChecking(false)} builtIns={builtIns}
+            include={()=>change({builtIns:!builtIns})} scanning={scanning} partial={!!(error||data.warnings.length)}/>:<>
           <div className="ss-tools">
             <label className="ss-search">
               <Icon name="search" size={20}/>
@@ -243,13 +256,14 @@ export default function App({demo,scan,initial={},remember,restore}) {
             <button onClick={clear}>Clear all</button>
           </div>}
           <div className={'ss-cards ss-'+layout} key={agent+layout+starred+shared+disabled}>
-            {showing.slice(0,limit).map((i,index)=><Card key={i.key} item={i} index={index} starred={stars.includes(i.key)} toggle={toggle} open={open}/>)}
+            {showing.slice(0,limit).map((i,index)=><Card key={i.key} item={i} copies={copyCounts.get(i.locations[0].hash)} index={index} starred={stars.includes(i.key)} toggle={toggle} open={open}/>)}
           </div>
           {showing.length>limit&&<button className="ss-next" onClick={()=>setLimit(limit+60)}>Show {Math.min(60,showing.length-limit)} more<Icon name="more"/></button>}
           {!showing.length&&!scanning&&<div className="ss-empty"><Artwork name={starred?'folder':'find'}/><h2>{starred?'No starred skills here':'No skills found'}</h2>
             <p>{starred?'Use the star on a skill to keep it here.':query||hasFilters?'Try another search or clear the filters.':agent!=='all'?'Check the other agents or include built-in skills.':'No personal skills found in the scanned folders.'}</p>
             {(agent!=='all'||query||starred||hasFilters)&&<button className="ss-control" onClick={clear}>Show all skills</button>}
           </div>}
+          </>}
         </>}
       </div>
     </main>

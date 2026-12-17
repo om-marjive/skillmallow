@@ -10,6 +10,12 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 - Open a skill to inspect its paths, source, assignment status and instruction excerpt. Press **Esc** to return.
 - Select **Rescan** after making changes in an agent.
 
+## Library checks
+
+Choose **Checks** beside the agent tabs. Choose an agent to see groups involving it, including the other agents in each comparison. Library search and starred filters do not hide findings. The built-in setting applies to both views.
+
+**Duplicates** groups separate installations with byte-identical SKILL.md files by SHA-256. Links to one file count once. OpenBot workspaces using the same assigned skill ID also count once. Expand a finding to inspect its agents and paths. Scripts and other supporting files may differ. Nothing is deleted.
+
 ## Track a skill’s source
 
 Open a skill and look under **Source**. A link can come from an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage is a clue to the upstream project, not proof of the exact download. Skill Shelf never infers an origin from an unrelated URL in the instruction text.

@@ -1,6 +1,7 @@
 import React from 'react'
 
 const lines = {
+  checklist: <><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/></>,
   layers: <><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></>,
   search: <><circle cx="10.6" cy="10.6" r="7.4"/><path d="m16 16 5 5"/></>,
   star: <path d="M11 3Q12 1 13 3L15.45 8l5.35.75q2.1.4.6 2l-3.9 3.8.95 5.3q.4 2-1.55 1L12 18.25l-4.9 2.6q-1.95 1-1.55-1l.95-5.3-3.9-3.8q-1.5-1.6.6-2L8.55 8Z"/>,
