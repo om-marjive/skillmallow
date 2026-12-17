@@ -6,7 +6,7 @@ import '@fontsource-variable/figtree'
 import './shelf.css'
 import App from './App'
 
-const root=document.getElementById('skill-shelf-root')
+const root=document.getElementById('skillmallow-root')
 const app=createRoot(root)
 if(isTauri()){
   const scan=()=>invoke('scan_skills')

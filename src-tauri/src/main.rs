@@ -63,5 +63,5 @@ fn main() {
             source_check::check_source
         ])
         .run(tauri::generate_context!())
-        .expect("Skill Shelf could not start");
+        .expect("SkillMallow could not start");
 }

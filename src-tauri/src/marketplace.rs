@@ -178,7 +178,7 @@ fn request(url: &str, timeout: &str) -> Result<(u16, Vec<u8>), &'static str> {
             "--max-time",
             timeout,
             "--user-agent",
-            "Skill-Shelf-Marketplace",
+            "SkillMallow-Marketplace",
             "--url",
             url,
         ])

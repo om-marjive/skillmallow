@@ -1,9 +1,10 @@
 # Version history
 
-[Back to Skill Shelf](README.md)
+[Back to SkillMallow](README.md)
 
 ## Unreleased
 
+- Renamed the app to SkillMallow. The macOS bundle identifier and preference keys stay the same to preserve existing settings.
 - Licensed the project’s original code under MIT and included the license in macOS builds.
 - Added third-party notices and version-specific source links to packaged apps.
 - Switched to a maintained YAML parser and bundled SQLite for OpenBot workspace scans.

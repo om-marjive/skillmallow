@@ -15,7 +15,7 @@ export function rustFlags(env, home, project) {
     (env.RUSTFLAGS || '').split(/\s+/).filter(Boolean).join(separator)
   const flags = [existing]
   // Rust uses the last matching prefix, so the repo-specific rule goes last.
-  for (const [from, to] of [[home, '/builder'], [project, '/skill-shelf']]) {
+  for (const [from, to] of [[home, '/builder'], [project, '/skillmallow']]) {
     flags.push('--remap-path-prefix=' + resolve(from) + '=' + to)
   }
   // Apple's linker can also embed absolute paths to precompiled Rust archives.
@@ -58,7 +58,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (build.error) throw build.error
   if (build.status !== 0) process.exit(build.status || 1)
   const target = resolve(root, env.CARGO_TARGET_DIR || 'src-tauri/target')
-  const bundle = join(target, 'release/bundle/macos/Skill Shelf.app')
+  const bundle = join(target, 'release/bundle/macos', config.productName + '.app')
   try {
     checkBundle(bundle, [homedir() + '/', root, '/var/folders/'])
     const resources = join(bundle, 'Contents/Resources')

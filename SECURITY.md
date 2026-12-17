@@ -1,6 +1,6 @@
 # Security and privacy
 
-[Back to Skill Shelf](README.md)
+[Back to SkillMallow](README.md)
 
 ## Reporting a security concern
 

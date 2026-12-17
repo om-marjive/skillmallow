@@ -42,7 +42,7 @@ export function filtered(items, { agent, shared, disabled, starred, stars, query
   })
 }
 
-// User-saved links are local to Skill Shelf, keyed by physical folder or OpenBot ID.
+// User-saved links are local to SkillMallow, keyed by physical folder or OpenBot ID.
 export function sourceUrl(text) {
   if (typeof text !== 'string') return null
   const value=text.trim()

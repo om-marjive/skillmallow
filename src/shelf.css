@@ -1,4 +1,4 @@
-#skill-shelf-root {
+#skillmallow-root {
   container: shelf / inline-size;
   color-scheme: light dark;
   font-family: 'Figtree Variable', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -50,7 +50,7 @@
 .ss-brand { position:relative; z-index:1; white-space:nowrap; margin-top:-5px }
 .ss-brand h1 {
   font-family:'Bagel Fat One','Arial Rounded MT Bold',sans-serif;
-  font-size:66px;
+  font-size:min(66px, 6cqi);
   letter-spacing:-.023em; word-spacing:.05em;
   line-height:1.15; font-weight:400;
   text-shadow:0 2px #ffe795;
@@ -204,7 +204,7 @@
   .ss-scan button { min-height:36px; padding:0 12px }
   .ss-cast { width:51% }
   .ss-window { --ss-size:28px }
-  .ss-brand h1 { font-size:53px }
+  .ss-brand h1 { font-size:min(53px, 6cqi) }
   .ss-summary { font-size:16px }
 }
 @container shelf (max-width: 780px) {
@@ -212,7 +212,7 @@
   .ss-tabs button { padding-inline:9px; font-size:13px }
   .ss-tabs button>span { font-size:12px }
   .ss-cast { width:53%; left:40% }
-  .ss-brand h1 { font-size:45px }
+  .ss-brand h1 { font-size:min(45px, 6cqi) }
   .ss-tools { gap:8px }
   .ss-mast { height:158px }
   .ss-native .ss-mast { height:185px }

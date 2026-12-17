@@ -4,7 +4,7 @@ import App from './App'
 import {demo} from './demo.mjs'
 import {agents} from './inventory.mjs'
 
-const root=document.getElementById('skill-shelf-root')
+const root=document.getElementById('skillmallow-root')
 function readState(state) {
   const value=state?.privateContent ?? state
   if(value?.version!==1) return {}
@@ -19,7 +19,7 @@ function readState(state) {
 }
 function remember(state){
   window.openai?.setWidgetState?.({
-    modelContent:{screen:'Skill Shelf',agent:state.agent,layout:state.layout},
+    modelContent:{screen:'SkillMallow',agent:state.agent,layout:state.layout},
     privateContent:{version:1,...state,query:state.query.slice(0,128)}
   })?.catch(()=>{})
 }

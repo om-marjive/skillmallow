@@ -2,7 +2,7 @@
   <img src="src-tauri/icons/icon.png" width="112" alt="">
 </p>
 
-<h1 align="center">Skill Shelf</h1>
+<h1 align="center">SkillMallow</h1>
 
 <p align="center">
   <strong>See which skills your coding agents share and where their copies differ.</strong><br>
@@ -18,7 +18,7 @@
   <a href="#credits-and-licensing">License</a>
 </p>
 
-![Skill Shelf library showing sample skills, disk usage, agent labels and version differences](docs/images/library.png)
+![SkillMallow library showing sample skills, disk usage, agent labels and version differences](docs/images/library.png)
 
 <p align="center"><sub>All previews use sample data. Marketplace counts and rankings are illustrative.</sub></p>
 
@@ -29,15 +29,15 @@
 With the Xcode Command Line Tools, a current stable Rust toolchain and Node.js 22.12 or later installed, run these commands.
 
 ```sh
-git clone https://github.com/om-marjive/skill-shelf.git
-cd skill-shelf
+git clone https://github.com/om-marjive/skillmallow.git
+cd skillmallow
 npm ci
 npm run desktop
 ```
 
 Prefer to explore with sample skills first? Run `npm run dev` instead of `npm run desktop` and open the local URL printed by Vite. The browser preview uses demo records and skips the Mac scan.
 
-To build a standalone copy, run `npm run app`. Find **Skill Shelf.app** in `src-tauri/target/release/bundle/macos/`. The build uses an ad hoc signature and has no Apple notarization.
+To build a standalone copy, run `npm run app`. Find **SkillMallow.app** in `src-tauri/target/release/bundle/macos/`. The build uses an ad hoc signature and has no Apple notarization.
 
 ## Find a skill
 
@@ -56,7 +56,7 @@ In this example, Codex has version 2.0.0 of `review-pr` and Antigravity has 1.3.
 
 ![A sample version conflict with two installations of review-pr and an Inspect button for each](docs/images/checks.png)
 
-The **Checks** view also groups identical instructions and flags broken links. Linked folders that point at one physical file count once. [How Skill Shelf compares installations](docs/guide.md#library-checks)
+The **Checks** view also groups identical instructions and flags broken links. Linked folders that point at one physical file count once. [How SkillMallow compares installations](docs/guide.md#library-checks)
 
 ## Discover skills and apps
 
@@ -68,7 +68,7 @@ Expand a skill repository to see its skill names. **Copy repo** copies the HTTPS
 
 ## Privacy
 
-- **On your Mac** — Skill Shelf reads local skill files and OpenBot workspace metadata. It keeps the inventory on your device and never runs skill instructions, installs packages for agents or deletes their files.
+- **On your Mac** — SkillMallow reads local skill files and OpenBot workspace metadata. It keeps the inventory on your device and never runs skill instructions, installs packages for agents or deletes their files.
 - **Online** — Opening Marketplace can fetch public rankings. Submitting a search sends the query or repository name to GitHub. **Check URL** contacts the displayed source host only when you select it. [Network activity and stored data](SECURITY.md#data-handling)
 
 ## Project notes
@@ -77,10 +77,10 @@ Rust handles scanning and validation. Tauri hosts the React interface. See the [
 
 ### Credits and licensing
 
-Skill Shelf’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies and substantial portions of the code. Third-party code, fonts and other assets retain their own terms.
+SkillMallow’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies and substantial portions of the code. Third-party code, fonts and other assets retain their own terms.
 
-The four mascots were drawn for Skill Shelf. [Jellico](https://jellico.vercel.app/#who) inspired the color palette and character switcher. [React Bits](https://reactbits.dev) by David Haz supplies Magnet and CountUp under its [own terms](public/React-Bits-LICENSE.txt). [Bagel Fat One](public/Bagel-Fat-One-LICENSE.txt) and [Figtree](public/Figtree-LICENSE.txt) are bundled through Fontsource. See also the notices for [Motion](public/Motion-LICENSE.txt) and [React](public/React-LICENSE.txt).
+The four mascots were drawn for SkillMallow. [Jellico](https://jellico.vercel.app/#who) inspired the color palette and character switcher. [React Bits](https://reactbits.dev) by David Haz supplies Magnet and CountUp under its [own terms](public/React-Bits-LICENSE.txt). [Bagel Fat One](public/Bagel-Fat-One-LICENSE.txt) and [Figtree](public/Figtree-LICENSE.txt) are bundled through Fontsource. See also the notices for [Motion](public/Motion-LICENSE.txt) and [React](public/React-LICENSE.txt).
 
 Keep the React Bits notice with the app. Its terms allow integration in an application and restrict distributing or selling the components themselves. The interface review used [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Skill Shelf is an independent project. Product names identify compatible tools and data sources. Their owners do not sponsor or endorse this app. Each project listed in Marketplace has its own terms. Check its license and review its instructions before using it.
+SkillMallow is an independent project. Product names identify compatible tools and data sources. Their owners do not sponsor or endorse this app. Each project listed in Marketplace has its own terms. Check its license and review its instructions before using it.

@@ -7,16 +7,16 @@ import { checkBundle, rustFlags } from '../scripts/build-app.mjs'
 
 test('the build keeps existing compiler flags and remaps whole paths with spaces', () => {
   const home = '/test/builder'
-  const project = home + '/my projects/skill shelf'
+  const project = home + '/my projects/skillmallow'
   const flags = rustFlags({ RUSTFLAGS: '-C opt-level=s' }, home, project)
   assert.deepEqual(flags.split('\u001f'), ['-C', 'opt-level=s',
     '--remap-path-prefix=' + home + '=/builder',
-    '--remap-path-prefix=' + project + '=/skill-shelf', '-C', 'link-arg=-Wl,-S'])
+    '--remap-path-prefix=' + project + '=/skillmallow', '-C', 'link-arg=-Wl,-S'])
   assert.ok(rustFlags({ CARGO_ENCODED_RUSTFLAGS: '--cfg=sample' }, home, project).startsWith('--cfg=sample\u001f'))
 })
 
 test('the local path check covers nested resources and binaries without printing private paths', t => {
-  const folder = mkdtempSync(join(tmpdir(), 'skill-shelf-test-'))
+  const folder = mkdtempSync(join(tmpdir(), 'skillmallow-test-'))
   t.after(() => rmSync(folder, { recursive: true, force: true }))
   const contents = join(folder, 'Contents')
   mkdirSync(contents)

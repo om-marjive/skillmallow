@@ -238,7 +238,7 @@ export default function App({demo,scan,checkSource,openSkill,fetchBoard,openRepo
       {scan&&<div className="ss-drag" data-tauri-drag-region=""/>}
       <div className="ss-mast">
         <div className="ss-brand">
-          <h1>Skill Shelf</h1>
+          <h1>SkillMallow</h1>
           <div className="ss-summary" aria-live="polite">
             {scanning && !items.length?'Scanning skills…':<>
               <b>{reduced?items.length:<CountUp from={items.length} to={items.length} duration={0.38} trigger="load"/>} {plural(items.length,'skill')}</b>

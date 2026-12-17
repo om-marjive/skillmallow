@@ -29,14 +29,20 @@ export function Icon({ name, size=18, filled=false, ...props }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill={filled?'currentColor':'none'} stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>{lines[name]}</svg>
 }
 
-const marks={
-  codex: <><path fill="#499ae8" d="M4 19C-1 18-1 10 3 8Q4 1 12 2Q19 1 21 8C26 12 23 20 18 20L6 21Z"/><path stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="m7 9 3 3-3 3m6 0h4"/></>,
-  claude: <g stroke="#e7613b" strokeWidth="2.4" strokeLinecap="round">{Array.from({length:12},(_,i)=><path key={i} d={i%2?'M12 12V2':'M12 12V3'} transform={`rotate(${i*30+7} 12 12)`}/>)}</g>,
-  antigravity: <><path d="M2 19Q7 15 10 6" stroke="#537ae9" strokeWidth="4" strokeLinecap="round"/><path d="M10 6Q12 1 14 6" stroke="#e66054" strokeWidth="4" strokeLinecap="round"/><path d="M14 6Q17 15 22 19" stroke="#35ae84" strokeWidth="4" strokeLinecap="round"/><path d="m12 4 1 .4" stroke="#ffbe3c" strokeWidth="3" strokeLinecap="round"/></>,
-  openbot: <><path d="M12 7V4" stroke="#20846e" strokeWidth="2.3"/><circle cx="12" cy="3" r="2" fill="#20846e"/><rect x="1" y="7" width="22" height="14" rx="6" fill="#279e84"/><path d="M8 13v2m8-2v2" stroke="white" strokeWidth="2.5" strokeLinecap="round"/></>
+// Compact versions of the four SkillMallow mascots, paired with agent names.
+const faces = {
+  codex: <path fill="#60b9f5" d="M2 16Q2 11 5 9C6 8 6 3 12 3S18 8 19 9Q22 11 22 16Q22 21 12 21T2 16"/>,
+  claude: <path fill="#ff8b65" d="M4 18Q0 16 3 12Q0 7 6 7Q6 2 11 4Q15 0 18 6Q24 6 21 12Q25 18 19 19Q12 23 4 18"/>,
+  antigravity: <path fill="#b891fc" d="M2 16 4 4Q5 1 10 6Q12 5 15 6Q20 1 20 5L22 16Q22 21 12 21T2 16"/>,
+  openbot: <g fill="#45c59f"><path d="M12 10V4" stroke="#229c85" strokeWidth="2"/><circle cx="12" cy="3" r="2.5"/><rect x="2" y="7" width="20" height="14" rx="7"/></g>
 }
 export function Mark({ id, size=20 }) {
-  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none">{marks[id]}</svg>
+  return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="#32134e">
+    {faces[id]}
+    <ellipse cx="8.5" cy="13" rx="1.35" ry="2"/>
+    {id==='openbot' ? <path d="M14 13q1.5-2 3 0" fill="none" stroke="#32134e" strokeWidth="1.7" strokeLinecap="round"/> :
+      <ellipse cx="15.5" cy="13" rx="1.35" ry="2"/>}
+  </svg>
 }
 
 // Small illustrations are picked by the skill's name, never by its provider.
@@ -48,7 +54,7 @@ const art = {
   magic: ['#fce1f1','#fe99c9','#9f3872',<><path d="m10 33 19-19 5 5-19 19q-4 3-6-1Q8 35 10 33"/><path d="m24 19 5 5"/><path d="M14 7q0 7 6 7-6 1-6 7-1-7-7-7 7 0 7-7m21 18q0 7 6 7-6 0-6 7-1-7-7-7 7 0 7-7" fill="#fef9e0"/></>],
   pen: ['#fff0be','#ffcc5c','#854b21',<><path d="m10 30 21-21q2-2 5 1l3 3q2 2 0 5L18 39l-10 1Z"/><path d="m10 30 8 9m9-26 8 9M14 34l17-17M10 36l2 3"/></>],
   find: ['#ffedbc','#ffc962','#855323',<><path d="m28 33 8 8q2 1 4-1t1-4l-8-8"/><circle cx="21" cy="21" r="14"/><path d="M13 20q1-6 7-7" stroke="white" strokeWidth="3" fill="none"/></>],
-  app: ['#e8dfff','#bc9aff','#57328c',<><rect x="8" y="8" width="32" height="32" rx="9"/><path d="M19 31l9-15M20 16l9 15M15 27h18" strokeWidth="3" fill="none"/></>],
+  app: ['#e8dfff','#bc9aff','#57328c',<><rect x="8" y="8" width="32" height="32" rx="9"/><path d="M24 13Q25 23 35 24Q25 25 24 35Q23 25 13 24Q23 23 24 13Z" fill="#fff8e7"/></>],
   folder: ['#ffedc2','#ffd266','#825127',<><path d="M7 15q0-5 5-5h8l5 5h11q5 0 5 5v13q0 5-5 5H12q-5 0-5-5Z"/><path d="M7 21h34" fill="none"/></>]
 }
 function category(name){

@@ -1,4 +1,4 @@
-# Skill Shelf guide
+# SkillMallow guide
 
 [Overview](../README.md) · [Library](#library) · [Marketplace](#marketplace) · [Checks](#library-checks) · [Sources](#track-a-skills-source) · [Scan locations](#what-the-count-means) · [Development](#development)
 
@@ -21,9 +21,9 @@ Choose **Skills** or **Apps**. Typing filters the current ranking locally and ke
 
 Press **⌘ K**, type a project name such as `ecc`, then press **Enter** or choose **Search GitHub**. Both views can find public repositories outside the rankings. For a specific project, paste `affaan-m/ecc`, `https://github.com/affaan-m/ecc` or its `.git` clone link. Direct lookups work in either view. **Esc** or **Back to rankings** clears the search and restores the previous ranking.
 
-Name searches use up to 50 GitHub matches by name and description. If no likely skill appears, Skills also checks up to 50 matches that mention `SKILL.md` in GitHub’s index. Skill Shelf uses names, descriptions and topics to suggest results for each view, prioritizing exact names and then stars. Classification is approximate. **Show other GitHub matches** reveals the remaining repositories.
+Name searches use up to 50 GitHub matches by name and description. If no likely skill appears, Skills also checks up to 50 matches that mention `SKILL.md` in GitHub’s index. SkillMallow uses names, descriptions and topics to suggest results for each view, prioritizing exact names and then stars. Classification is approximate. **Show other GitHub matches** reveals the remaining repositories.
 
-Expand a Skills result to see up to 1,000 distinct folder names containing `SKILL.md` on the default branch. A root skill uses the repo name. Skill Shelf reads the Git tree without downloading skill contents. Folder names can differ from declared skill names, and large trees may be incomplete or exceed the response size limit.
+Expand a Skills result to see up to 1,000 distinct folder names containing `SKILL.md` on the default branch. A root skill uses the repo name. SkillMallow reads the Git tree without downloading skill contents. Folder names can differ from declared skill names, and large trees may be incomplete or exceed the response size limit.
 
 ### Skills
 
@@ -35,25 +35,25 @@ Expand a ranked repo to see its listed skills. Install counts cover the first ba
 
 ### Apps
 
-**Global Top 30** ranks active, non-fork projects from three [GitHub repository searches](https://github.com/search?type=repositories) by total stars. Skill Shelf considers up to 100 results per search across desktop, web, mobile, command-line and self-hosted software. It uses repository names and descriptions to identify apps and filter out libraries, frameworks and lists. This can miss apps or include other projects.
+**Global Top 30** ranks active, non-fork projects from three [GitHub repository searches](https://github.com/search?type=repositories) by total stars. SkillMallow considers up to 100 results per search across desktop, web, mobile, command-line and self-hosted software. It uses repository names and descriptions to identify apps and filter out libraries, frameworks and lists. This can miss apps or include other projects.
 
-**Trending · 30d** and **Trending · 24h** rank apps by stars gained in the selected window. Skill Shelf combines [OSS Today](https://osstoday.dev/) with its Swift and Kotlin rankings for broader mobile coverage. Only projects tracked by these feeds can appear. Gains use the history available to the source, which can be shorter than the selected period. **≈** marks rounded gains. Expand an app to read its description and see its clone URL.
+**Trending · 30d** and **Trending · 24h** rank apps by stars gained in the selected window. SkillMallow combines [OSS Today](https://osstoday.dev/) with its Swift and Kotlin rankings for broader mobile coverage. Only projects tracked by these feeds can appear. Gains use the history available to the source, which can be shorter than the selected period. **≈** marks rounded gains. Expand an app to read its description and see its clone URL.
 
 ### Opening, copying and refreshing
 
 Select **GitHub ↗** beside **Copy repo** on any skill or app to open the repository in your default browser. On narrow windows, use the **↗** button. Your search and ranking stay in place. For example, Hallmark opens at `https://github.com/Nutlope/hallmark`.
 
-**Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. Skill Shelf never runs an install command or changes your agents.
+**Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. SkillMallow never runs an install command or changes your agents.
 
 Marketplace caches public rankings for 15 minutes. **Refresh** requests fresh data. Global and monthly skills share one dated snapshot. Daily skills use public GitHub repository lookups. App rankings are cached separately for each period. If a feed fails, the last saved ranking appears with its timestamp when available. The browser preview uses sample data.
 
-GitHub receives the submitted name or owner and repository. Switching between Skills and Apps during a GitHub search repeats the lookup for the selected view. Skill Shelf keeps search results in memory and never sends your local inventory or account token. Anonymous GitHub requests are subject to rate limits.
+GitHub receives the submitted name or owner and repository. Switching between Skills and Apps during a GitHub search repeats the lookup for the selected view. SkillMallow keeps search results in memory and never sends your local inventory or account token. Anonymous GitHub requests are subject to rate limits.
 
 ## Opening a specific installation
 
 Each installation has its own file actions and **Copy path** button. A selected agent’s copies appear first. If you choose **Inspect** from a duplicate or conflict, that exact location comes first. Expand **OpenBot mirror** to access a second workspace copy when present.
 
-File actions are available in the desktop app. They use IDs from the current scan. Skill Shelf rechecks the location and file identity before asking macOS to open it. For a linked SKILL.md, the editor opens the Markdown target and Finder selects the installed link. If a skill moved, was replaced or became unavailable, choose **Rescan**. Skill Shelf does not edit files. Changes you save in the editor affect the actual installation, including agents sharing that file.
+File actions are available in the desktop app. They use IDs from the current scan. SkillMallow rechecks the location and file identity before asking macOS to open it. For a linked SKILL.md, the editor opens the Markdown target and Finder selects the installed link. If a skill moved, was replaced or became unavailable, choose **Rescan**. SkillMallow does not edit files. Changes you save in the editor affect the actual installation, including agents sharing that file.
 
 ## Storage
 
@@ -75,11 +75,11 @@ To check an individual online source, open its skill and select **Check URL**. T
 
 **Conflicts** compares skills by name across agents and workspaces, ignoring capitalization and extra spaces. It reads `version` or `metadata.version` from SKILL.md. Labels like `v1`, `1.0` and `1.0.0` match. Prerelease and build labels stay distinct. OpenBot assignment versions are compared only for the same OpenBot skill ID, including disabled assignments.
 
-Expand a finding to compare versions, source links, paths and the first ten characters of each SKILL.md hash. If instructions differ without a clear version difference, the app flags the contents for review. Different upstream links can indicate unrelated projects sharing a name. Skill Shelf never picks a winner or edits installed skills.
+Expand a finding to compare versions, source links, paths and the first ten characters of each SKILL.md hash. If instructions differ without a clear version difference, the app flags the contents for review. Different upstream links can indicate unrelated projects sharing a name. SkillMallow never picks a winner or edits installed skills.
 
 ## Track a skill’s source
 
-Open a skill and look under **Source**. A link can come from an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage can point to the upstream project without identifying the exact download. Skill Shelf never infers an origin from an unrelated URL in the instruction text.
+Open a skill and look under **Source**. A link can come from an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage can point to the upstream project without identifying the exact download. SkillMallow never infers an origin from an unrelated URL in the instruction text.
 
 If there is no recorded link, choose **Filters → Missing source link** and open a skill. **Add source link** saves an HTTPS repository or website on this Mac. Use a canonical address without credentials, a query or a fragment. A custom link is marked **Saved by you**. Removing it restores the detected source. The app never contacts these URLs during a scan.
 
@@ -89,7 +89,7 @@ A saved link follows a physical skill folder through edits and is shared by syml
 
 The agent tabs reflect known skill folders. Codex and OpenBot share the `~/.agents/skills` location, so a shared entry can appear under both even if only one app is installed. The mascots represent the four supported agents.
 
-Cards group SKILL.md files by the SHA-256 hash of their contents. Two separate OpenBot assignment IDs remain separate even with identical content. A shared skill can appear in several agent totals. Built-ins are hidden initially. Availability is inferred from storage and does not prove that a runtime has loaded a skill. Skill Shelf does not track usage.
+Cards group SKILL.md files by the SHA-256 hash of their contents. Two separate OpenBot assignment IDs remain separate even with identical content. A shared skill can appear in several agent totals. Built-ins are hidden initially. Availability is inferred from storage and does not prove that a runtime has loaded a skill. SkillMallow does not track usage.
 
 | Agent | Scanned sources |
 | --- | --- |
