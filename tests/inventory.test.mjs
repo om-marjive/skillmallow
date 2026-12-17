@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {filtered,library,sourceUrl,sourceGroups,withSources} from '../src/inventory.mjs'
+import {filtered,library,sourceUrl,sourceGroups,withSources,orderedLocations} from '../src/inventory.mjs'
 import {demo} from '../src/demo.mjs'
 
 const items=library(demo.records,false)
@@ -48,4 +48,16 @@ test('reject unsafe links and credential-bearing URLs',()=>{
   for (const v of [null,'','javascript:alert(1)','file:///tmp/foo','https://user:token@example.org/','https://example.org/?token=x','http://localhost','https://x/#abc']) {
     assert.equal(sourceUrl(v),null)
   }
+})
+
+test('Inspect prioritizes the requested copy, then the selected agent, without reordering the library',()=>{
+  const locations=[
+    {provider:'openbot',path:'one'},
+    {provider:'codex',path:'two'},
+    {provider:'openbot',path:'three'}
+  ]
+  const paths=records=>records.map(loc=>loc.path)
+  assert.deepEqual(paths(orderedLocations(locations,'codex','three')),['three','two','one'])
+  assert.deepEqual(paths(orderedLocations(locations,'codex')),['two','one','three'])
+  assert.deepEqual(paths(locations),['one','two','three'])
 })

@@ -2,9 +2,10 @@ import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 're
 import Checks, {CheckButton} from './Checks.jsx'
 import {duplicates, conflicts, forAgent, linkFindings} from './checks.mjs'
 import Sources from './Sources'
+import SkillLocation from './SkillLocation'
 import {DiskUsage, StorageBar} from './DiskUsage'
 import {diskLabel, storageMeter, storageView} from './storage.mjs'
-import { agents, library, filtered, withSources } from './inventory.mjs'
+import { agents, library, filtered, withSources, orderedLocations } from './inventory.mjs'
 import { Icon, Mark, Artwork } from './Icons'
 import CountUp from './react-bits/CountUp'
 import Characters from './Characters'
@@ -56,7 +57,7 @@ function Card({item,starred,toggle,open,index,copies,conflict}){
   </article>
 }
 
-function Detail({item,back,toggle,starred,native,agent,save,checking,check,statuses,measure}) {
+function Detail({item,back,toggle,starred,openSkill,preferredPath,agent,save,checking,check,statuses,measure}) {
   const btn=useRef(null)
   useEffect(()=>{btn.current?.focus({preventScroll:true})},[])
   const [copied,setCopied]=useState('')
@@ -66,23 +67,16 @@ function Detail({item,back,toggle,starred,native,agent,save,checking,check,statu
     catch {setFailure(true)}
   }
   useEffect(()=>{if(copied){const id=setTimeout(()=>setCopied(''),1600);return()=>clearTimeout(id)}},[copied])
-  const places=[...item.locations].sort((a,b)=>Number(b.provider===agent)-Number(a.provider===agent))
+  const places=orderedLocations(item.locations,agent,preferredPath)
   return <section className="ss-detail">
     <button className="ss-back" ref={btn} onClick={back}><Icon name="arrow"/>{checking?"Back to checks":"Back to skills"}</button>
     <div className="ss-detail-top"><Artwork name={item.name}/><h2>{item.name}</h2><Star {...{item,toggle,starred}}/></div>
     <p>{item.description}</p>
     <DiskUsage places={places} measure={measure}/>
-    <Sources places={places} save={save} copy={copy} copied={copied} check={check} statuses={statuses}/>
-    {failure&&<p role="alert">Copy failed. Select the text to copy it manually.</p>}
     <h3>{places.length} {plural(places.length,'location')}</h3>
-    {places.map((l,index)=><div className="ss-place" key={index}>
-      <div><Mark id={l.provider}/><b>{agents[l.provider]}{l.workspace?' · '+l.workspace:''}</b>
-        <span>{l.source}{l.version&&' · Version '+l.version}{l.assignment_version&&' · Assignment '+l.assignment_version}</span>
-        {l.workspace&&<span className={l.disabled?'ss-disabled':'ss-enabled'}>{l.disabled?'Disabled':'Enabled'}</span>}
-      </div>
-      <div><code>{l.path}</code>
-      {native&&<button aria-label={'Copy '+l.path} onClick={()=>copy(l.path)}><Icon name={copied===l.path?'tick':'copy'}/>{copied===l.path&&'Copied'}</button>}</div>
-    </div>)}
+    {failure&&<p role="alert">Copy failed. Select the text to copy it manually.</p>}
+    {places.map((loc,index)=><SkillLocation key={loc.folders[0].open_id??index} {...{loc,openSkill,copy,copied}}/>)}
+    <Sources places={places} save={save} copy={copy} copied={copied} check={check} statuses={statuses}/>
     {item.excerpt&&<details><summary>SKILL.md excerpt</summary><pre>{item.excerpt}</pre></details>}
   </section>
 }
@@ -117,7 +111,7 @@ function AgentTabs({items,agent,choose}){
   </nav>
 }
 
-export default function App({demo,scan,checkSource,initial={},remember,restore}) {
+export default function App({demo,scan,checkSource,openSkill,initial={},remember,restore}) {
   const [data,setData]=useState(demo||{records:[],warnings:[]})
   const [state,setState]=useState({...prefs,...initial})
   const [links,setLinks]=useState(()=>{
@@ -248,7 +242,7 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
       <div className="ss-inner">
         {error&&<p role="alert">Scan failed. {error}</p>}
         {!!data.warnings.length&&<details className="ss-warnings"><summary>{data.warnings.length} scan {plural(data.warnings.length,'warning')}</summary>{data.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}
-        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save} checking={checking} check={check} statuses={statuses} measure={measure}/>:
+        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} openSkill={openSkill} preferredPath={prev.current?.path} agent={agent} save={save} checking={checking} check={check} statuses={statuses} measure={measure}/>:
         <>
           <div className="ss-nav">
             <AgentTabs {...{agent,choose,items}}/>

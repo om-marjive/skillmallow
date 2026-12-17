@@ -1,4 +1,5 @@
 //! File discovery only. Skill text is untrusted and never executed.
+pub(crate) mod access;
 mod links;
 mod origin;
 mod storage;
@@ -21,6 +22,8 @@ pub struct Inventory {
     pub warnings: Vec<String>,
     broken: Vec<links::Broken>,
     storage: Vec<storage::Usage>,
+    #[serde(skip)]
+    pub(crate) targets: access::Targets,
 }
 
 #[derive(Serialize)]
@@ -231,7 +234,8 @@ impl Scanner<'_> {
             .and_then(version_label);
         let mut folders = Vec::new();
         for (root, manifest) in std::iter::once((dir, resolved)).chain(mirror) {
-            let folder = self.meter.measure(self.home, root, manifest);
+            let mut folder = self.meter.measure(self.home, root, manifest);
+            folder.open_id = self.result.targets.register(root);
             if folder.partial {
                 self.warn(root, "Partial storage size. Some entries were unreadable or the scan limit was reached.");
             }

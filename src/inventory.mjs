@@ -1,4 +1,11 @@
 export const agents = { codex:'Codex', claude:'Claude Code', antigravity:'Antigravity', openbot:'OpenBot' }
+
+// Inspecting a finding should put the exact installation before other copies.
+export function orderedLocations(locations,agent,preferredPath) {
+  const priority=loc=>loc.path===preferredPath?0:loc.provider===agent?1:2
+  return [...locations].sort((a,b)=>priority(a)-priority(b))
+}
+
 export function library(records, builtIns) {
   const byContent = new Map()
   for (const entry of records) {

@@ -164,17 +164,28 @@
 .ss-empty { display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:34px 0 52px }
 .ss-empty p { color:var(--ss-muted); margin-bottom:10px }
 .ss-detail { animation:ss-rise .29s ease; max-width:850px; margin:auto; overflow-wrap:anywhere }
-.ss-detail-top,.ss-place>div { display:flex; align-items:center; gap:12px }
+.ss-detail-top,.ss-location-head { display:flex; align-items:center; gap:12px }
 .ss-detail-top { margin:18px 0 14px }
 .ss-detail-top h2 { font-size:26px; font-weight:750; letter-spacing:-.035em }
 .ss-detail-top .ss-star { flex:none }
 .ss-detail p { color:var(--ss-muted); line-height:1.6 }
 .ss-detail h3 { font-size:18px; margin:26px 0 12px }
 .ss-place { background:var(--ss-white); border-radius:14px; padding:16px 18px; border:1px solid var(--ss-line); margin-bottom:8px }
-.ss-place>div { flex-wrap:wrap; gap:8px; font-size:14px; color:var(--ss-muted) }
+.ss-location-head { flex-wrap:wrap; gap:8px; font-size:14px; color:var(--ss-muted) }
 .ss-place b { color:var(--ss-ink); margin-right:6px }
-.ss-place code { margin-top:5px; flex:1; font:13px/1.6 ui-monospace,monospace; user-select:all }
-.ss-place button { display:flex; align-items:center; gap:5px; padding:8px }
+.ss-file code { display:block; margin:6px 0 0; font:13px/1.6 ui-monospace,monospace; color:var(--ss-muted); user-select:all }
+.ss-file-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:13px }
+.ss-file-actions button { display:flex; align-items:center; gap:7px; padding:9px 13px; font-size:14px; font-weight:660; border-radius:11px; background:var(--ss-quiet); white-space:nowrap }
+.ss-file-actions button:first-child { background:var(--ss-on); color:var(--ss-inverse) }
+.ss-file-actions button:last-child { background:none; color:var(--ss-muted); margin-left:auto }
+.ss-file-actions button:disabled { opacity:.6 }
+.ss-file-actions button:not(:disabled):hover { box-shadow:inset 0 0 0 1.5px currentColor }
+.ss-file p[role=alert] { font-size:14px; color:light-dark(#a12b2f,#ffb2aa); margin-top:10px }
+.ss-mirror { margin-top:13px; border-top:1px solid var(--ss-line) }
+.ss-place .ss-mirror summary { font-size:14px; padding:12px 0 0 }
+@container shelf (max-width:540px) {
+  .ss-file-actions button:last-child { margin-left:0 }
+}
 .ss-enabled { color:light-dark(#157251,#6bdbb2) }
 .ss-disabled { color:light-dark(#aa4e1f,#ffbd91) }
 .ss-detail summary,.ss-warnings summary { font-weight:700; padding:14px 0 }

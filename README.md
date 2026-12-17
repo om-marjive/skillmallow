@@ -8,8 +8,15 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 - Use **⌘ K** to search skill names, descriptions, agents, OpenBot workspaces, source links and authors.
 - Star a skill for quick access. Use **Filters** to find shared skills and disabled OpenBot assignments, or include built-ins.
 - Open a skill to inspect its paths, source, assignment status and instruction excerpt. Press **Esc** to return.
+- Under **Locations**, choose **Open SKILL.md** to read the full instructions in the Mac’s text editor. **Show in Finder** opens the skill folder and selects its SKILL.md.
 - Select **Largest first** to sort by space on disk. Select it again for alphabetical order.
 - Select **Rescan** after making changes in an agent.
+
+## Opening a specific installation
+
+Each installation has its own file actions and **Copy path** button. A selected agent’s copies appear first. If you choose **Inspect** from a duplicate or conflict, that exact location comes first. Expand **OpenBot mirror** to access a second workspace copy when present.
+
+File actions are available in the desktop app. They use IDs from the current scan. Skill Shelf rechecks the location and file identity before asking macOS to open it. For a linked SKILL.md, the editor opens the Markdown target and Finder selects the installed link. If a skill moved, was replaced or became unavailable, choose **Rescan**. Skill Shelf does not edit files. Changes you save in the editor affect the actual installation, including agents sharing that file.
 
 ## Storage
 
@@ -75,7 +82,15 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 
 ## Version history
 
-The tag `v0.1.0` marks the original inventory. The tag `v0.2.0` adds source tracking. The tag `v0.3.0` adds duplicate, link and version checks. The tag `v0.4.0` adds storage by skill and folder. To inspect the latest changes without changing the current checkout, run `git diff v0.3.0 v0.4.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+| Tag | Feature |
+| --- | --- |
+| `v0.1.0` | Original inventory |
+| `v0.2.0` | Source tracking |
+| `v0.3.0` | Duplicate, link and version checks |
+| `v0.4.0` | Storage by skill and folder |
+| `v0.5.0` | Open instructions and reveal their location in Finder |
+
+To inspect the latest changes without changing the current checkout, run `git diff v0.4.0 v0.5.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

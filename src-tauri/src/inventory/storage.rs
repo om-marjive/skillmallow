@@ -17,6 +17,7 @@ pub(super) struct Folder {
     id: usize,
     path: String,
     pub(super) partial: bool,
+    pub(super) open_id: Option<u64>,
 }
 
 #[derive(Serialize, Default)]
@@ -66,6 +67,7 @@ impl Meter {
             id,
             path: label(home, dir),
             partial,
+            open_id: None,
         }
     }
 
