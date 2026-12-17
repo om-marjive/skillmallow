@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "Allow the local title bar to drag or maximize the Skill Shelf window.",
+  "windows": ["main"],
+  "permissions": ["core:window:allow-start-dragging", "core:window:allow-toggle-maximize"]
+}

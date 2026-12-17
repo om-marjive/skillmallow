@@ -1,0 +1,21 @@
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { isTauri, invoke } from '@tauri-apps/api/core'
+import '@fontsource/bagel-fat-one/latin-400.css'
+import '@fontsource-variable/figtree'
+import './shelf.css'
+import App from './App'
+
+const root=document.getElementById('skill-shelf-root')
+const app=createRoot(root)
+if(isTauri()){
+  const scan=()=>invoke('scan_skills')
+  let initial={}
+  try { initial=JSON.parse(localStorage.getItem('ss-prefs')) || {} } catch {}
+  const remember=({stars,layout,builtIns})=>{
+    try { localStorage.setItem('ss-prefs',JSON.stringify({stars,layout,builtIns})) } catch {}
+  }
+  app.render(<App scan={scan} initial={initial} remember={remember}/>)
+} else {
+  import('./demo.mjs').then(({demo})=>app.render(<App demo={demo}/>))
+}

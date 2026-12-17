@@ -1,0 +1,23 @@
+// Illustrative, self-contained browser preview. The desktop entry only reads the local scanner.
+export const samples = [
+  ['agent-reach', 'Search the web and read posts, issues and discussions across platforms.', ['codex','claude','antigravity']],
+  ['apple-design', 'Design native interfaces using Apple’s layout and interaction guidelines.', ['openbot']],
+  ['find-skills', 'Find reusable skills for a task before starting from scratch.', ['openbot','claude']],
+  ['graphify', 'Map a codebase and explore the connections between its parts.', ['openbot']],
+  ['openai-docs', 'Look up OpenAI documentation and examples for an API or model.', ['codex']],
+  ['rust-anything', 'Port code to Rust one piece at a time and verify the results.', ['codex','claude']],
+  ['skill-creator', 'Create and refine reusable instructions for your coding agents.', ['codex','antigravity']],
+  ['writing-prompts', 'Write clear instructions for a specialized agent.', ['openbot']],
+  ['review-agent', 'Review a change for bugs and missing tests.', ['codex'], 'Built-in'],
+  ['automation', 'Build a scheduled task that runs in a workspace.', ['antigravity'], 'Built-in']
+]
+const folders={codex:'.codex',claude:'.claude',antigravity:'.gemini/antigravity',openbot:'OpenBot/Agents/Atlas/.agents'}
+export const demo={warnings:[], records:samples.flatMap(([name,description,providers,source])=> {
+  const locations=providers.map(provider=>({
+    name, hash:name, description, provider, source:source||'Personal', disabled:false,
+    workspace:provider==='openbot'?'Atlas':null, path:`~/${folders[provider]}/skills/${name}/SKILL.md`,
+    excerpt:`# ${name}\n\n${description}`
+  }))
+  if(name==='graphify') locations.push({...locations[0],workspace:'Workshop',disabled:true,path:'~/OpenBot/Agents/Workshop/.openbot/skills-disabled/graphify/SKILL.md'})
+  return locations
+})}

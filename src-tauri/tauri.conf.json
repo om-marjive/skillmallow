@@ -1,0 +1,23 @@
+{
+  "productName": "Skill Shelf",
+  "version": "0.1.0",
+  "identifier": "dev.ommarjive.skillshelf",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      { "label": "main", "title": "Skill Shelf", "width": 1100, "height": 796, "minWidth": 740, "minHeight": 530, "titleBarStyle":"Overlay", "hiddenTitle":true, "backgroundColor": "#FFD555" }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true, "targets": ["app"], "icon": ["icons/icon.icns", "icons/icon.png"], "category": "DeveloperTool",
+    "resources": ["../public/*LICENSE*.txt"]
+  }
+}

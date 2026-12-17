@@ -1,0 +1,503 @@
+//! File discovery only. Skill text is untrusted and never executed.
+use rusqlite::{Connection, OpenFlags};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{BTreeMap, HashSet},
+    fs,
+    io::{self, Read},
+    path::{Component, Path, PathBuf},
+};
+
+const MAX_SKILL: u64 = 1024 * 1024;
+const MAX_LOCK: u64 = 8 * MAX_SKILL;
+
+#[derive(Serialize, Default)]
+pub struct Inventory {
+    pub records: Vec<Record>,
+    pub warnings: Vec<String>,
+}
+
+#[derive(Serialize)]
+pub struct Record {
+    pub name: String,
+    pub description: String,
+    pub hash: String,
+    pub path: String,
+    pub provider: &'static str,
+    pub source: &'static str,
+    pub workspace: Option<String>,
+    pub disabled: bool,
+    pub version: Option<String>,
+    pub excerpt: String,
+    pub skill_id: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+struct Header {
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    description: String,
+}
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Workspace {
+    name: String,
+    workspace_path: PathBuf,
+}
+#[derive(Deserialize)]
+struct Lock {
+    version: u32,
+    skills: BTreeMap<String, Assignment>,
+}
+#[derive(Deserialize)]
+struct Assignment {
+    slug: String,
+    enabled: Option<bool>,
+    version: Option<serde_json::Value>,
+}
+#[derive(Clone, Copy)]
+struct Location<'a> {
+    provider: &'static str,
+    source: &'static str,
+    workspace: Option<&'a str>,
+    assignment: Option<(&'a str, &'a Assignment)>,
+}
+
+fn label(home: &Path, file: &Path) -> String {
+    file.strip_prefix(home)
+        .map(|p| format!("~/{}", p.display()))
+        .unwrap_or_else(|_| file.display().to_string())
+}
+
+fn read_text(path: &Path, limit: u64) -> io::Result<String> {
+    let meta = fs::symlink_metadata(path)?;
+    if !meta.is_file() || meta.len() > limit {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "Expected a regular, size-limited file",
+        ));
+    }
+    let mut text = String::new();
+    fs::File::open(path)?
+        .take(limit + 1)
+        .read_to_string(&mut text)?;
+    if text.len() as u64 > limit {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "File grew during scan",
+        ));
+    }
+    Ok(text)
+}
+
+fn parse_skill(text: &str) -> (Header, &str) {
+    let text = text.trim_start_matches('\u{feff}');
+    if let Some(rest) = text.strip_prefix("---\n") {
+        if let Some((yaml, body)) = rest.split_once("\n---\n") {
+            return (
+                serde_yaml_ng::from_str(yaml).unwrap_or_default(),
+                body.trim(),
+            );
+        }
+    }
+    (Header::default(), text)
+}
+
+struct Scanner<'a> {
+    home: &'a Path,
+    result: Inventory,
+}
+impl Scanner<'_> {
+    fn warn(&mut self, path: &Path, issue: impl std::fmt::Display) {
+        self.result
+            .warnings
+            .push(format!("{} — {issue}", label(self.home, path)));
+    }
+
+    fn read_skill(&mut self, dir: &Path, loc: Location<'_>) {
+        let file = dir.join("SKILL.md");
+        let original = match read_text(&file, MAX_SKILL) {
+            Ok(value) => value,
+            Err(e) if e.kind() == io::ErrorKind::NotFound && loc.assignment.is_none() => return,
+            Err(e) => {
+                self.warn(&file, e);
+                return;
+            }
+        };
+        let text = original.replace("\r\n", "\n");
+        let (header, body) = parse_skill(&text);
+        let fallback = dir.file_name().unwrap_or_default().to_string_lossy();
+        let name = if header.name.trim().is_empty() {
+            fallback.trim()
+        } else {
+            header.name.trim()
+        };
+        let description = if header.description.trim().is_empty() {
+            body.lines()
+                .find(|line| !line.is_empty() && !line.starts_with('#'))
+                .unwrap_or("")
+        } else {
+            &header.description
+        };
+        let version = loc
+            .assignment
+            .and_then(|(_, a)| a.version.as_ref())
+            .map(|v| {
+                v.as_str()
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| v.to_string())
+            });
+        self.result.records.push(Record {
+            name: name.to_string(),
+            description: description.split_whitespace().collect::<Vec<_>>().join(" "),
+            hash: format!("{:x}", Sha256::digest(original.as_bytes())),
+            path: label(self.home, &file),
+            provider: loc.provider,
+            source: loc.source,
+            workspace: loc.workspace.map(str::to_owned),
+            disabled: loc
+                .assignment
+                .is_some_and(|(_, a)| a.enabled == Some(false)),
+            version,
+            excerpt: body.chars().take(3200).collect(),
+            skill_id: loc.assignment.map(|(id, _)| id.to_string()),
+        });
+    }
+
+    fn children(&mut self, root: &Path) -> Vec<PathBuf> {
+        let listing = match fs::read_dir(root) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return vec![],
+            Err(e) => {
+                self.warn(root, e);
+                return vec![];
+            }
+        };
+        let mut paths = Vec::new();
+        for entry in listing {
+            match entry {
+                Ok(e) if !e.file_name().to_string_lossy().starts_with('.') && e.path().is_dir() => {
+                    paths.push(e.path())
+                }
+                Err(e) => self.warn(root, e),
+                _ => {}
+            }
+        }
+        paths.sort();
+        paths
+    }
+
+    fn folder(&mut self, path: &Path, provider: &'static str, source: &'static str) {
+        for dir in self.children(path) {
+            self.read_skill(
+                &dir,
+                Location {
+                    provider,
+                    source,
+                    workspace: None,
+                    assignment: None,
+                },
+            );
+        }
+    }
+
+    fn openbot(&mut self, db: &Path) {
+        if !db.try_exists().unwrap_or(true) {
+            return;
+        }
+        if let Err(err) = self.workspaces(db) {
+            self.warn(db, err);
+        }
+    }
+
+    fn workspaces(&mut self, db: &Path) -> rusqlite::Result<()> {
+        let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        let read = |path: &Path, mode| -> rusqlite::Result<Vec<String>> {
+            let conn = Connection::open_with_flags(path, mode)?;
+            let mut query = conn.prepare("SELECT agent_json FROM projection_agents")?;
+            let rows = query.query_map([], |row| row.get::<_, String>(0))?;
+            rows.collect()
+        };
+        // With OpenBot closed, a WAL-mode database may have no sidecar files.
+        // SQLite cannot recreate them through a read-only connection. Only use
+        // immutable mode for a stationary database without a pending journal.
+        let stationary = || {
+            for suffix in ["-wal", "-shm", "-journal"] {
+                let mut path = db.as_os_str().to_owned();
+                path.push(suffix);
+                if Path::new(&path).try_exists().ok()? {
+                    return None;
+                }
+            }
+            let info = fs::metadata(db).ok()?;
+            Some((info.len(), info.modified().ok()?))
+        };
+        let rows = match (stationary(), tauri::Url::from_file_path(db)) {
+            (Some(before), Ok(mut url)) => {
+                url.set_query(Some("mode=ro&immutable=1"));
+                let result = read(Path::new(url.as_str()), flags | OpenFlags::SQLITE_OPEN_URI);
+                if stationary() == Some(before) {
+                    result?
+                } else {
+                    read(db, flags)?
+                }
+            }
+            _ => read(db, flags)?,
+        };
+        let mut seen = HashSet::new();
+        for row in rows {
+            match serde_json::from_str::<Workspace>(&row) {
+                Ok(w) if w.workspace_path.is_absolute() => {
+                    if seen.insert(w.workspace_path.clone()) {
+                        self.workspace(&w);
+                    }
+                }
+                _ => self.warn(db, "Unrecognized OpenBot workspace"),
+            }
+        }
+        Ok(())
+    }
+
+    fn workspace(&mut self, w: &Workspace) {
+        let root = &w.workspace_path;
+        let lock_path = root.join(".openbot/skills-lock.json");
+        let mut seen = HashSet::new();
+        let mut assigned = Location {
+            provider: "openbot",
+            source: "Workspace",
+            workspace: Some(&w.name),
+            assignment: None,
+        };
+        let lock = match read_text(&lock_path, MAX_LOCK) {
+            Ok(text) => match serde_json::from_str::<Lock>(&text) {
+                Ok(l) if l.version == 1 => l.skills,
+                _ => {
+                    self.warn(&lock_path, "Unsupported OpenBot lockfile");
+                    return;
+                }
+            },
+            Err(err) if err.kind() == io::ErrorKind::NotFound => BTreeMap::new(),
+            Err(err) => {
+                self.warn(&lock_path, err);
+                return;
+            }
+        };
+        for (id, a) in &lock {
+            let mut parts = Path::new(&a.slug).components();
+            if !matches!(parts.next(), Some(Component::Normal(_)))
+                || parts.next().is_some()
+                || a.slug.contains('/')
+            {
+                self.warn(&lock_path, "Invalid skill folder name");
+                continue;
+            }
+            seen.insert(a.slug.clone());
+            let dir = if a.enabled == Some(false) {
+                root.join(".openbot/skills-disabled").join(&a.slug)
+            } else {
+                let primary = root.join(".agents/skills").join(&a.slug);
+                let mirror = root.join(".claude/skills").join(&a.slug);
+                if primary.join("SKILL.md").is_file() {
+                    primary
+                } else {
+                    mirror
+                }
+            };
+            assigned.source = if id.starts_with("local-skill-") {
+                "Local"
+            } else {
+                "Marketplace"
+            };
+            self.read_skill(
+                &dir,
+                Location {
+                    assignment: Some((id, a)),
+                    ..assigned
+                },
+            );
+        }
+        // Provider folders mirror each other. Include unlocked skills once per workspace.
+        for folder in [".agents/skills", ".claude/skills"] {
+            for dir in self.children(&root.join(folder)) {
+                let slug = dir
+                    .file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .to_string();
+                if seen.contains(&slug) || !dir.join("SKILL.md").is_file() {
+                    continue;
+                }
+                seen.insert(slug);
+                assigned.source = if dir.join(".openbot-managed.json").exists() {
+                    "Built-in"
+                } else {
+                    "Workspace"
+                };
+                self.read_skill(&dir, assigned);
+            }
+        }
+    }
+}
+
+pub fn scan(home: &Path, codex: &Path, claude: &Path) -> Inventory {
+    let mut reader = Scanner {
+        home,
+        result: Inventory::default(),
+    };
+    reader.folder(&codex.join("skills"), "codex", "Personal");
+    reader.folder(&codex.join("skills/.system"), "codex", "Built-in");
+    reader.folder(&claude.join("skills"), "claude", "Personal");
+    for path in [
+        ".gemini/antigravity/skills",
+        ".gemini/config/skills",
+        ".gemini/skills",
+    ] {
+        reader.folder(
+            &home.join(path),
+            "antigravity",
+            if path == ".gemini/skills" {
+                "Gemini"
+            } else {
+                "Personal"
+            },
+        );
+    }
+    reader.folder(
+        &home.join(".gemini/antigravity/builtin/skills"),
+        "antigravity",
+        "Built-in",
+    );
+    for provider in ["codex", "openbot"] {
+        reader.folder(&home.join(".agents/skills"), provider, "Shared folder");
+    }
+    reader.openbot(&home.join("Library/Application Support/OpenBot/openbot.db"));
+    reader.result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn fixture(root: &Path, name: &str, content: &str) {
+        let file = root.join(name);
+        fs::create_dir_all(file.parent().unwrap()).unwrap();
+        fs::write(file, content).unwrap();
+    }
+
+    #[test]
+    fn scan_variants_and_sources() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let md =
+            "---\r\nname: sample\r\ndescription: >-\r\n  Line one\r\n  and two.\r\n---\r\nBody";
+        for p in [
+            ".codex/skills/a/SKILL.md",
+            ".gemini/config/skills/a/SKILL.md",
+            ".codex/skills/.system/a/SKILL.md",
+            ".claude/skills/a/SKILL.md",
+        ] {
+            fixture(root, p, md);
+        }
+        let inv = scan(root, &root.join(".codex"), &root.join(".claude"));
+        assert_eq!(inv.records.len(), 4);
+        assert!(inv.warnings.is_empty());
+        assert_eq!(inv.records[1].source, "Built-in");
+        assert!(inv
+            .records
+            .iter()
+            .all(|r| r.description == "Line one and two."
+                && r.name == "sample"
+                && r.excerpt == "Body"));
+        assert!(!root.join("Library").exists());
+    }
+
+    #[test]
+    fn openbot_does_not_double_count_mirrors() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let db = root.join("Library/Application Support/OpenBot/openbot.db");
+        fs::create_dir_all(db.parent().unwrap()).unwrap();
+        let conn = Connection::open(&db).unwrap();
+        conn.execute_batch("CREATE TABLE projection_agents(agent_json TEXT)")
+            .unwrap();
+        let w = root.join("custom-location");
+        let agent = serde_json::json!({"name":"Test","workspacePath":w});
+        conn.execute(
+            "INSERT INTO projection_agents VALUES (?1)",
+            [agent.to_string()],
+        )
+        .unwrap();
+        drop(conn);
+        fixture(
+            &w,
+            ".openbot/skills-lock.json",
+            r#"{"version":1,"skills":{"local-skill-a":{"slug":"a","version":2},"b":{"slug":"b","enabled":false},"bad":{"slug":"../private"}}}"#,
+        );
+        for file in [
+            ".agents/skills/a/SKILL.md",
+            ".claude/skills/a/SKILL.md",
+            ".openbot/skills-disabled/b/SKILL.md",
+        ] {
+            fixture(&w, file, "# Simple");
+        }
+        let inv = scan(root, &root.join(".codex"), &root.join(".claude"));
+        assert_eq!(inv.records.len(), 2);
+        assert_eq!(inv.warnings.len(), 1);
+        assert_eq!(inv.records.iter().filter(|r| r.disabled).count(), 1);
+        assert_eq!(
+            inv.records
+                .iter()
+                .find(|r| !r.disabled)
+                .unwrap()
+                .version
+                .as_deref(),
+            Some("2")
+        );
+    }
+
+    #[test]
+    fn unknown_lock_is_reported() {
+        let temp = tempfile::tempdir().unwrap();
+        fixture(
+            temp.path(),
+            ".openbot/skills-lock.json",
+            r#"{"version":2,"skills":{}}"#,
+        );
+        let mut reader = Scanner {
+            home: temp.path(),
+            result: Inventory::default(),
+        };
+        reader.workspace(&Workspace {
+            name: "Test".into(),
+            workspace_path: temp.path().to_owned(),
+        });
+        assert_eq!(reader.result.warnings.len(), 1);
+        assert!(reader.result.records.is_empty());
+    }
+
+    #[test]
+    #[ignore = "Local read-only inventory smoke test, prints counts only"]
+    fn this_mac() {
+        let home = std::env::home_dir().unwrap();
+        let inv = scan(&home, &home.join(".codex"), &home.join(".claude"));
+        let mut totals = BTreeMap::<&str, HashSet<&str>>::new();
+        for r in &inv.records {
+            if r.source != "Built-in" {
+                totals.entry(r.provider).or_default().insert(&r.hash);
+                totals.entry("all").or_default().insert(&r.hash);
+            }
+        }
+        for (name, hashes) in totals {
+            println!("{name} {}", hashes.len());
+        }
+        println!(
+            "assignments {} disabled {} warnings {}",
+            inv.records.iter().filter(|r| r.skill_id.is_some()).count(),
+            inv.records.iter().filter(|r| r.disabled).count(),
+            inv.warnings.len()
+        );
+        assert!(inv.warnings.is_empty(), "{}", inv.warnings.join(", "));
+        assert!(!inv.records.is_empty());
+    }
+}

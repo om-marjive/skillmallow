@@ -1,0 +1,25 @@
+[package]
+name = "skill-shelf"
+version = "0.1.0"
+edition = "2021"
+description = "Read-only desktop library for local AI agent skills"
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+tauri = { version = "2.11.5", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = "0.37"
+sha2 = "0.10"
+serde_yaml_ng = "0.10"
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+opt-level = "s"
