@@ -31,7 +31,9 @@ Expand a repo to see its listed skills. Install counts cover the first batch of 
 
 **Trending · 30d** and **Trending · 24h** rank apps by stars gained in the selected window. Skill Shelf combines [OSS Today](https://osstoday.dev/) with its Swift and Kotlin rankings for broader mobile coverage. Only projects tracked by these feeds can appear. Gains use the history available to the source, which can be shorter than the selected period. **≈** marks rounded gains. Expand an app to read its description and see its clone URL.
 
-### Copying and refreshing
+### Opening, copying and refreshing
+
+Select **GitHub ↗** beside **Copy repo** on any skill or app to open the repository in your default browser. On narrow windows, use the **↗** button. Your search and ranking stay in place. For example, Hallmark opens at `https://github.com/Nutlope/hallmark`.
 
 **Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. Skill Shelf never runs an install command or changes your agents.
 
@@ -121,8 +123,9 @@ cargo test --manifest-path src-tauri/Cargo.toml live_ -- --ignored --nocapture
 | `v0.8.0` | Expandable Marketplace groups by GitHub repository |
 | `v0.9.0` | GitHub clone URLs and global, monthly and daily skill rankings |
 | `v0.10.0` | Apps in Marketplace with three separate rankings |
+| `v0.11.0` | Open skill and app repositories directly on GitHub |
 
-To inspect the latest changes without changing the current checkout, run `git diff v0.9.0 v0.10.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+To inspect the latest changes without changing the current checkout, run `git diff v0.10.0 v0.11.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

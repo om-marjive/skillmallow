@@ -56,6 +56,36 @@ fn valid_source(source: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
 }
 
+// Accept only a GitHub owner/repo. Never pass a feed-supplied URL to macOS.
+fn repo_command(source: &str) -> Result<Command, &'static str> {
+    let invalid = "Invalid GitHub repository.";
+    if !valid_source(source) {
+        return Err(invalid);
+    }
+    let name = if source.to_ascii_lowercase().ends_with(".git") {
+        &source[..source.len() - 4]
+    } else {
+        source
+    };
+    if !valid_source(name) {
+        return Err(invalid);
+    }
+    let mut command = Command::new("/usr/bin/open");
+    command.arg(format!("https://github.com/{name}"));
+    Ok(command)
+}
+
+#[tauri::command]
+pub async fn open_repo(source: String) -> Result<(), String> {
+    let mut command = repo_command(&source)?;
+    let output = tauri::async_runtime::spawn_blocking(move || command.output()).await;
+    if matches!(output, Ok(Ok(out)) if out.status.success()) {
+        Ok(())
+    } else {
+        Err("Couldn’t open GitHub in the default browser.".into())
+    }
+}
+
 fn listing(row: &Value, rank: usize) -> Option<Listing> {
     let source = row.get("source")?.as_str()?;
     let slug = row.get("skillId")?.as_str()?;
@@ -190,6 +220,35 @@ mod tests {
         [a, b]
             .map(|s| format!("<script>self.__next_f.push({})</script>", json!([1, s])))
             .join("")
+    }
+
+    #[test]
+    fn opens_only_the_github_project_page_as_one_argument() {
+        use std::ffi::OsStr;
+        for source in ["Nutlope/hallmark", "Nutlope/hallmark.GIT"] {
+            let command = repo_command(source).unwrap();
+            assert_eq!(command.get_program(), OsStr::new("/usr/bin/open"));
+            assert_eq!(
+                command.get_args().collect::<Vec<_>>(),
+                [OsStr::new("https://github.com/Nutlope/hallmark")]
+            );
+        }
+        for invalid in [
+            "file:///tmp/a",
+            "https://github.com/org/repo",
+            "org/repo/tree",
+            "org/.git",
+            "org/..git",
+            "org/...git",
+            "org/..",
+            "org/repo#readme",
+            "org/repo?url=bad",
+            "org/%2f",
+            "-a/browser",
+            "org/name\n",
+        ] {
+            assert!(repo_command(invalid).is_err(), "{invalid}");
+        }
     }
 
     #[test]

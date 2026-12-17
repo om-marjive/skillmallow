@@ -112,7 +112,7 @@ function AgentTabs({items,agent,choose}){
   </nav>
 }
 
-export default function App({demo,scan,checkSource,openSkill,fetchBoard,initial={},remember,restore}) {
+export default function App({demo,scan,checkSource,openSkill,fetchBoard,openRepo,initial={},remember,restore}) {
   const [data,setData]=useState(demo||{records:[],warnings:[]})
   const [state,setState]=useState({...prefs,...initial})
   const [links,setLinks]=useState(()=>{
@@ -256,7 +256,7 @@ export default function App({demo,scan,checkSource,openSkill,fetchBoard,initial=
     </header>
     <main className="ss-sheet">
       <div className="ss-inner">
-        {market?<Marketplace fetchBoard={fetchBoard} sample={demo?.market} items={items} back={closeMarket}/>:<>
+        {market?<Marketplace fetchBoard={fetchBoard} openRepo={openRepo} sample={demo?.market} items={items} back={closeMarket}/>:<>
         {error&&<p role="alert">Scan failed. {error}</p>}
         {!!data.warnings.length&&<details className="ss-warnings"><summary>{data.warnings.length} scan {plural(data.warnings.length,'warning')}</summary>{data.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}
         {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} openSkill={openSkill} preferredPath={prev.current?.path} agent={agent} save={save} checking={checking} check={check} statuses={statuses} measure={measure}/>:

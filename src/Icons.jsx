@@ -1,6 +1,7 @@
 import React from 'react'
 
 const lines = {
+  external: <path d="M14 4h6v6m0-6L10 14M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/>,
   store: <><path d="M4 11v9h16v-9M9 20v-6h6v6M5 3h14l3 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="m7 9 1-6m4 6V3m5 6-1-6"/></>,
   trend: <path d="m3 17 6-6 4 4 8-9m-7 0h7v7"/>,
   document: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></>,

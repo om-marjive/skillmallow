@@ -53,9 +53,14 @@ export async function loadBoard(ranking,fetchBoard) {
   return board
 }
 
-export function cloneUrl(row) {
+export function repoUrl(row) {
   if(!validSource(row?.source)||('slug' in row&&!valid(row)))return null
-  return 'https://github.com/'+row.source.replace(/\.git$/i,'')+'.git'
+  return 'https://github.com/'+row.source.replace(/\.git$/i,'')
+}
+
+export function cloneUrl(row) {
+  const page=repoUrl(row)
+  return page?page+'.git':null
 }
 
 export function installedKeys(items) {

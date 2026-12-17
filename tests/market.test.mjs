@@ -1,11 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cachedBoard,catalogRanking,fresh,groupBoard,installedKeys,cloneUrl,loadBoard,rankBoard,searchBoard} from '../src/market.mjs'
+import {cachedBoard,catalogRanking,fresh,groupBoard,installedKeys,cloneUrl,loadBoard,rankBoard,repoUrl,searchBoard} from '../src/market.mjs'
 
 const row={source:'org/skills',slug:'review',rank:1,installs:4281,stars:130}
 const another={...row,rank:2,slug:'fix-tests'}
 const namesake={...row,rank:7,source:'team/repo'}
 const rows=[row,another,namesake]
+
+test('open the GitHub page and keep the clone suffix only for copying in both views',()=>{
+  const skills=groupBoard(rows)
+  const apps=catalogRanking({rows:[],repos:[signal('Studio/Music.GIT',900,null)]},'global')
+  for(const [repo,page] of [[skills[0],'https://github.com/org/skills'],[apps[0],'https://github.com/Studio/Music']]) {
+    assert.equal(repoUrl(repo),page)
+    assert.equal(cloneUrl(repo),page+'.git')
+  }
+  for(const source of ['file:///tmp/a','other@github.com/path','org/..git','org/repo?x','org/repo#readme','org/repo/tree/main'])
+    assert.equal(repoUrl({source}),null)
+})
 
 test('copy only the HTTPS clone URL, preserving GitHub casing and one .git suffix',()=>{
   const sample={...row,source:'Nutlope/hallmark'}

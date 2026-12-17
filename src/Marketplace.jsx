@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Artwork,Icon} from './Icons'
-import {cachedBoard,catalogRanking,fresh,groupBoard,cloneUrl,installedKeys,loadBoard,rankBoard,searchBoard} from './market.mjs'
+import {cachedBoard,catalogRanking,fresh,groupBoard,cloneUrl,installedKeys,loadBoard,rankBoard,repoUrl,searchBoard} from './market.mjs'
 
 const fmt=new Intl.NumberFormat('en-US')
 const compact=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1})
@@ -33,6 +33,26 @@ function CopyRepo({url,source,onFailure}) {
   </button>
 }
 
+function OpenRepo({source,page,openRepo,onFailure}) {
+  const [pending,setPending]=useState(false)
+  const label='Open '+source+' on GitHub'
+  const props={className:'ss-market-open',title:label,'aria-label':label}
+  const content=<><span>GitHub</span><Icon name="external" size={16}/></>
+  if(!openRepo)return <a {...props} href={page} target="_blank" rel="noopener noreferrer">{content}</a>
+  const open=async()=>{
+    setPending(true)
+    onFailure(false)
+    try {
+      await openRepo(source)
+    } catch {
+      onFailure(true)
+    } finally {
+      setPending(false)
+    }
+  }
+  return <button {...props} onClick={open} disabled={pending}>{content}</button>
+}
+
 function InLibrary({count}) {
   return <em className="ss-in-library"><Icon name="tick" size={13}/>{count?count+' in library':'In library'}</em>
 }
@@ -61,7 +81,7 @@ function CatalogNames({source,fetchBoard,inLibrary}) {
   </ul>
 }
 
-function Listing({repo,installed,byStars,period,apps,fetchBoard}) {
+function Listing({repo,installed,byStars,period,apps,fetchBoard,openRepo}) {
   const growth=period==='monthly'||(apps&&period==='daily')
   const windowName=period==='daily'?'24h':'30d'
   const {key,rank,source,stars,skills,matches}=repo
@@ -69,8 +89,10 @@ function Listing({repo,installed,byStars,period,apps,fetchBoard}) {
   const [expanded,setExpanded]=useState(filtered)
   const [limit,setLimit]=useState(8)
   const [failed,setFailed]=useState(false)
+  const [openFailed,setOpenFailed]=useState(false)
   const top=skills[0]
   const url=cloneUrl(repo)
+  const page=repoUrl(repo)
   if(!url)return null
   const inLibrary=row=>installed.has(key+'/'+row.slug.toLowerCase())
   const local=matches.filter(inLibrary).length
@@ -101,9 +123,15 @@ function Listing({repo,installed,byStars,period,apps,fetchBoard}) {
         </span>:
           top&&<span title={top.slug}>{skills.length>1?'Top skill · ':''}{fmt.format(top.installs)} installs</span>}
       </div>
-      <CopyRepo url={url} source={source}
-        onFailure={error=>{setFailed(error);if(error)setExpanded(true)}}/>
+      <div className="ss-repo-actions">
+        <CopyRepo url={url} source={source}
+          onFailure={error=>{setFailed(error);if(error)setExpanded(true)}}/>
+        <OpenRepo {...{source,page,openRepo}} onFailure={setOpenFailed}/>
+      </div>
     </div>
+    {openFailed&&<div className="ss-market-details ss-open-error" role="alert">
+      <p>Couldn’t open GitHub. Paste this link into your browser.</p><code>{page}</code>
+    </div>}
     {expanded&&<div className="ss-market-details">
       {failed&&<div><p role="alert">Couldn’t access the clipboard. Select this URL to copy it manually.</p><code>{url}</code></div>}
       {apps?<div className="ss-app-details"><p>{repo.description}</p>{!failed&&<code>{url}</code>}</div>:
@@ -119,7 +147,7 @@ function Listing({repo,installed,byStars,period,apps,fetchBoard}) {
 
 const periods={global:'Global Top 30',monthly:'Trending · 30d',daily:'Trending · 24h'}
 
-function Ranking({apps,period,ranking,fetchBoard,sample,query,installed,byStars,setByStars}) {
+function Ranking({apps,period,ranking,fetchBoard,openRepo,sample,query,installed,byStars,setByStars}) {
   const [board,setBoard]=useState(()=>fetchBoard?cachedBoard(ranking):{rows:sample})
   const [loading,setLoading]=useState(()=>!!fetchBoard&&!fresh(board))
   const [error,setError]=useState('')
@@ -178,7 +206,7 @@ function Ranking({apps,period,ranking,fetchBoard,sample,query,installed,byStars,
       'Star counts unavailable for '+repoCount(missing)+'.'+(sortStars?' Unranked repos appear last.':'')}</p>}
     {loading&&!board&&<div className="ss-market-loading" aria-hidden="true">{[0,1,2,3].map(i=><span key={i}/>)}</div>}
     {board&&results.length>0&&<ol className="ss-listings" aria-label={periods[period]}>
-      {results.slice(0,limit).map(repo=><Listing key={period+' '+repo.key+' '+query} byStars={sortStars} {...{repo,installed,period,apps,fetchBoard}}/>)}
+      {results.slice(0,limit).map(repo=><Listing key={period+' '+repo.key+' '+query} byStars={sortStars} {...{repo,installed,period,apps,fetchBoard,openRepo}}/>)}
     </ol>}
     {board&&results.length===0&&<p className="ss-check-empty">No matching {apps?'apps':'skills'} in this ranking. Try a different name or GitHub owner.</p>}
     {results.length>limit&&<button className="ss-next" onClick={()=>setLimit(n=>n+30)}>Show {Math.min(30,results.length-limit)} more {results.length-limit===1?'repo':'repos'}<Icon name="more"/></button>}
@@ -189,7 +217,7 @@ function Ranking({apps,period,ranking,fetchBoard,sample,query,installed,byStars,
   </>
 }
 
-export default function Marketplace({fetchBoard,sample,items,back}) {
+export default function Marketplace({fetchBoard,openRepo,sample,items,back}) {
   const [period,setPeriod]=useState('global')
   const [apps,setApps]=useState(false)
   const ranking=apps?'apps-'+period:period==='daily'?'trending':'catalog'
@@ -233,6 +261,6 @@ export default function Marketplace({fetchBoard,sample,items,back}) {
           onClick={()=>setPeriod(id)}>{id==='global'?<Icon name="star" size={16} filled/>:<Icon name="trend" size={16}/>}{label}</button>)}
       </div>}
     </div>
-    <Ranking key={ranking} {...{apps,period,ranking,fetchBoard,sample,query,installed,byStars,setByStars}}/>
+    <Ranking key={ranking} {...{apps,period,ranking,fetchBoard,openRepo,sample,query,installed,byStars,setByStars}}/>
   </section>
 }
