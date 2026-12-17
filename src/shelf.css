@@ -520,6 +520,10 @@
 .ss-manage footer { justify-content:flex-end; border-top:1px solid var(--ss-line) }
 .ss-manage footer button { font-size:15px; font-weight:720; padding:11px 19px; border-radius:13px }
 .ss-manage footer .ss-primary { background:var(--ss-on); color:var(--ss-inverse) }
+.ss-manage footer .ss-danger { background:#af263e; color:white }
+.ss-file-actions button.ss-uninstall { color:light-dark(#9c2434,#ffaac1) }
+.ss-remove-path { display:block; padding:10px 13px; border-radius:12px; background:var(--ss-quiet) }
+.ss-remove-path ~ p { margin-top:12px }
 .ss-manage button:disabled { opacity:.48; cursor:default }
 .ss-action-notice { position:fixed; z-index:20; bottom:26px; left:50%; transform:translateX(-50%); padding:12px 20px; background:var(--ss-on); color:var(--ss-inverse); border-radius:18px; font-weight:690; font-size:15px; box-shadow:0 7px 20px #26103a26; overflow-wrap:anywhere }
 .ss-manage .ss-action-error { color:light-dark(#9c2434,#ffaac1) }

@@ -15,6 +15,15 @@ export function InstallButton({source,slug,installed}) {
   </button>
 }
 
+export function UninstallButton({loc}) {
+  const start=useContext(Actions)
+  if(!start||!loc.remove_kind)return null
+  return <button className="ss-uninstall" aria-label={'Uninstall '+loc.name+' at '+loc.path}
+    onClick={()=>start({loc})}>
+    <Icon name="trash" size={15}/>Uninstall
+  </button>
+}
+
 function Dialog({close,busy,title,children,footer}) {
   const ref=useRef(null)
   useEffect(()=>{
@@ -86,6 +95,37 @@ function InstallDialog({request,api,finish,close}) {
   </Dialog>
 }
 
+function UninstallDialog({request,api,finish,close}) {
+  const {loc}=request
+  const shared=loc.source==='Shared folder'
+  const link=loc.remove_kind==='link'
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  const uninstall=async()=>{
+    if(busy)return
+    setBusy(true)
+    try {
+      await api.uninstall(loc.folders[0].open_id)
+      await finish('Moved '+loc.name+' to Trash · '+(shared?'Shared folder':agents[loc.provider]))
+    } catch(err) {
+      setError(errorText(err))
+      setBusy(false)
+    }
+  }
+  return <Dialog close={close} busy={busy} title="Uninstall skill?"
+    footer={<button className="ss-danger" disabled={busy||!!error} onClick={uninstall}>
+      {busy?'Moving…':'Move to Trash'}</button>}>
+    <div className="ss-review-title"><strong>{loc.name}</strong>
+      <span>{shared?'Shared · Codex & OpenBot':agents[loc.provider]}</span></div>
+    <code className="ss-remove-path">{loc.path.replace(/\/SKILL\.md$/,'')}</code>
+    {shared&&<p><b>This removes access for all agents using this shared location, including Codex and OpenBot.</b></p>}
+    <p>{link?'Only this link moves to Trash. The original folder stays in place.':
+      'The entire folder moves to Trash, including supporting files and any local changes.'}</p>
+    <p>You can restore it from Trash in Finder until you empty it.</p>
+    {error&&<p className="ss-action-error" role="alert">{error}</p>}
+  </Dialog>
+}
+
 export default function SkillActions({api,reload,children}) {
   const [request,start]=useState(null)
   const [notice,notify]=useState('')
@@ -102,7 +142,8 @@ export default function SkillActions({api,reload,children}) {
   }
   return <Actions.Provider value={api?start:null}>
     {children}
-    {request&&<InstallDialog {...{request,api,finish,close}}/>}
+    {request&&(request.loc?<UninstallDialog {...{request,api,finish,close}}/>:
+      <InstallDialog {...{request,api,finish,close}}/>)}
     {notice&&<div className="ss-action-notice" role="status"><Icon name="tick"/>{notice}</div>}
   </Actions.Provider>
 }

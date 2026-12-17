@@ -1,5 +1,8 @@
-//! Native file actions are limited to Markdown manifests in the current scan.
+//! Native file actions are limited to locations in the current scan.
 //! The webview can request an ID and an action. It cannot supply a path or app.
+#[cfg(target_os = "macos")]
+mod removal;
+
 use super::{file_key, MAX_SKILL};
 use serde::Deserialize;
 use std::{
@@ -22,18 +25,22 @@ pub enum Action {
 }
 
 #[derive(Default)]
-pub struct Targets(HashMap<u64, Target>);
+pub struct Targets {
+    entries: HashMap<u64, Target>,
+    #[cfg(target_os = "macos")]
+    removals: HashMap<u64, removal::Removal>,
+}
 
 impl Targets {
     pub(super) fn register(&mut self, dir: &Path) -> Option<u64> {
         let target = Target::capture(dir)?;
         let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-        self.0.insert(id, target);
+        self.entries.insert(id, target);
         Some(id)
     }
 
     pub fn get(&self, id: u64) -> Result<Target, &'static str> {
-        self.0.get(&id).cloned().ok_or(STALE)
+        self.entries.get(&id).cloned().ok_or(STALE)
     }
 }
 

@@ -165,6 +165,7 @@ export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,
   const measure=useMemo(()=>storageMeter(data.storage),[data.storage])
   const {showing,total}=useMemo(()=>storageView(filtered(items,state),measure,state),[items,measure,state])
   const item=items.find(i=>i.key===selected)
+  useEffect(()=>{if(selected&&!item)setSelected('')},[selected,item])
   const agentsFound=new Set(items.flatMap(i=>i.providers)).size
   const hasFilters=shared||disabled||builtIns||missingSource
   const change=(patch)=>{

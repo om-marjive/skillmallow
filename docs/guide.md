@@ -62,11 +62,23 @@ SkillMallow downloads regular, non-hidden files from the selected folder at the 
 
 Limits include 96 files, 4 MiB per file, 1 MiB for SKILL.md and 16 MiB total. Truncated trees, missing or invalid manifests, unsafe paths, links, submodules and nested skills can prevent installation. The Apps view only offers repository links.
 
+## Uninstall a skill
+
+Open a skill in the library, find the exact location and choose **Uninstall**. Check the path and agent before confirming **Move to Trash**. The library refreshes automatically.
+
+- **Folder** moves the whole folder, including local changes and supporting files. Other independent copies stay in place.
+- **Link** moves only the folder link. The original folder stays in place. If another installation links to a folder you want to remove, uninstall the link first.
+- **Shared folder** affects every agent using that location. Codex and OpenBot both read `~/.agents/skills`.
+
+To undo, restore the item from Trash in Finder to its original location and choose **Rescan**. You can recover it until the Trash is emptied.
+
+Built-ins and OpenBot workspace assignments stay under the agent’s control. SkillMallow offers removal only for eligible personal and shared locations. It leaves other installers’ lockfiles alone. If a path or its instructions change, rescan and review the location again.
+
 ## Opening a specific installation
 
 Each installation has its own file actions and **Copy path** button. A selected agent’s copies appear first. If you choose **Inspect** from a duplicate or conflict, that exact location comes first. Expand **OpenBot mirror** to access a second workspace copy when present.
 
-File actions are available in the desktop app. They use IDs from the current scan. SkillMallow rechecks the location and file identity before asking macOS to open it. For a linked SKILL.md, the editor opens the Markdown target and Finder selects the installed link. If a skill moved, was replaced or became unavailable, choose **Rescan**. SkillMallow does not edit files. Changes you save in the editor affect the actual installation, including agents sharing that file.
+File actions are available in the desktop app. They use IDs from the current scan. SkillMallow rechecks the location and file identity before asking macOS to open it. For a linked SKILL.md, the editor opens the Markdown target and Finder selects the installed link. If a skill moved, was replaced or became unavailable, choose **Rescan**. Changes you save in the editor affect the actual installation, including agents sharing that file.
 
 ## Storage
 

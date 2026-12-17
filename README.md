@@ -51,6 +51,8 @@ To build a standalone copy, run `npm run app`. Find **SkillMallow.app** in `src-
 
 Press **⌘ K** and type a name, author or repository. Select an agent to narrow the results. Open any card to see each installation, read its instructions or reveal the exact folder in Finder.
 
+To remove a copy, choose **Uninstall** beside its location and confirm **Move to Trash**. Removing a shared folder affects every agent that reads it. [Which copies can I remove?](docs/guide.md#uninstall-a-skill)
+
 | When you want to… | Choose |
 | --- | --- |
 | Find a skill you use in several agents | **Filters → Shared across agents** |
@@ -78,7 +80,7 @@ Expand a repository in **Skills** and choose **Install** beside a skill. Review 
 
 ## Privacy
 
-- **On your Mac** — SkillMallow reads local skill files and OpenBot workspace metadata. Scans keep the inventory on your device. Installation writes only after confirmation. SkillMallow never runs downloaded instructions or scripts.
+- **On your Mac** — SkillMallow reads local skill files and OpenBot workspace metadata. Scans keep the inventory on your device. Install and uninstall actions require confirmation. SkillMallow never runs downloaded instructions or scripts.
 - **Online** — Opening Marketplace can fetch public rankings. Submitting a search sends the query or repository name to GitHub. Reviewing and installing a skill fetches its files from GitHub. **Check URL** contacts the displayed source host only when you select it. [Network activity and stored data](SECURITY.md#data-handling)
 
 ## Project notes

@@ -52,6 +52,26 @@ async fn open_skill(
         .map_err(|err| err.to_string())?
 }
 
+#[tauri::command]
+async fn uninstall_skill(locations: tauri::State<'_, Locations>, id: u64) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        let removal = locations
+            .lock()
+            .map_err(|_| "Could not read locations")?
+            .removal(id)?;
+        tauri::async_runtime::spawn_blocking(move || removal.trash())
+            .await
+            .map_err(|err| err.to_string())?
+            .map_err(String::from)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (locations, id);
+        Err("Moving to Trash requires macOS.".into())
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Locations::default())
@@ -60,6 +80,7 @@ fn main() {
             scan_skills,
             install::review_install,
             install::install_skill,
+            uninstall_skill,
             open_skill,
             marketplace::marketplace,
             marketplace::open_repo,

@@ -1,8 +1,9 @@
 import React, {useState} from 'react'
 import {agents} from './inventory.mjs'
 import {Icon, Mark} from './Icons'
+import {UninstallButton} from './SkillActions'
 
-function FileActions({folder,path,openSkill,copy,copied}) {
+function FileActions({loc,folder,path,openSkill,copy,copied}) {
   const [pending,setPending]=useState('')
   const [error,setError]=useState('')
   const available=Number.isSafeInteger(folder.open_id)
@@ -30,6 +31,7 @@ function FileActions({folder,path,openSkill,copy,copied}) {
         <button aria-label={'Copy '+path} onClick={()=>copy(path)}>
           <Icon name={copied===path?'tick':'copy'} size={15}/>{copied===path?'Copied':'Copy path'}
         </button>
+        {available&&loc.folders[0]===folder&&<UninstallButton loc={loc}/>}
       </div>
       {(!available||error)&&<p role="alert">{error||'This file is unavailable. Rescan the library to check its location.'}</p>}
     </>}
@@ -38,7 +40,7 @@ function FileActions({folder,path,openSkill,copy,copied}) {
 
 export default function SkillLocation({loc,openSkill,copy,copied}) {
   const [primary,...mirrors]=loc.folders
-  const actions={openSkill,copy,copied}
+  const actions={loc,openSkill,copy,copied}
   return <section className="ss-place">
     <div className="ss-location-head">
       <Mark id={loc.provider}/><b>{agents[loc.provider]}{loc.workspace?' · '+loc.workspace:''}</b>

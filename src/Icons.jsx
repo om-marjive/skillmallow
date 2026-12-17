@@ -1,6 +1,7 @@
 import React from 'react'
 
 const lines = {
+  trash: <path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 10v7m4-7v7"/>,
   install: <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>,
   external: <path d="M14 4h6v6m0-6L10 14M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/>,
   store: <><path d="M4 11v9h16v-9M9 20v-6h6v6M5 3h14l3 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="m7 9 1-6m4 6V3m5 6-1-6"/></>,

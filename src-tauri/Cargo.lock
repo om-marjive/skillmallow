@@ -2770,6 +2770,7 @@ version = "0.13.0"
 dependencies = [
  "dom_query",
  "libc",
+ "objc2-foundation",
  "percent-encoding",
  "pulldown-cmark",
  "rusqlite",

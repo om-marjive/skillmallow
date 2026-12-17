@@ -34,6 +34,7 @@ pub struct Record {
     file_key: Option<String>,
     pub path: String,
     folders: Vec<storage::Folder>,
+    remove_kind: Option<&'static str>,
     pub provider: &'static str,
     pub source: &'static str,
     origin: origin::Origin,
@@ -246,10 +247,27 @@ impl Scanner<'_> {
             }
             folders.push(folder);
         }
+        let hash = format!("{:x}", Sha256::digest(original.as_bytes()));
+        #[cfg(target_os = "macos")]
+        let remove_kind = if matches!(loc.source, "Personal" | "Shared folder")
+            && loc.workspace.is_none()
+            && loc.assignment.is_none()
+            && mirror.is_none()
+        {
+            folders[0]
+                .open_id
+                .and_then(|id| self.result.targets.enable_removal(id, &hash))
+        } else {
+            None
+        };
         self.result.records.push(Record {
             name: name.to_string(),
             description: description.split_whitespace().collect::<Vec<_>>().join(" "),
-            hash: format!("{:x}", Sha256::digest(original.as_bytes())),
+            hash,
+            #[cfg(target_os = "macos")]
+            remove_kind,
+            #[cfg(not(target_os = "macos"))]
+            remove_kind: None,
             file_key: file_key(&file),
             path: label(self.home, &file),
             folders,
@@ -586,6 +604,7 @@ mod tests {
         }
         let inv = scan(root, &root.join(".codex"), &root.join(".claude"));
         assert_eq!(inv.records.len(), 2);
+        assert!(inv.records.iter().all(|r| r.remove_kind.is_none()));
         assert!(inv.broken.is_empty());
         fs::remove_file(w.join(".agents/skills/a/SKILL.md")).unwrap();
         let damaged = scan(root, &root.join(".codex"), &root.join(".claude"));
