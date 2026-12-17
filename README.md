@@ -10,8 +10,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg">Download for Apple silicon ↓</a></strong><br>
-  <sub>v0.13.0 beta · DMG · Not notarized · <a href="https://github.com/om-marjive/skillmallow/releases/tag/v0.13.0">Release notes and checksum</a></sub>
+  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg">Download for Mac (Apple silicon) ↓</a></strong>
 </p>
 
 <p align="center">
@@ -29,11 +28,9 @@
 
 ## Get started
 
-1. [Download the Mac beta](https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg) on an Apple silicon Mac (M series).
-2. Open the DMG and drag **SkillMallow** onto **Applications**.
-3. Eject the disk image and launch **SkillMallow** from Applications.
-
-**First launch** — This beta uses an ad hoc signature and has no Apple notarization. macOS may block it. See [how to verify the download](docs/guide.md#verify-the-download) and [Apple’s guidance](https://support.apple.com/en-us/102445) before opening it.
+1. [Download SkillMallow](https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg) on an Apple silicon Mac.
+2. Open the DMG and drag **SkillMallow** into **Applications**.
+3. Eject the disk image and open **SkillMallow** from Applications.
 
 ### Build from source
 

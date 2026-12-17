@@ -2,17 +2,6 @@
 
 [Overview](../README.md) · [Library](#library) · [Marketplace](#marketplace) · [Checks](#library-checks) · [Sources](#track-a-skills-source) · [Scan locations](#what-the-count-means) · [Development](#development)
 
-## Verify the download
-
-Download the DMG and its matching `.sha256` file from the [v0.13.0 release](https://github.com/om-marjive/skillmallow/releases/tag/v0.13.0). In Terminal, run these commands if both files are in Downloads.
-
-```sh
-cd ~/Downloads
-shasum -a 256 -c SkillMallow-0.13.0-arm64.dmg.sha256
-```
-
-Look for **OK**. A match verifies the file against the published checksum. It does not verify the developer’s identity or replace Apple notarization. If the check fails or macOS reports malware or damage, stop and do not launch the app.
-
 ## Library
 
 - Pick a character or an agent name to filter the shelf.

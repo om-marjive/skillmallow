@@ -21,6 +21,12 @@ Use a minimal example with fictional skills. Remove usernames, home directories,
 
 Keep credentials and private queries out of online searches. Remote services receive ordinary request metadata such as the requester’s IP address. The app does not upload your local inventory to rank repositories.
 
+## Opening SkillMallow on macOS
+
+SkillMallow 0.13.0 uses an ad hoc signature. It has no Apple Developer ID signature or notarization, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445). If macOS reports malware or damage, do not open the app.
+
+The optional checksum on the release page lets you check file integrity. It does not verify the publisher’s identity.
+
 ## Before distributing a build
 
 Use `npm run app` on macOS. It remaps Rust build paths, rejects local home, workspace and temporary path strings in the app bundle and verifies the local signature. For distribution, [build the DMG](docs/guide.md#package-a-disk-image) and publish the verified image with its matching checksum. These checks cover specific patterns. Review the files and test a clean build before sharing.

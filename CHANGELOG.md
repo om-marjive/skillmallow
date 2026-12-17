@@ -2,9 +2,9 @@
 
 [Back to SkillMallow](README.md)
 
-## v0.13.0 · Mac beta
+## v0.13.0
 
-- Added an Apple silicon DMG with a Retina background, drag-to-Applications installation and a SHA-256 checksum.
+- Added an Apple silicon DMG with a Retina background and drag-to-Applications installation.
 - Renamed the app to SkillMallow. The macOS bundle identifier and preference keys stay the same to preserve existing settings.
 - Licensed the project’s original code under MIT and included the license in macOS builds.
 - Added third-party notices and version-specific source links to packaged apps.
