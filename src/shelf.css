@@ -385,12 +385,18 @@
 .ss-market-head h2 { font-size:26px; font-weight:780; letter-spacing:-.04em; gap:11px }
 .ss-market-head .ss-back { font-size:14px }
 .ss-market-tools { gap:15px; margin:16px 0 9px }
+.ss-market-tools .ss-market-search { margin:0; padding-right:5px }
+.ss-market-search button { display:flex; justify-content:center; align-items:center; align-self:center }
+.ss-market-search .ss-search-github { flex:none; white-space:nowrap; border-radius:10px; padding:0 13px; height:34px; font-size:14px; font-weight:700; background:var(--ss-on); color:var(--ss-inverse) }
+.ss-market-search .ss-search-github:disabled { background:var(--ss-quiet); color:var(--ss-muted); cursor:default }
+.ss-market-search .ss-search-github:enabled:hover { background:var(--ss-gold); color:var(--ss-purple) }
+.ss-market-search button:focus-visible { outline:2px solid var(--ss-on); outline-offset:2px }
 .ss-market-switch { background:var(--ss-quiet); border-radius:14px; padding:4px; gap:2px }
 .ss-market-switch button { justify-content:center; border-radius:11px; font-size:14px; font-weight:680; height:36px; padding:0 15px; white-space:nowrap }
 .ss-market-switch button[aria-pressed=true] { background:var(--ss-on); color:var(--ss-inverse) }
 .ss-market-meta { color:var(--ss-muted); font-size:13px; margin-bottom:10px; min-height:30px; font-variant-numeric:tabular-nums }
 .ss-market-meta strong { color:var(--ss-ink) }
-.ss-market-meta button { padding:7px 10px; border-radius:10px; font-weight:680; color:var(--ss-ink) }
+.ss-market-meta button { white-space:nowrap; padding:7px 10px; border-radius:10px; font-weight:680; color:var(--ss-ink) }
 .ss-market-meta button:hover { background:var(--ss-quiet) }
 .ss-market-order { display:flex; align-items:center; gap:4px; white-space:nowrap }
 @media (max-width:440px) { .ss-market-order { flex-wrap:wrap } }
@@ -468,7 +474,7 @@
   .ss-market-meta button { padding-inline:4px }
 }
 .ss-market-counts[data-stars=false] .ss-gain { color:light-dark(#14634b,#91e8c1) }
-@container shelf (max-width:900px) {
+@container shelf (max-width:1000px) {
   .ss-market-tools { flex-wrap:wrap; gap:10px }
   .ss-market-tools .ss-search { flex:1 1 100% }
 }

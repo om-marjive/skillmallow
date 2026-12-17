@@ -55,6 +55,8 @@ fn main() {
             open_skill,
             marketplace::marketplace,
             marketplace::open_repo,
+            marketplace::github::search_github,
+            marketplace::github::github_skills,
             marketplace::apps::marketplace_apps,
             marketplace::catalog::marketplace_catalog,
             marketplace::catalog::marketplace_members,

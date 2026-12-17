@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cachedBoard,catalogRanking,fresh,groupBoard,installedKeys,cloneUrl,loadBoard,rankBoard,repoUrl,searchBoard} from '../src/market.mjs'
+import {cachedBoard,catalogRanking,fresh,githubResults,groupBoard,installedKeys,cloneUrl,loadBoard,rankBoard,repoUrl,searchBoard} from '../src/market.mjs'
 
 const row={source:'org/skills',slug:'review',rank:1,installs:4281,stars:130}
 const another={...row,rank:2,slug:'fix-tests'}
@@ -219,4 +219,31 @@ test('a failed app refresh preserves the previous board and rejects missing tren
   for(const bad of [{gain:null},{source:'https://example.org/x'},{gain:-1},{description:[]}])
     await assert.rejects(loadBoard('apps-monthly',async()=>[{...repo,...bad}]))
   assert.deepEqual(cachedBoard('apps-monthly'),loaded)
+})
+
+test('global search reaches unranked repositories and keeps copy and open actions distinct',()=>{
+  const ecc={source:'affaan-m/ECC',description:'Skills and tools',stars:190000,suggested:true}
+  const app={source:'zed-industries/zed',stars:0,description:null,suggested:false}
+  const results=githubResults([ecc,{...ecc,source:'AFFAAN-M/ecc'},app])
+  assert.deepEqual(results.map(r=>r.source),['affaan-m/ECC','zed-industries/zed'])
+  assert.equal(results[0].key,'affaan-m/ecc')
+  assert.equal(results[0].rank,undefined)
+  assert.equal(results[1].stars,0)
+  assert.equal(results[1].suggested,false)
+  assert.deepEqual(results[0].skills,[])
+  for(const result of results) {
+    assert.equal(repoUrl(result),'https://github.com/'+result.source)
+    assert.equal(cloneUrl(result),'https://github.com/'+result.source+'.git')
+  }
+  assert.deepEqual(githubResults([]),[])
+})
+
+test('reject invalid GitHub search rows before rendering repository actions',()=>{
+  const repo={source:'org/repo',description:'Example',stars:1,suggested:true}
+  for(const bad of [{source:'org/a?x=1'},{source:'https://evil.com/org/a'},{source:'org/..'},
+    {description:[]},{stars:-1},{stars:2.1},{suggested:'true'}]) {
+    assert.throws(()=>githubResults([{...repo,...bad}]))
+  }
+  assert.throws(()=>githubResults({items:[]}))
+  assert.throws(()=>githubResults(Array(101).fill(repo)))
 })

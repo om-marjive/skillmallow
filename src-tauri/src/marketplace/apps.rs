@@ -49,7 +49,7 @@ struct Project {
 
 // GitHub indexes projects, not a distinct type called "app". Apply the same
 // description filter to every category and window, including CLI and mobile.
-fn application(source: &str, description: &str) -> bool {
+pub(super) fn application(source: &str, description: &str) -> bool {
     let name = source.rsplit('/').next().unwrap_or("").to_ascii_lowercase();
     let desc = description.to_ascii_lowercase();
     if name.starts_with("awesome")

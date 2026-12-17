@@ -119,3 +119,22 @@ export function searchBoard(repos,query) {
     return matches.length||!terms.length?[{...repo,matches}]:[]
   })
 }
+
+// Global search has no installation counts or ranking positions. Keep these
+// rows out of the persistent leaderboard cache and preserve GitHub's casing.
+export function githubResults(rows) {
+  if(!Array.isArray(rows)||rows.length>100)throw new Error('Invalid search response')
+  const seen=new Set()
+  const results=[]
+  for(const row of rows) {
+    if(!validSource(row?.source)||!Number.isSafeInteger(row.stars)||row.stars<0||
+      typeof row.suggested!=='boolean'||(row.description!=null&&
+      (typeof row.description!=='string'||row.description.length>720)))throw new Error('Invalid repository')
+    const key=row.source.toLowerCase()
+    if(seen.has(key))continue
+    seen.add(key)
+    results.push({key,source:row.source,stars:row.stars,suggested:row.suggested,
+      description:row.description||'No description provided.',skills:[],matches:[]})
+  }
+  return results
+}

@@ -11,6 +11,8 @@ const app=createRoot(root)
 if(isTauri()){
   const scan=()=>invoke('scan_skills')
   const fetchBoard=(ranking,source)=>{
+    if(ranking==='github-search')return invoke('search_github',source)
+    if(ranking==='github-skills')return invoke('github_skills',{source})
     if(ranking.startsWith('apps-'))return invoke('marketplace_apps',{period:ranking.slice(5)})
     if(ranking==='catalog')return invoke('marketplace_catalog')
     if(ranking==='members')return invoke('marketplace_members',{source})

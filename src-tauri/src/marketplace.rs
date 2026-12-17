@@ -1,6 +1,7 @@
-//! Read the public leaderboard, never execute its scripts or load skill content.
+//! Read public rankings and repository metadata without executing remote code.
 pub mod apps;
 pub mod catalog;
+pub mod github;
 mod stars;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -153,12 +154,21 @@ fn parse(page: &str, ranking: Ranking) -> Result<Vec<Listing>, &'static str> {
     Err(INVALID)
 }
 
-// Both call sites construct the URL from fixed hosts and public feed data.
+// Callers build URLs on fixed hosts. Never follow redirects or read curl config.
 fn download(url: &str, timeout: &str) -> Result<Vec<u8>, &'static str> {
+    match request(url, timeout)? {
+        (200, data) => Ok(data),
+        _ => Err(UNAVAILABLE),
+    }
+}
+
+fn request(url: &str, timeout: &str) -> Result<(u16, Vec<u8>), &'static str> {
     let mut child = Command::new("/usr/bin/curl")
         .args([
             "--disable",
-            "--fail",
+            "--globoff",
+            "--write-out",
+            "%{http_code}",
             "--silent",
             "--compressed",
             "--proto",
@@ -182,16 +192,22 @@ fn download(url: &str, timeout: &str) -> Result<Vec<u8>, &'static str> {
         .stdout
         .take()
         .ok_or(UNAVAILABLE)?
-        .take(MAX_BYTES + 1)
+        .take(MAX_BYTES + 3 + 1)
         .read_to_end(&mut data);
     let status = child.wait().map_err(|_| UNAVAILABLE)?;
-    if data.len() as u64 > MAX_BYTES {
+    if data.len() as u64 > MAX_BYTES + 3 {
         return Err(INVALID);
     }
-    if !status.success() || read.is_err() {
+    if !status.success() || read.is_err() || data.len() < 3 {
         return Err(UNAVAILABLE);
     }
-    Ok(data)
+    let end = data.len() - 3;
+    let code = std::str::from_utf8(&data[end..])
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .ok_or(INVALID)?;
+    data.truncate(end);
+    Ok((code, data))
 }
 
 fn fetch(ranking: Ranking) -> Result<Vec<Listing>, &'static str> {

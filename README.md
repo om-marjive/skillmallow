@@ -15,7 +15,15 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 
 ## Marketplace
 
-Choose **Skills** or **Apps**, then pick a ranking. Skill Shelf groups results by GitHub repository and keeps their ranks when you search.
+Choose **Skills** or **Apps**. Typing filters the current ranking locally and keeps each repository’s rank.
+
+### Search GitHub
+
+Press **⌘ K**, type a project name such as `ecc`, then press **Enter** or choose **Search GitHub**. Both views can find public repositories outside the rankings. For a specific project, paste `affaan-m/ecc`, `https://github.com/affaan-m/ecc` or its `.git` clone link. Direct lookups work in either view. **Esc** or **Back to rankings** clears the search and restores the previous ranking.
+
+Name searches use up to 50 GitHub matches by name and description. If no likely skill appears, Skills also checks up to 50 matches that mention `SKILL.md` in GitHub’s index. Skill Shelf uses names, descriptions and topics to suggest results for each view, prioritizing exact names and then stars. Classification is approximate. **Show other GitHub matches** reveals the remaining repositories.
+
+Expand a Skills result to see up to 1,000 distinct folder names containing `SKILL.md` on the default branch. A root skill uses the repo name. Skill Shelf reads the Git tree without downloading skill contents. Folder names can differ from declared skill names, and large trees may be incomplete or exceed the response size limit.
 
 ### Skills
 
@@ -23,7 +31,7 @@ Choose **Skills** or **Apps**, then pick a ranking. Skill Shelf groups results b
 - **Trending · 30d** ranks the same catalog by stars gained over 30 days. Only positive gains appear. **Est.** marks estimates from the source. The smaller star count is the lifetime total.
 - **Trending · 24h** uses the [skills.sh daily leaderboard](https://www.skills.sh/trending). The top skill’s daily installs determine repository order. Choose **GitHub stars** to reorder this set by lifetime stars. Missing star counts appear as a dash after zero.
 
-Expand a repo to see its listed skills. Install counts cover the first batch of the [skills.sh ranking](https://www.skills.sh/). When no installs are listed for a repo, expanding it requests up to 100 skill names from The Skill Leaderboard. Search runs locally on repository names, descriptions and skills included in the loaded ranking. **In library** means a visible local skill matches both the name and repository.
+Expand a ranked repo to see its listed skills. Install counts cover the first batch of the [skills.sh ranking](https://www.skills.sh/). When no installs are listed for a repo, expanding it requests up to 100 skill names from The Skill Leaderboard. **In library** means a visible local skill matches both the name and repository.
 
 ### Apps
 
@@ -37,7 +45,9 @@ Select **GitHub ↗** beside **Copy repo** on any skill or app to open the repos
 
 **Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. Skill Shelf never runs an install command or changes your agents.
 
-Marketplace caches public rankings for 15 minutes. **Refresh** requests fresh data. Global and monthly skills share one dated snapshot. Daily skills use public GitHub repository lookups. App rankings are cached separately for each period. Requests use no account token. Local skill inventory and search text stay on the Mac. If a feed fails, the last saved ranking appears with its timestamp when available. The browser preview uses sample data.
+Marketplace caches public rankings for 15 minutes. **Refresh** requests fresh data. Global and monthly skills share one dated snapshot. Daily skills use public GitHub repository lookups. App rankings are cached separately for each period. If a feed fails, the last saved ranking appears with its timestamp when available. The browser preview uses sample data.
+
+GitHub receives the submitted name or owner and repository. Switching between Skills and Apps during a GitHub search repeats the lookup for the selected view. Skill Shelf keeps search results in memory and never sends your local inventory or account token. Anonymous GitHub requests are subject to rate limits.
 
 ## Opening a specific installation
 
@@ -124,8 +134,9 @@ cargo test --manifest-path src-tauri/Cargo.toml live_ -- --ignored --nocapture
 | `v0.9.0` | GitHub clone URLs and global, monthly and daily skill rankings |
 | `v0.10.0` | Apps in Marketplace with three separate rankings |
 | `v0.11.0` | Open skill and app repositories directly on GitHub |
+| `v0.12.0` | Search public GitHub repositories by name or link in Skills and Apps |
 
-To inspect the latest changes without changing the current checkout, run `git diff v0.10.0 v0.11.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+To inspect the latest changes without changing the current checkout, run `git diff v0.11.0 v0.12.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 
