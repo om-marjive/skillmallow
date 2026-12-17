@@ -2,7 +2,7 @@
 
 [Back to SkillMallow](README.md)
 
-## Unreleased
+## v0.14.0
 
 - Install individual public GitHub skills from Marketplace after reviewing the instructions, files and destination.
 - Uninstall a specific copy or link from the library with a recoverable move to macOS Trash. Both actions refresh the library automatically.

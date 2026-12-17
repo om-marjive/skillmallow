@@ -29,7 +29,7 @@ Review the source and file list before installing. A listed repository or local 
 
 ## Opening SkillMallow on macOS
 
-SkillMallow 0.13.0 uses an ad hoc signature. It has no Apple Developer ID signature or notarization, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445). If macOS reports malware or damage, do not open the app.
+SkillMallow 0.14.0 uses an ad hoc signature. It has no Apple Developer ID signature or notarization, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445). If macOS reports malware or damage, do not open the app.
 
 The optional checksum on the release page lets you check file integrity. It does not verify the publisher’s identity.
 

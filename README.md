@@ -5,12 +5,12 @@
 <h1 align="center">SkillMallow</h1>
 
 <p align="center">
-  <strong>See which skills your coding agents share and where their copies differ.</strong><br>
+  <strong>Install skills, compare copies and see which agents share them.</strong><br>
   A macOS skill manager for Codex, Claude Code, Antigravity and OpenBot.
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg">Download for Mac (Apple silicon) ↓</a></strong>
+  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.14.0/SkillMallow-0.14.0-arm64.dmg">Download for Mac (Apple silicon) ↓</a></strong>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 ## Get started
 
-1. [Download SkillMallow](https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg) on an Apple silicon Mac.
+1. [Download SkillMallow](https://github.com/om-marjive/skillmallow/releases/download/v0.14.0/SkillMallow-0.14.0-arm64.dmg) on an Apple silicon Mac.
 2. Open the DMG and drag **SkillMallow** into **Applications**.
 3. Eject the disk image and open **SkillMallow** from Applications.
 
