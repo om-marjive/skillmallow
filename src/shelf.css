@@ -367,3 +367,82 @@
   .ss-list .ss-name { grid-column:2; grid-row:1 }
   .ss-list .ss-card-size { grid-column:4; grid-row:1/3; justify-self:end; color:var(--ss-ink); font-size:13px }
 }
+
+/* Skills marketplace */
+.ss-nav-actions,.ss-market-button,.ss-market-head,.ss-market-head h2,.ss-market-tools,
+.ss-market-switch,.ss-market-switch button,.ss-market-meta,.ss-market-meta button,
+.ss-listing-name,.ss-market-copy,.ss-install-command,.ss-listing-title em {
+  display:flex; align-items:center; gap:8px
+}
+.ss-nav-actions { flex-wrap:wrap }
+.ss-nav-actions .ss-market-button {
+  border-radius:24px; height:42px; padding:0 16px; font-weight:710; font-size:14px;
+  background:var(--ss-on); color:var(--ss-inverse); justify-content:center
+}
+.ss-market-button:hover { transform:translateY(-2px) }
+.ss-market { animation:ss-rise .25s ease; max-width:1100px; margin:auto }
+.ss-market-head,.ss-market-meta,.ss-install-command { justify-content:space-between; flex-wrap:wrap }
+.ss-market-head h2 { font-size:26px; font-weight:780; letter-spacing:-.04em; gap:11px }
+.ss-market-head .ss-back { font-size:14px }
+.ss-market-tools { gap:15px; margin:16px 0 9px }
+.ss-market-switch { background:var(--ss-quiet); border-radius:14px; padding:4px; gap:2px }
+.ss-market-switch button { justify-content:center; border-radius:11px; font-size:14px; font-weight:680; height:36px; padding:0 15px; white-space:nowrap }
+.ss-market-switch button[aria-pressed=true] { background:var(--ss-on); color:var(--ss-inverse) }
+.ss-market-meta { color:var(--ss-muted); font-size:13px; margin-bottom:10px; min-height:30px; font-variant-numeric:tabular-nums }
+.ss-market-meta strong { color:var(--ss-ink) }
+.ss-market-meta button { padding:7px 10px; border-radius:10px; font-weight:680; color:var(--ss-ink) }
+.ss-market-meta button:hover { background:var(--ss-quiet) }
+.ss-market-meta button:disabled svg { animation:ss-spin 1s linear infinite }
+.ss-market .ss-market-error { margin:12px 0; padding:15px; border-radius:14px; background:var(--ss-quiet); font-size:14px }
+.ss-market-loading { display:grid; gap:9px }
+.ss-market-loading span { height:76px; border-radius:16px; background:var(--ss-quiet); animation:ss-rise .5s alternate infinite }
+.ss-market .ss-listings { list-style:none; padding:0; margin:0; background:var(--ss-white); border:1px solid var(--ss-line); border-radius:21px; box-shadow:0 3px 0 #52274607 }
+.ss-listing+.ss-listing { border-top:1px solid var(--ss-line) }
+.ss-listing-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(105px,auto) 130px; align-items:center; gap:22px; padding:13px 20px 13px 14px }
+.ss-listing .ss-listing-name { gap:14px; border-radius:12px; min-width:0; width:100% }
+.ss-listing-name:hover strong { text-decoration:underline; text-underline-offset:3px }
+.ss-listing-name .ss-art { height:42px; width:42px; border-radius:13px }
+.ss-listing-name>svg { color:var(--ss-muted); margin-left:auto; transition:transform .18s ease }
+.ss-listing-name[aria-expanded=true]>svg { transform:rotate(180deg) }
+.ss-rank { flex:none; display:grid; place-items:center; font-size:14px; font-weight:680; font-variant-numeric:tabular-nums; width:32px; height:30px; border-radius:10px; color:var(--ss-muted) }
+.ss-rank[data-rank="1"] { background:#ffe58b; color:#684000 }
+.ss-rank[data-rank="2"] { background:#ebe1ff; color:#582e85 }
+.ss-rank[data-rank="3"] { background:#ffdfc7; color:#923e20 }
+.ss-listing-title { overflow-wrap:anywhere; min-width:0 }
+.ss-listing-title strong { display:block; font-size:16px; letter-spacing:-.015em; line-height:1.25; font-weight:730 }
+.ss-listing-title>span { display:flex; align-items:center; flex-wrap:wrap; gap:2px 10px; font-size:13px; color:var(--ss-muted); margin-top:3px }
+.ss-listing-title em { font-weight:700; font-style:normal; font-size:12px; color:light-dark(#156645,#8de1bf); gap:2px }
+.ss-installs { text-align:right; font-weight:720; font-size:15px; font-variant-numeric:tabular-nums }
+.ss-installs small { display:block; font-size:12px; font-weight:550; color:var(--ss-muted) }
+.ss-listing .ss-market-copy { justify-content:center; background:var(--ss-quiet); color:var(--ss-ink); border-radius:12px; font-weight:690; font-size:14px; min-height:38px; padding:8px 12px; white-space:nowrap }
+.ss-listing .ss-market-copy:hover,.ss-listing .ss-market-copy[data-copied=true] { color:var(--ss-inverse); background:var(--ss-on) }
+.ss-market-details { background:var(--ss-paper); margin:0 18px 16px; padding:14px 18px; display:grid; gap:12px; border-radius:14px; overflow-wrap:anywhere; font-size:13px; animation:ss-rise .18s ease }
+.ss-market-details>div>span { display:block; font-weight:700; margin-bottom:3px }
+.ss-market-details code { display:block; user-select:all; -webkit-user-select:all; font:13px/1.6 ui-monospace,monospace }
+.ss-install-command code { flex:1 1 330px; min-width:0 }
+.ss-market-details p,.ss-market .ss-market-note { color:var(--ss-muted); font-size:13px; line-height:1.45 }
+.ss-market .ss-market-note { text-align:center; margin-top:14px }
+.ss-market-details p[role=alert] { color:light-dark(#a12b2f,#ffb2aa) }
+@container shelf (max-width:1060px) {
+  .ss-nav .ss-tabs button { gap:5px; padding-inline:8px; font-size:14px }
+  .ss-nav .ss-tabs { gap:3px }
+  .ss-nav-actions .ss-market-button,.ss-nav .ss-check-toggle { padding-inline:11px; min-width:0 }
+}
+@container shelf (max-width:920px) {
+  .ss-nav .ss-tabs { width:100%; flex:1 1 100%; justify-content:space-between }
+  .ss-nav-actions { justify-content:flex-end; width:100% }
+  .ss-listing-row { gap:14px; grid-template-columns:minmax(0,1fr) minmax(78px,auto) 119px; padding-inline:10px 15px }
+  .ss-listing .ss-listing-name { gap:9px }
+}
+@container shelf (max-width:650px) {
+  .ss-market-tools { flex-wrap:wrap; gap:10px }
+  .ss-market-tools .ss-search { flex:1 1 100% }
+  .ss-market-head h2 { font-size:22px }
+  .ss-listing-row { grid-template-columns:minmax(0,1fr) auto; gap:11px; padding:14px }
+  .ss-listing .ss-listing-name { grid-column:1/-1 }
+  .ss-installs { text-align:left; padding-left:5px }
+  .ss-installs small { display:inline }
+  .ss-market-details { margin-inline:9px; padding:12px }
+  .ss-market-meta { gap:6px }
+  .ss-market-meta button { padding-inline:4px }
+}

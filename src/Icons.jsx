@@ -1,6 +1,8 @@
 import React from 'react'
 
 const lines = {
+  store: <><path d="M4 11v9h16v-9M9 20v-6h6v6M5 3h14l3 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0z"/><path d="m7 9 1-6m4 6V3m5 6-1-6"/></>,
+  trend: <path d="m3 17 6-6 4 4 8-9m-7 0h7v7"/>,
   document: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></>,
   folder: <path d="M3 8V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Zm0 2h18"/>,
   drive: <><path d="m3 12 2.7-7.2A2 2 0 0 1 7.6 3.5h8.8a2 2 0 0 1 1.9 1.3L21 12"/><rect x="2.5" y="11" width="19" height="9" rx="3"/><path d="M6.5 15.5h.1m3 0h.1m5 0h3"/></>,

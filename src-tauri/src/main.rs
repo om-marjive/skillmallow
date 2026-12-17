@@ -1,4 +1,5 @@
 mod inventory;
+mod marketplace;
 mod source_check;
 
 use inventory::access::{Action, Targets};
@@ -52,6 +53,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             scan_skills,
             open_skill,
+            marketplace::marketplace,
             source_check::check_source
         ])
         .run(tauri::generate_context!())

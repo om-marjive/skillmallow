@@ -5,12 +5,21 @@ A local, read-only macOS inventory for Codex, Claude Code, Antigravity and OpenB
 Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc signed. It has no Developer ID signature or Apple notarization.
 
 - Pick a character or an agent name to filter the shelf.
+- Choose **Marketplace** to browse trending skills and copy GitHub repository links.
 - Use **⌘ K** to search skill names, descriptions, agents, OpenBot workspaces, source links and authors.
 - Star a skill for quick access. Use **Filters** to find shared skills and disabled OpenBot assignments, or include built-ins.
 - Open a skill to inspect its paths, source, assignment status and instruction excerpt. Press **Esc** to return.
 - Under **Locations**, choose **Open SKILL.md** to read the full instructions in the Mac’s text editor. **Show in Finder** opens the skill folder and selects its SKILL.md.
 - Select **Largest first** to sort by space on disk. Select it again for alphabetical order.
 - Select **Rescan** after making changes in an agent.
+
+## Marketplace
+
+**Trending · 24h** and **All time** show GitHub skills from the [skills.sh trending leaderboard](https://www.skills.sh/trending) and [all-time leaderboard](https://www.skills.sh/). The app reads the first batch of each public ranking, keeps the original rank numbers and skips unsupported sources. Counts reflect reported installs. Searches run locally within the selected ranking. **In library** means a visible local skill matches both the name and GitHub repository.
+
+**Copy repo** copies the HTTPS GitHub URL. Select a skill name to see its URL and **Copy command** for the [skills CLI](https://github.com/vercel-labs/skills). The command selects the named skill from the repository with `--skill`. Review the source and check your agent’s compatibility before running anything. Skill Shelf never runs the command or installs a skill.
+
+Opening Marketplace requests just the selected public ranking when its cached copy is missing or older than 15 minutes. **Refresh** requests it immediately. Your local skill list, source links and search text stay on your Mac. If a request fails or the public page format changes, the app shows the last saved ranking with its timestamp when available. The browser preview uses sample rankings.
 
 ## Opening a specific installation
 
@@ -89,8 +98,9 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 | `v0.3.0` | Duplicate, link and version checks |
 | `v0.4.0` | Storage by skill and folder |
 | `v0.5.0` | Open instructions and reveal their location in Finder |
+| `v0.6.0` | Marketplace with trending skills and repository links |
 
-To inspect the latest changes without changing the current checkout, run `git diff v0.4.0 v0.5.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+To inspect the latest changes without changing the current checkout, run `git diff v0.5.0 v0.6.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

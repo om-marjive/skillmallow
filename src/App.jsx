@@ -3,6 +3,7 @@ import Checks, {CheckButton} from './Checks.jsx'
 import {duplicates, conflicts, forAgent, linkFindings} from './checks.mjs'
 import Sources from './Sources'
 import SkillLocation from './SkillLocation'
+import Marketplace from './Marketplace'
 import {DiskUsage, StorageBar} from './DiskUsage'
 import {diskLabel, storageMeter, storageView} from './storage.mjs'
 import { agents, library, filtered, withSources, orderedLocations } from './inventory.mjs'
@@ -111,7 +112,7 @@ function AgentTabs({items,agent,choose}){
   </nav>
 }
 
-export default function App({demo,scan,checkSource,openSkill,initial={},remember,restore}) {
+export default function App({demo,scan,checkSource,openSkill,fetchBoard,initial={},remember,restore}) {
   const [data,setData]=useState(demo||{records:[],warnings:[]})
   const [state,setState]=useState({...prefs,...initial})
   const [links,setLinks]=useState(()=>{
@@ -142,6 +143,8 @@ export default function App({demo,scan,checkSource,openSkill,initial={},remember
     if(generation===scanNumber.current)setStatuses(old=>({...old,[url]:status}))
   })
   const [checking,setChecking]=useState(false)
+  const [market,setMarket]=useState(false)
+  const marketButton=useRef(null)
   const [selected,setSelected]=useState('')
   const [limit,setLimit]=useState(demo?6:60)
   const [error,setError]=useState('')
@@ -170,7 +173,18 @@ export default function App({demo,scan,checkSource,openSkill,initial={},remember
     remember?.(next)
   }
   const clear=()=>change({...prefs,stars,layout})
-  const choose=id=>{setSelected('');setShowFilter(false);change({agent:id})}
+  const choose=id=>{setMarket(false);setSelected('');setShowFilter(false);change({agent:id})}
+  const showMarket=()=>{
+    setShowFilter(false)
+    setChecking(false)
+    setMarket(true)
+    if(scan)window.scrollTo(0,0)
+  }
+  const closeMarket=()=>{
+    setMarket(false)
+    if(scan)window.scrollTo(0,0)
+    requestAnimationFrame(()=>marketButton.current?.focus({preventScroll:true}))
+  }
   const toggle=key=>change({stars:stars.includes(key)?stars.filter(k=>k!==key):[...stars,key]})
   const load=async(initialLoad)=>{
     scanNumber.current++;setStatuses({});setScanning(true); setMessage(''); setError('')
@@ -201,6 +215,7 @@ export default function App({demo,scan,checkSource,openSkill,initial={},remember
     if(scan) window.scrollTo(0,0)
   }
   useEffect(()=>{
+    if(market)return
     const key=e=>{
       if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
         e.preventDefault();setSelected('');setShowFilter(false);setChecking(false)
@@ -231,22 +246,27 @@ export default function App({demo,scan,checkSource,openSkill,initial={},remember
             </>}
           </div>
         </div>
-        <Characters active={agent} choose={choose} reduced={reduced}/>
-        {scan?<div className="ss-scan">
+        <Characters active={market?'all':agent} choose={choose} reduced={reduced}/>
+        {scan&&!market&&<div className="ss-scan">
           <button onClick={()=>load(false)} disabled={scanning} aria-label="Rescan skills"><Icon name="refresh" size={17}/>{scanning?'Scanning':'Rescan'}</button>
           <span role="status">{message}</span>
-        </div>:<span className="ss-sample">Sample data</span>}
+        </div>}
+        {!scan&&<span className="ss-sample">Sample data</span>}
       </div>
     </header>
     <main className="ss-sheet">
       <div className="ss-inner">
+        {market?<Marketplace fetchBoard={fetchBoard} sample={demo?.market} items={items} back={closeMarket}/>:<>
         {error&&<p role="alert">Scan failed. {error}</p>}
         {!!data.warnings.length&&<details className="ss-warnings"><summary>{data.warnings.length} scan {plural(data.warnings.length,'warning')}</summary>{data.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}
         {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} openSkill={openSkill} preferredPath={prev.current?.path} agent={agent} save={save} checking={checking} check={check} statuses={statuses} measure={measure}/>:
         <>
           <div className="ss-nav">
             <AgentTabs {...{agent,choose,items}}/>
-            <CheckButton count={visibleDuplicates.length+visibleLinks.length+visibleConflicts.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
+            <div className="ss-nav-actions">
+              <CheckButton count={visibleDuplicates.length+visibleLinks.length+visibleConflicts.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
+              <button className="ss-market-button" ref={marketButton} onClick={showMarket} title="Browse popular GitHub skills from skills.sh"><Icon name="store" size={18}/>Marketplace</button>
+            </div>
           </div>
           {checking?<Checks category={category} select={setCategory} links={visibleLinks} groups={visibleDuplicates} conflicts={visibleConflicts} open={open} back={()=>setChecking(false)} builtIns={builtIns}
             include={()=>change({builtIns:!builtIns})} scanning={scanning} partial={!!(error||data.warnings.length)}/>:<>
@@ -286,6 +306,7 @@ export default function App({demo,scan,checkSource,openSkill,initial={},remember
             {(agent!=='all'||query||starred||hasFilters)&&<button className="ss-control" onClick={clear}>Show all skills</button>}
           </div>}
           </>}
+        </>}
         </>}
       </div>
     </main>
