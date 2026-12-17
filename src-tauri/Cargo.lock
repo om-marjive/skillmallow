@@ -638,6 +638,7 @@ dependencies = [
  "cssparser",
  "foldhash 0.2.0",
  "html5ever",
+ "memchr",
  "precomputed-hash",
  "selectors",
  "tendril",
@@ -2679,8 +2680,9 @@ checksum = "54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e"
 
 [[package]]
 name = "skill-shelf"
-version = "0.9.0"
+version = "0.10.0"
 dependencies = [
+ "dom_query",
  "libc",
  "percent-encoding",
  "pulldown-cmark",

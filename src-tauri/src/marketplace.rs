@@ -1,4 +1,5 @@
 //! Read the public leaderboard, never execute its scripts or load skill content.
+pub mod apps;
 pub mod catalog;
 mod stars;
 use serde::{Deserialize, Serialize};

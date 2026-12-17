@@ -54,6 +54,7 @@ fn main() {
             scan_skills,
             open_skill,
             marketplace::marketplace,
+            marketplace::apps::marketplace_apps,
             marketplace::catalog::marketplace_catalog,
             marketplace::catalog::marketplace_members,
             source_check::check_source

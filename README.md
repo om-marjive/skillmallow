@@ -5,7 +5,7 @@ A local, read-only macOS inventory for Codex, Claude Code, Antigravity and OpenB
 Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc signed. It has no Developer ID signature or Apple notarization.
 
 - Pick a character or an agent name to filter the shelf.
-- Choose **Marketplace** to browse trending skills and copy GitHub repository links.
+- Choose **Marketplace** to browse skills and apps and copy GitHub clone links.
 - Use **⌘ K** to search skill names, descriptions, agents, OpenBot workspaces, source links and authors.
 - Star a skill for quick access. Use **Filters** to find shared skills and disabled OpenBot assignments, or include built-ins.
 - Open a skill to inspect its paths, source, assignment status and instruction excerpt. Press **Esc** to return.
@@ -15,7 +15,9 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 
 ## Marketplace
 
-Choose a time window in Marketplace. Skill Shelf groups results by GitHub repository and keeps their ranks when you search.
+Choose **Skills** or **Apps**, then pick a ranking. Skill Shelf groups results by GitHub repository and keeps their ranks when you search.
+
+### Skills
 
 - **Global Top 30** shows the 30 most-starred repositories in [The Skill Leaderboard catalog](https://www.skillleaderboard.com/developers).
 - **Trending · 30d** ranks the same catalog by stars gained over 30 days. Only positive gains appear. **Est.** marks estimates from the source. The smaller star count is the lifetime total.
@@ -23,9 +25,17 @@ Choose a time window in Marketplace. Skill Shelf groups results by GitHub reposi
 
 Expand a repo to see its listed skills. Install counts cover the first batch of the [skills.sh ranking](https://www.skills.sh/). When no installs are listed for a repo, expanding it requests up to 100 skill names from The Skill Leaderboard. Search runs locally on repository names, descriptions and skills included in the loaded ranking. **In library** means a visible local skill matches both the name and repository.
 
+### Apps
+
+**Global Top 30** ranks active, non-fork projects from three [GitHub repository searches](https://github.com/search?type=repositories) by total stars. Skill Shelf considers up to 100 results per search across desktop, web, mobile, command-line and self-hosted software. It uses repository names and descriptions to identify apps and filter out libraries, frameworks and lists. This can miss apps or include other projects.
+
+**Trending · 30d** and **Trending · 24h** rank apps by stars gained in the selected window. Skill Shelf combines [OSS Today](https://osstoday.dev/) with its Swift and Kotlin rankings for broader mobile coverage. Only projects tracked by these feeds can appear. Gains use the history available to the source, which can be shorter than the selected period. **≈** marks rounded gains. Expand an app to read its description and see its clone URL.
+
+### Copying and refreshing
+
 **Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. Skill Shelf never runs an install command or changes your agents.
 
-Marketplace caches public rankings for 15 minutes. **Refresh** requests fresh data. Global and monthly share one dated snapshot. The daily tab checks public repository names with GitHub. Requests use no account token. Local skill inventory and search text stay on the Mac. If a feed fails, the last saved ranking appears with its timestamp when available. The browser preview uses sample data.
+Marketplace caches public rankings for 15 minutes. **Refresh** requests fresh data. Global and monthly skills share one dated snapshot. Daily skills use public GitHub repository lookups. App rankings are cached separately for each period. Requests use no account token. Local skill inventory and search text stay on the Mac. If a feed fails, the last saved ranking appears with its timestamp when available. The browser preview uses sample data.
 
 ## Opening a specific installation
 
@@ -93,6 +103,8 @@ npm run desktop
 
 ```sh
 cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocapture
+# Optional online checks for the public Marketplace feeds
+cargo test --manifest-path src-tauri/Cargo.toml live_ -- --ignored --nocapture
 ```
 
 ## Version history
@@ -108,8 +120,9 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 | `v0.7.0` | Marketplace ranking by GitHub stars |
 | `v0.8.0` | Expandable Marketplace groups by GitHub repository |
 | `v0.9.0` | GitHub clone URLs and global, monthly and daily skill rankings |
+| `v0.10.0` | Apps in Marketplace with three separate rankings |
 
-To inspect the latest changes without changing the current checkout, run `git diff v0.8.0 v0.9.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+To inspect the latest changes without changing the current checkout, run `git diff v0.9.0 v0.10.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

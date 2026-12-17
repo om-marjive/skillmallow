@@ -173,3 +173,39 @@ test('cache keeps dated star data separate from 24-hour installs and rejects mal
     await assert.rejects(loadBoard('catalog',async()=>({...data,repos:[{...repo,...bad}]})))
   assert.deepEqual(cachedBoard('catalog'),result)
 })
+
+test('app rankings use distinct time windows and keep full clone links on search',async t=>{
+  const saved=new Map()
+  globalThis.localStorage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)}
+  t.after(()=>{delete globalThis.localStorage})
+  const game=signal('studio/Game',1000,10)
+  const editor={...signal('Mac/Notes',800,50),description:'An offline notes editor'}
+  const daily=await loadBoard('apps-daily',async()=>[game,editor])
+  const monthly=await loadBoard('apps-monthly',async()=>[{...game,gain:300},editor])
+  const global=await loadBoard('apps-global',async()=>[game,editor].map(r=>({...r,gain:null})))
+  assert.deepEqual(cachedBoard('apps-daily'),daily)
+  assert.deepEqual(cachedBoard('apps-global'),global)
+  assert.deepEqual(cachedBoard('apps-monthly'),monthly)
+  assert.equal(cachedBoard('catalog'),null)
+  assert.equal(cachedBoard('trending'),null)
+  assert.equal(catalogRanking(global,'global')[0].source,'studio/Game')
+  assert.equal(catalogRanking(monthly,'monthly')[0].gain,300)
+  const ranked=catalogRanking(daily,'daily')
+  assert.equal(ranked[0].source,'Mac/Notes')
+  assert.equal(cloneUrl(searchBoard(ranked,'offline editor')[0]),'https://github.com/Mac/Notes.git')
+  assert.equal(searchBoard(ranked,'studio/Game')[0].rank,2)
+  assert.deepEqual(ranked[0].skills,[])
+  saved.set('ss-market-v1-apps-daily',JSON.stringify(monthly))
+  assert.equal(cachedBoard('apps-daily'),null)
+})
+
+test('a failed app refresh preserves the previous board and rejects missing trend data',async t=>{
+  let stored
+  globalThis.localStorage={getItem:()=>stored,setItem:(_,v)=>{stored=v}}
+  t.after(()=>{delete globalThis.localStorage})
+  const repo=signal('org/editor',120,32)
+  const loaded=await loadBoard('apps-monthly',async()=>[repo])
+  for(const bad of [{gain:null},{source:'https://example.org/x'},{gain:-1},{description:[]}])
+    await assert.rejects(loadBoard('apps-monthly',async()=>[{...repo,...bad}]))
+  assert.deepEqual(cachedBoard('apps-monthly'),loaded)
+})

@@ -265,7 +265,7 @@ export default function App({demo,scan,checkSource,openSkill,fetchBoard,initial=
             <AgentTabs {...{agent,choose,items}}/>
             <div className="ss-nav-actions">
               <CheckButton count={visibleDuplicates.length+visibleLinks.length+visibleConflicts.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
-              <button className="ss-market-button" ref={marketButton} onClick={showMarket} title="Browse popular GitHub skills from skills.sh"><Icon name="store" size={18}/>Marketplace</button>
+              <button className="ss-market-button" ref={marketButton} onClick={showMarket} title="Browse popular skills and apps on GitHub"><Icon name="store" size={18}/>Marketplace</button>
             </div>
           </div>
           {checking?<Checks category={category} select={setCategory} links={visibleLinks} groups={visibleDuplicates} conflicts={visibleConflicts} open={open} back={()=>setChecking(false)} builtIns={builtIns}

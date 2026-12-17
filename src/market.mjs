@@ -20,13 +20,17 @@ function snapshot(value,ranking) {
      !Array.isArray(value.rows)||value.rows.length>1000||!value.rows.every(valid))return null
   const board={time:value.time,rows:value.rows.map(({rank,source,slug,installs,stars})=>
     stars===undefined?{rank,source,slug,installs}:{rank,source,slug,installs,stars})}
-  if(ranking!=='catalog')return board.rows.length?board:null
+  const apps=ranking.startsWith('apps-')
+  if(!apps&&ranking!=='catalog')return board.rows.length?board:null
+  if(!apps&&(typeof value.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value.date)))return null
   if(!Array.isArray(value.repos)||!value.repos.length||value.repos.length>3000||
-    !/^\d{4}-\d{2}-\d{2}$/.test(value.date)||!value.repos.every(r=>validSource(r?.source)&&
+    !value.repos.every(r=>validSource(r?.source)&&
       Number.isSafeInteger(r.stars)&&r.stars>=0&&(r.gain==null||Number.isSafeInteger(r.gain))&&
-      typeof r.description==='string'&&r.description.length<=400&&typeof r.estimated==='boolean'))return null
+      typeof r.description==='string'&&r.description.length<=720&&typeof r.estimated==='boolean'))return null
+  if(apps&&(value.period!==ranking.slice(5)||value.rows.length||
+    value.repos.some(r=>value.period==='global'?r.gain!=null:!(r.gain>0))))return null
   const repos=value.repos.map(({source,stars,gain,estimated,description})=>({source,stars,gain,estimated,description}))
-  return {...board,repos,date:value.date}
+  return apps?{...board,repos,period:value.period}:{...board,repos,date:value.date}
 }
 
 export function cachedBoard(ranking) {
@@ -40,7 +44,7 @@ export function fresh(board) {
 
 export async function loadBoard(ranking,fetchBoard) {
   const data=await fetchBoard(ranking)
-  const payload=ranking==='catalog'?data:{rows:data}
+  const payload=ranking.startsWith('apps-')?{rows:[],repos:data,period:ranking.slice(5)}:ranking==='catalog'?data:{rows:data}
   const board=snapshot({...payload,time:Date.now()},ranking)
   if(!board)throw new Error('The ranking data is unavailable.')
   if(!board.repos&&!board.rows.some(row=>row.stars!=null)&&cachedBoard(ranking)?.rows.some(row=>row.stars!=null))

@@ -470,3 +470,8 @@
   .ss-market-switch { flex-wrap:wrap }
   .ss-market-switch button { padding-inline:8px }
 }
+.ss-market-heading { display:flex; align-items:center; gap:20px; flex-wrap:wrap }
+.ss-market-heading .ss-market-kind { border-radius:18px; padding:3px }
+.ss-market-kind button { height:31px; border-radius:16px; padding:0 13px; font-size:14px }
+.ss-app-details { display:grid; gap:7px; padding:10px 0 }
+.ss-app-details p { font-size:14px; color:var(--ss-ink) }
