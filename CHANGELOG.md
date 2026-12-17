@@ -5,6 +5,7 @@
 ## Unreleased
 
 - Licensed the project’s original code under MIT and included the license in macOS builds.
+- Added third-party notices and version-specific source links to packaged apps.
 - Switched to a maintained YAML parser and bundled SQLite for OpenBot workspace scans.
 - Remapped local build paths and added checks for private paths and the macOS app signature.
 

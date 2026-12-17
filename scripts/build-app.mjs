@@ -1,10 +1,11 @@
 // Keep Rust file!() diagnostics usable without embedding the builder's home.
 // Cargo's encoded form keeps paths containing whitespace in a single argument.
 import { spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buildNotices } from './notices.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const separator = '\u001f'
@@ -46,13 +47,25 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const name of Object.keys(env)) {
     if (name.startsWith('APPLE_')) delete env[name]
   }
-  const build = spawnSync('tauri', ['build', '--bundles', 'app'], { cwd: root, env, stdio: 'inherit' })
+  const config = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8'))
+  const noticeFile = 'gen/Third-Party-Notices.txt'
+  const notices = buildNotices(root)
+  mkdirSync(join(root, 'src-tauri/gen'), {recursive:true})
+  writeFileSync(join(root, 'src-tauri', noticeFile), notices)
+  const resources = [...config.bundle.resources, noticeFile]
+  const build = spawnSync('tauri', ['build', '--bundles', 'app', '--config',
+    JSON.stringify({bundle:{resources}})], { cwd: root, env, stdio: 'inherit' })
   if (build.error) throw build.error
   if (build.status !== 0) process.exit(build.status || 1)
   const target = resolve(root, env.CARGO_TARGET_DIR || 'src-tauri/target')
   const bundle = join(target, 'release/bundle/macos/Skill Shelf.app')
   try {
     checkBundle(bundle, [homedir() + '/', root, '/var/folders/'])
+    const resources = join(bundle, 'Contents/Resources')
+    if (readFileSync(join(resources, noticeFile), 'utf8') !== notices ||
+        !readFileSync(join(resources, '_up_/LICENSE')).equals(readFileSync(join(root, 'LICENSE')))) {
+      throw new Error('License notices in the Mac bundle do not match the build.')
+    }
   } catch (error) {
     console.error(error.message)
     process.exit(1)

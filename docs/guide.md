@@ -113,6 +113,8 @@ npm run desktop
 
 `npm run app` builds a fresh application in `src-tauri/target/release/bundle/macos/`. The local build remaps Rust paths, checks the bundle for local home, project and temporary paths, and verifies the ad hoc signature. It skips notarization. The browser-only `npm run dev` uses illustrative skills. The native app gets its data from the Rust command.
 
+The app bundle includes the project license and the notices for React Bits and the fonts under `Contents/Resources/_up_/`. The packaging script collects dependency notices and version-specific source links in `Contents/Resources/gen/Third-Party-Notices.txt`. The latter includes links to the unmodified source of Mozilla Public License 2.0 dependencies. Keep these files when distributing a build. Review the licenses and verify the source links whenever dependencies change.
+
 `npm test` runs isolated tests. For an optional local smoke test that reads installed skill metadata and prints counts, run the following command.
 
 ```sh
