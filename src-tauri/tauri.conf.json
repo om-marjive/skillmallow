@@ -19,6 +19,6 @@
   "bundle": {
     "active": true, "targets": ["app"], "icon": ["icons/icon.icns", "icons/icon.png"], "category": "DeveloperTool",
     "macOS": { "signingIdentity": "-" },
-    "resources": ["../public/*LICENSE*.txt"]
+    "resources": ["../LICENSE", "../public/*LICENSE*.txt"]
   }
 }

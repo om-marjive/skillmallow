@@ -14,7 +14,8 @@
   <a href="#compare-copies">Compare copies</a> &nbsp;·&nbsp;
   <a href="#discover-skills-and-apps">Marketplace</a> &nbsp;·&nbsp;
   <a href="#privacy">Privacy</a> &nbsp;·&nbsp;
-  <a href="docs/guide.md">User guide</a>
+  <a href="docs/guide.md">User guide</a> &nbsp;·&nbsp;
+  <a href="#credits-and-licensing">License</a>
 </p>
 
 ![Skill Shelf library showing sample skills, disk usage, agent labels and version differences](docs/images/library.png)
@@ -76,6 +77,10 @@ Rust handles scanning and validation. Tauri hosts the React interface. See the [
 
 ### Credits and licensing
 
+Skill Shelf’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies and substantial portions of the code. Third-party code, fonts and other assets retain their own terms.
+
 The four mascots were drawn for Skill Shelf. [Jellico](https://jellico.vercel.app/#who) inspired the color palette and character switcher. [React Bits](https://reactbits.dev) by David Haz supplies Magnet and CountUp under its [own terms](public/React-Bits-LICENSE.txt). [Bagel Fat One](public/Bagel-Fat-One-LICENSE.txt) and [Figtree](public/Figtree-LICENSE.txt) are bundled through Fontsource. See also the notices for [Motion](public/Motion-LICENSE.txt) and [React](public/React-LICENSE.txt).
 
-The interface review used [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, CC BY 4.0. No project-wide license has been chosen yet.
+Keep the React Bits notice with the app. Its terms allow integration in an application and restrict distributing or selling the components themselves. The interface review used [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Skill Shelf is an independent project. Product names identify compatible tools and data sources. Their owners do not sponsor or endorse this app. Each project listed in Marketplace has its own terms. Check its license and review its instructions before using it.
