@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Artwork,Icon} from './Icons'
-import {cachedBoard,fresh,groupBoard,cloneUrl,installedKeys,loadBoard,rankBoard,searchBoard} from './market.mjs'
+import {cachedBoard,catalogRanking,fresh,groupBoard,cloneUrl,installedKeys,loadBoard,rankBoard,searchBoard} from './market.mjs'
 
 const fmt=new Intl.NumberFormat('en-US')
 const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
@@ -43,49 +43,67 @@ function Skill({row,installed}) {
   </li>
 }
 
-function Listing({repo,installed,byStars}) {
+function CatalogNames({source,fetchBoard,inLibrary}) {
+  const [names,setNames]=useState(null)
+  useEffect(()=>{
+    let active=true
+    fetchBoard('members',source).then(rows=>{if(active)setNames(rows)})
+      .catch(()=>{if(active)setNames([])})
+    return ()=>{active=false}
+  },[source,fetchBoard])
+  if(!names)return <p role="status">Loading skill names…</p>
+  if(!names.length)return <p role="status">Skill names are unavailable. You can still copy this repo.</p>
+  return <ul className="ss-repo-skills" aria-label={'Skills in '+source}>
+    {names.map(slug=><li className="ss-repo-skill" key={slug}>
+      <span className="ss-skill-name">{slug}{inLibrary({slug})&&<InLibrary/>}</span>
+    </li>)}
+  </ul>
+}
+
+function Listing({repo,installed,byStars,monthly,fetchBoard}) {
   const {key,rank,source,stars,skills,matches}=repo
   const filtered=matches.length<skills.length
   const [expanded,setExpanded]=useState(filtered)
   const [limit,setLimit]=useState(8)
   const [failed,setFailed]=useState(false)
   const top=skills[0]
-  const url=cloneUrl(top)
+  const url=cloneUrl(repo)
   if(!url)return null
   const inLibrary=row=>installed.has(key+'/'+row.slug.toLowerCase())
   const local=matches.filter(inLibrary).length
-  const preview=matches.slice(0,3).map(row=>row.slug).join(' · ')
+  const preview=matches.slice(0,3).map(row=>row.slug).join(' · ')||repo.description
   const more=matches.length-limit
   return <li className="ss-listing">
     <div className="ss-listing-row">
       <button className="ss-listing-name" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
         <span className="ss-rank" data-rank={rank}>{rank??'—'}</span>
-        <Artwork name={top.slug}/>
+        <Artwork name={top?.slug||source}/>
         <span className="ss-listing-title">
           <span className="ss-repo-title">
             <strong>{source}</strong>
-            <span className="ss-skill-count">{filtered?matches.length+' of ':''}{skillCount(skills.length)}</span>
+            {top&&<span className="ss-skill-count">{filtered?matches.length+' of ':''}{skillCount(skills.length)}</span>}
             {local>0&&<InLibrary count={skills.length>1?local:0}/>}
           </span>
           {!expanded&&<span className="ss-repo-preview">{preview}</span>}
         </span>
         <Icon name="more" size={16}/>
       </button>
-      <div className="ss-market-counts" data-stars={byStars}>
+      <div className="ss-market-counts" data-stars={byStars&&!monthly}>
         <span className="ss-repo-stars" title={'GitHub stars for '+source}>
           <Icon name="star" size={15} filled/>
           {stars==null?'—':fmt.format(stars)}<span className="ss-sr">{stars==null?'Stars unavailable':' GitHub stars'}</span>
         </span>
-        <span title={top.slug}>{skills.length>1?'Top skill · ':''}{fmt.format(top.installs)} installs</span>
+        {monthly?<span className="ss-gain" title="Stars gained over 30 days">{repo.estimated?'Est. ':''}+{fmt.format(repo.gain)} in 30d</span>:
+          top&&<span title={top.slug}>{skills.length>1?'Top skill · ':''}{fmt.format(top.installs)} installs</span>}
       </div>
       <CopyRepo url={url} source={source}
         onFailure={error=>{setFailed(error);if(error)setExpanded(true)}}/>
     </div>
     {expanded&&<div className="ss-market-details">
       {failed&&<div><p role="alert">Couldn’t access the clipboard. Select this URL to copy it manually.</p><code>{url}</code></div>}
-      <ul className="ss-repo-skills" aria-label={'Skills in '+source}>
+      {!top&&fetchBoard?<CatalogNames {...{source,fetchBoard,inLibrary}}/>:<ul className="ss-repo-skills" aria-label={'Skills in '+source}>
         {matches.slice(0,limit).map(row=><Skill key={row.slug} row={row} installed={inLibrary(row)}/>)}
-      </ul>
+      </ul>}
       {more>0&&<button className="ss-repo-more" onClick={()=>setLimit(n=>n+8)}>
         Show {Math.min(8,more)} more {more===1?'skill':'skills'}<Icon name="more" size={16}/>
       </button>}
@@ -93,7 +111,9 @@ function Listing({repo,installed,byStars}) {
   </li>
 }
 
-function Ranking({ranking,fetchBoard,sample,query,installed,byStars,setByStars}) {
+const periods={global:'Global Top 30',monthly:'Trending · 30d',daily:'Trending · 24h'}
+
+function Ranking({period,ranking,fetchBoard,sample,query,installed,byStars,setByStars}) {
   const [board,setBoard]=useState(()=>fetchBoard?cachedBoard(ranking):{rows:sample})
   const [loading,setLoading]=useState(()=>!!fetchBoard&&!fresh(board))
   const [error,setError]=useState('')
@@ -111,29 +131,37 @@ function Ranking({ranking,fetchBoard,sample,query,installed,byStars,setByStars})
     }).finally(()=>{if(active)setLoading(false)})
     return ()=>{active=false}
   },[attempt,fetchBoard,ranking])
-  useEffect(()=>setLimit(30),[query,byStars])
+  useEffect(()=>setLimit(30),[query,byStars,period])
+  const monthly=period==='monthly'
+  const daily=period==='daily'
   const repos=useMemo(()=>groupBoard(board?.rows||[]),[board])
-  const unavailable=!!board&&repos.every(repo=>repo.stars==null)
-  const sortStars=byStars&&!unavailable
-  const ranked=useMemo(()=>rankBoard(repos,sortStars),[repos,sortStars])
+  const unavailable=daily&&!!board&&repos.every(repo=>repo.stars==null)
+  const sortStars=!daily||(byStars&&!unavailable)
+  const ranked=useMemo(()=>{
+    if(!board)return []
+    if(board.repos)return catalogRanking(board,period)
+    return rankBoard(repos,sortStars)
+  },[board,period,repos,sortStars])
   const results=useMemo(()=>searchBoard(ranked,query),[ranked,query])
-  const matches=results.reduce((sum,repo)=>sum+repo.matches.length,0)
   const missing=results.filter(repo=>repo.stars==null).length
+  const source=!fetchBoard?'Sample rankings':daily?'skills.sh':'The Skill Leaderboard'
+  const metric=monthly?'Stars gained in 30 days':daily&&!sortStars?'24h installs':'GitHub stars'
   return <>
     <div className="ss-market-meta">
       <span role="status">
-        {board&&<strong>{skillCount(matches)} across {repoCount(results.length)} · </strong>}
-        {fetchBoard?'skills.sh':'Sample rankings'}
+        {board&&<strong>{repoCount(results.length)} · {metric} · </strong>}
+        {source}
         {loading?(board?' · Updating…':' · Loading rankings…'):board?.time&&
-          (error?' · Last saved ':' · Fetched ')+dateFormat.format(board.time)}
+          (error?' · Last saved '+dateFormat.format(board.time):' · '+(board.date||dateFormat.format(board.time)))}
       </span>
-      <div className="ss-market-order" role="group" aria-label="Rank repositories by">
-        <span>Rank by</span>
-        <button aria-pressed={sortStars} title="Total stars for each repository. Install rank breaks ties."
-          disabled={unavailable} onClick={()=>setByStars(true)}>
-          <Icon name="star" size={15} filled={sortStars}/>GitHub stars
-        </button>
-        <button aria-pressed={!sortStars} title="Order repos by their highest-ranked skill on skills.sh" onClick={()=>setByStars(false)}>Installs</button>
+      <div className="ss-market-order" role="group" aria-label="Ranking controls">
+        {daily&&<>
+          <button aria-pressed={!sortStars} title="Order by each repo’s top skill over 24 hours" onClick={()=>setByStars(false)}>Installs</button>
+          <button aria-pressed={sortStars} title="Total stars for repositories trending in the last 24 hours"
+            disabled={unavailable} onClick={()=>setByStars(true)}>
+            <Icon name="star" size={15} filled={sortStars}/>GitHub stars
+          </button>
+        </>}
         {fetchBoard&&<button disabled={loading} onClick={()=>setAttempt(n=>n+1)}><Icon name="refresh" size={15}/>{error?'Retry':'Refresh'}</button>}
       </div>
     </div>
@@ -142,18 +170,19 @@ function Ranking({ranking,fetchBoard,sample,query,installed,byStars,setByStars})
       'GitHub stars unavailable. Showing install ranks until you refresh.':
       'Star counts unavailable for '+repoCount(missing)+'.'+(sortStars?' Unranked repos appear last.':'')}</p>}
     {loading&&!board&&<div className="ss-market-loading" aria-hidden="true">{[0,1,2,3].map(i=><span key={i}/>)}</div>}
-    {board&&results.length>0&&<ol className="ss-listings" aria-label={ranking==='trending'?'Repositories with trending skills in the last 24 hours':'All-time skill repositories'}>
-      {results.slice(0,limit).map(repo=><Listing key={repo.key+' '+query} repo={repo} byStars={sortStars} installed={installed}/>)}
+    {board&&results.length>0&&<ol className="ss-listings" aria-label={periods[period]}>
+      {results.slice(0,limit).map(repo=><Listing key={period+' '+repo.key+' '+query} byStars={sortStars} {...{repo,installed,monthly,fetchBoard}}/>)}
     </ol>}
     {board&&results.length===0&&<p className="ss-check-empty">No matching skills in this ranking. Try another skill name or GitHub owner.</p>}
     {results.length>limit&&<button className="ss-next" onClick={()=>setLimit(n=>n+30)}>Show {Math.min(30,results.length-limit)} more {results.length-limit===1?'repo':'repos'}<Icon name="more"/></button>}
-    {board&&<p className="ss-market-note">Select a repository to browse its listed skills. {sortStars?'The top skill’s install rank breaks ties.':'Repos follow the install rank of their top skill on skills.sh.'}</p>}
+    {board&&<p className="ss-market-note">Select a repo to see its skills. {monthly?'Est. marks estimated gains.':daily?'Daily installs reflect the top skill in each repo.':'Global ranks use lifetime stars in The Skill Leaderboard catalog.'}</p>}
   </>
 }
 
 export default function Marketplace({fetchBoard,sample,items,back}) {
-  const [ranking,setRanking]=useState('trending')
-  const [byStars,setByStars]=useState(true)
+  const [period,setPeriod]=useState('global')
+  const ranking=period==='daily'?'trending':'catalog'
+  const [byStars,setByStars]=useState(false)
   const [query,setQuery]=useState('')
   const input=useRef(null)
   const installed=useMemo(()=>installedKeys(items),[items])
@@ -182,11 +211,11 @@ export default function Marketplace({fetchBoard,sample,items,back}) {
         <input aria-label="Search marketplace" placeholder="Search this ranking by skill or repo…" value={query} ref={input} onChange={e=>setQuery(e.target.value)}/>
         {query?<button aria-label="Clear marketplace search" onClick={()=>{setQuery('');input.current.focus()}}><Icon name="close"/></button>:<kbd>⌘ K</kbd>}
       </label>
-      {fetchBoard&&<div className="ss-market-switch" role="group" aria-label="Install rankings">
-        <button aria-pressed={ranking==='trending'} onClick={()=>setRanking('trending')}><Icon name="trend" size={17}/>Trending · 24h</button>
-        <button aria-pressed={ranking==='all-time'} onClick={()=>setRanking('all-time')}>All time</button>
+      {fetchBoard&&<div className="ss-market-switch" role="group" aria-label="Ranking period">
+        {Object.entries(periods).map(([id,label])=><button key={id} aria-pressed={period===id}
+          onClick={()=>setPeriod(id)}>{id==='global'?<Icon name="star" size={16} filled/>:<Icon name="trend" size={16}/>}{label}</button>)}
       </div>}
     </div>
-    <Ranking key={ranking} {...{ranking,fetchBoard,sample,query,installed,byStars,setByStars}}/>
+    <Ranking key={ranking} {...{period,ranking,fetchBoard,sample,query,installed,byStars,setByStars}}/>
   </section>
 }

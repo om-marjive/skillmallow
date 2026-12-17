@@ -54,6 +54,8 @@ fn main() {
             scan_skills,
             open_skill,
             marketplace::marketplace,
+            marketplace::catalog::marketplace_catalog,
+            marketplace::catalog::marketplace_members,
             source_check::check_source
         ])
         .run(tauri::generate_context!())

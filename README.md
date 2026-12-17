@@ -15,15 +15,17 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 
 ## Marketplace
 
-**Trending · 24h** and **All time** choose the set of skills from the [skills.sh trending leaderboard](https://www.skills.sh/trending) or [all-time leaderboard](https://www.skills.sh/). The app reads the first batch of each public ranking and skips unsupported sources. Searches run locally within the selected ranking. **In library** means a visible local skill matches both the name and GitHub repository.
+Choose a time window in Marketplace. Skill Shelf groups results by GitHub repository and keeps their ranks when you search.
 
-Each repository appears once. Expand it to browse its skills in install order, see individual install counts and check which ones are already in your library. The skill count covers the selected leaderboard. A repository may have more skills on GitHub. Search checks all listed skills, including those behind **Show more**, and keeps the repository’s original rank.
+- **Global Top 30** shows the 30 most-starred repositories in [The Skill Leaderboard catalog](https://www.skillleaderboard.com/developers).
+- **Trending · 30d** ranks the same catalog by stars gained over 30 days. Only positive gains appear. **Est.** marks estimates from the source. The smaller star count is the lifetime total.
+- **Trending · 24h** uses the [skills.sh daily leaderboard](https://www.skills.sh/trending). The top skill’s daily installs determine repository order. Choose **GitHub stars** to reorder this set by lifetime stars. Missing star counts appear as a dash after zero.
 
-**GitHub stars** ranks repositories by lifetime stars, highest first. The 24-hour window applies to which skills are trending. **Installs** orders repositories by their highest-ranked skill on skills.sh. This also breaks ties in star counts. The install count in the repository header belongs to that top skill. An unavailable star count appears as a dash and sorts below zero. If no counts are available, the app uses the last saved ranking or falls back to installs.
+Expand a repo to see its listed skills. Install counts cover the first batch of the [skills.sh ranking](https://www.skills.sh/). When no installs are listed for a repo, expanding it requests up to 100 skill names from The Skill Leaderboard. Search runs locally on repository names, descriptions and skills included in the loaded ranking. **In library** means a visible local skill matches both the name and repository.
 
 **Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. Skill Shelf never runs an install command or changes your agents.
 
-Opening Marketplace fetches the selected public ranking and checks its public repository names with GitHub when cached stars are missing or the ranking is older than 15 minutes. **Refresh** fetches them immediately. The app uses anonymous GitHub requests with no account token. Your local skill list, source links and search text stay on your Mac. If a request fails or the public page format changes, the app shows the last saved ranking with its timestamp when available. The browser preview uses sample rankings.
+Marketplace caches public rankings for 15 minutes. **Refresh** requests fresh data. Global and monthly share one dated snapshot. The daily tab checks public repository names with GitHub. Requests use no account token. Local skill inventory and search text stay on the Mac. If a feed fails, the last saved ranking appears with its timestamp when available. The browser preview uses sample data.
 
 ## Opening a specific installation
 
@@ -105,8 +107,9 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 | `v0.6.0` | Marketplace with trending skills and repository links |
 | `v0.7.0` | Marketplace ranking by GitHub stars |
 | `v0.8.0` | Expandable Marketplace groups by GitHub repository |
+| `v0.9.0` | GitHub clone URLs and global, monthly and daily skill rankings |
 
-To inspect the latest changes without changing the current checkout, run `git diff v0.7.0 v0.8.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+To inspect the latest changes without changing the current checkout, run `git diff v0.8.0 v0.9.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

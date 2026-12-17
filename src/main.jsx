@@ -10,7 +10,11 @@ const root=document.getElementById('skill-shelf-root')
 const app=createRoot(root)
 if(isTauri()){
   const scan=()=>invoke('scan_skills')
-  const fetchBoard=ranking=>invoke('marketplace',{ranking})
+  const fetchBoard=(ranking,source)=>{
+    if(ranking==='catalog')return invoke('marketplace_catalog')
+    if(ranking==='members')return invoke('marketplace_members',{source})
+    return invoke('marketplace',{ranking})
+  }
   const openSkill=(id,action)=>invoke('open_skill',{id,action})
   let initial={}
   try { initial=JSON.parse(localStorage.getItem('ss-prefs')) || {} } catch {}

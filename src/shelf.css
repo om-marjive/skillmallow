@@ -461,3 +461,12 @@
   .ss-market-meta { gap:6px }
   .ss-market-meta button { padding-inline:4px }
 }
+.ss-market-counts[data-stars=false] .ss-gain { color:light-dark(#14634b,#91e8c1) }
+@container shelf (max-width:900px) {
+  .ss-market-tools { flex-wrap:wrap; gap:10px }
+  .ss-market-tools .ss-search { flex:1 1 100% }
+}
+@container shelf (max-width:480px) {
+  .ss-market-switch { flex-wrap:wrap }
+  .ss-market-switch button { padding-inline:8px }
+}

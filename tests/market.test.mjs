@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cachedBoard,fresh,groupBoard,installedKeys,cloneUrl,loadBoard,rankBoard,searchBoard} from '../src/market.mjs'
+import {cachedBoard,catalogRanking,fresh,groupBoard,installedKeys,cloneUrl,loadBoard,rankBoard,searchBoard} from '../src/market.mjs'
 
 const row={source:'org/skills',slug:'review',rank:1,installs:4281,stars:130}
 const another={...row,rank:2,slug:'fix-tests'}
@@ -135,4 +135,41 @@ test('refresh upgrades pre-star caches and retains known stars during a GitHub o
   assert.equal(cachedBoard('trending').rows[0].stars,130)
   await assert.rejects(loadBoard('trending',async()=>[{...row,stars:null}]))
   assert.equal(cachedBoard('trending').rows[0].stars,130)
+})
+
+const signal=(source,stars,gain)=>({source,stars,gain,estimated:false,description:'A useful tool'})
+
+test('Global Top 30 caps distinct repos before search and ranks by lifetime stars',()=>{
+  const repos=Array.from({length:34},(_,i)=>signal('owner/project-'+i,i,34-i))
+  const ranked=catalogRanking({rows:[],repos:[...repos,signal('OWNER/project-33',33,1)]},'global')
+  assert.equal(ranked.length,30)
+  assert.deepEqual(ranked.map(r=>r.stars),Array.from({length:30},(_,i)=>33-i))
+  assert.equal(searchBoard(ranked,'owner/project-0').length,0)
+  assert.equal(searchBoard(ranked,'project-33')[0].rank,1)
+})
+
+test('monthly ranks use positive 30-day gains, preserve estimates, and join grouped skills by source',()=>{
+  const repos=[signal('org/skills',400,10),signal('org/stale',7000,null),signal('org/down',100,-4),
+    signal('org/flat',90,0),{...signal('Other/Repo',70,40),estimated:true},signal('org/tie',3,10)]
+  const ranked=catalogRanking({rows,repos},'monthly')
+  assert.deepEqual(ranked.map(r=>r.source),['Other/Repo','org/skills','org/tie'])
+  assert.equal(ranked[0].estimated,true)
+  assert.equal(cloneUrl(ranked[0]),'https://github.com/Other/Repo.git')
+  assert.deepEqual(ranked[1].skills,[row,another])
+  assert.equal(searchBoard(ranked,'fix-tests')[0].rank,2)
+  assert.equal(searchBoard(ranked,'useful tool').length,3)
+})
+
+test('cache keeps dated star data separate from 24-hour installs and rejects malformed signals',async t=>{
+  const saved=new Map()
+  globalThis.localStorage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)}
+  t.after(()=>{delete globalThis.localStorage})
+  const repo=signal('Nutlope/hallmark',72000,5100)
+  const data={date:'2026-12-17',repos:[repo],rows:[]}
+  const result=await loadBoard('catalog',async()=>data)
+  assert.ok(fresh(result))
+  assert.equal(cachedBoard('trending'),null)
+  for(const bad of [{source:'malicious/repo?cmd'},{gain:'300'},{description:[]},{estimated:1},{stars:-1}])
+    await assert.rejects(loadBoard('catalog',async()=>({...data,repos:[{...repo,...bad}]})))
+  assert.deepEqual(cachedBoard('catalog'),result)
 })
