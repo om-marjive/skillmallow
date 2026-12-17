@@ -1,0 +1,28 @@
+# Security and privacy
+
+[Back to Skill Shelf](README.md)
+
+## Reporting a security concern
+
+Use **Security → Report a vulnerability** on GitHub if private reporting is available. Otherwise, ask the maintainer for a private contact channel without sharing details of the issue.
+
+Use a minimal example with fictional skills. Remove usernames, home directories, private repository names, workspace names, credentials and skill text from any logs or images. Never attach a real agent database, lockfile, raw inventory dump or signing key.
+
+## Data handling
+
+| Action | Data and destination |
+| --- | --- |
+| Open the library or rescan | Rust reads [local files and workspace records](docs/guide.md#what-the-count-means). Scanning makes no network requests. |
+| Save preferences or a source | The app stores stars, layout, sort order, built-in visibility and custom URLs locally. Avoid putting secrets in saved links. |
+| Browse Marketplace | The selected ranking can contact The Skill Leaderboard, skills.sh, OSS Today and GitHub for public data. The app caches rankings locally. |
+| Search GitHub | GitHub receives the submitted text or the owner and repository. Switching categories during an active search can repeat it. Expanding a result can request the repository’s public file list. |
+| Check URL | The selected host receives an anonymous HTTPS request for the displayed URL. Access restrictions can make a working link look unavailable. |
+| Open or copy | The selected page opens in your default browser. Copied URLs and paths go to the system clipboard. Your browser, clipboard manager or sync settings may retain them. |
+
+Keep credentials and private queries out of online searches. Remote services receive ordinary request metadata such as the requester’s IP address. The app does not upload your local inventory to rank repositories.
+
+## Before distributing a build
+
+Use `npm run app` on macOS. It remaps Rust build paths, rejects local home, workspace and temporary path strings in the app bundle and verifies the local signature. These checks cover specific patterns. Review the files and test a clean build before sharing.
+
+The local build is ad hoc signed. Developer ID distribution and notarization are separate release steps. Never ship an old development build, the entire working directory or a copy of the app’s local data.

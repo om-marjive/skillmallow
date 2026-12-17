@@ -1,0 +1,25 @@
+# Version history
+
+[Back to Skill Shelf](README.md)
+
+## Unreleased
+
+- Switched to a maintained YAML parser and bundled SQLite for OpenBot workspace scans.
+- Remapped local build paths and added checks for private paths and the macOS app signature.
+
+## Tagged versions
+
+| Tag | Feature |
+| --- | --- |
+| `v0.1.0` | Original inventory |
+| `v0.2.0` | Source tracking |
+| `v0.3.0` | Duplicate, link and version checks |
+| `v0.4.0` | Storage by skill and folder |
+| `v0.5.0` | Open instructions and reveal their location in Finder |
+| `v0.6.0` | Marketplace with trending skills and repository links |
+| `v0.7.0` | Marketplace ranking by GitHub stars |
+| `v0.8.0` | Expandable Marketplace groups by GitHub repository |
+| `v0.9.0` | GitHub clone URLs and global, monthly and daily skill rankings |
+| `v0.10.0` | Apps in Marketplace with three separate rankings |
+| `v0.11.0` | Open skill and app repositories directly on GitHub |
+| `v0.12.0` | Search public GitHub repositories by name or link in Skills and Apps |
