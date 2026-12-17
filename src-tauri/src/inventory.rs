@@ -151,13 +151,13 @@ fn declared_version(yaml: &str, extra: &serde_json::Value) -> Option<String> {
     let top = &extra["version"];
     let nested = &extra["metadata"]["version"];
     if top.is_f64() {
-        return serde_yaml_ng::from_str::<Version>(yaml)
+        return serde_saphyr::from_str::<Version>(yaml)
             .ok()
             .map(|v| v.version);
     }
     version_label(top).or_else(|| {
         if nested.is_f64() {
-            serde_yaml_ng::from_str::<Nested>(yaml)
+            serde_saphyr::from_str::<Nested>(yaml)
                 .ok()
                 .map(|v| v.metadata.version)
         } else {
@@ -170,7 +170,7 @@ fn parse_skill(text: &str) -> (Header, &str) {
     let text = text.trim_start_matches('\u{feff}');
     if let Some(rest) = text.strip_prefix("---\n") {
         if let Some((yaml, body)) = rest.split_once("\n---\n") {
-            let mut header: Header = serde_yaml_ng::from_str(yaml).unwrap_or_default();
+            let mut header: Header = serde_saphyr::from_str(yaml).unwrap_or_default();
             header.version = declared_version(yaml, &header.extra);
             return (header, body.trim());
         }
