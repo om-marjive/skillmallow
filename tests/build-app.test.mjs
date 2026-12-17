@@ -1,0 +1,32 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { checkBundle, rustFlags } from '../scripts/build-app.mjs'
+
+test('the build keeps existing compiler flags and remaps whole paths with spaces', () => {
+  const home = '/test/builder'
+  const project = home + '/my projects/skill shelf'
+  const flags = rustFlags({ RUSTFLAGS: '-C opt-level=s' }, home, project)
+  assert.deepEqual(flags.split('\u001f'), ['-C', 'opt-level=s',
+    '--remap-path-prefix=' + home + '=/builder',
+    '--remap-path-prefix=' + project + '=/skill-shelf', '-C', 'link-arg=-Wl,-S'])
+  assert.ok(rustFlags({ CARGO_ENCODED_RUSTFLAGS: '--cfg=sample' }, home, project).startsWith('--cfg=sample\u001f'))
+})
+
+test('the local path check covers nested resources and binaries without printing private paths', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'skill-shelf-test-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  const contents = join(folder, 'Contents')
+  mkdirSync(contents)
+  const path = join(contents, 'example')
+  const prefix = '/test/private-user/'
+  writeFileSync(path, '/builder/.cargo/src')
+  checkBundle(folder, [prefix])
+  for (const encoding of ['utf8', 'utf16le']) {
+    writeFileSync(path, Buffer.from('prefix\0' + prefix + 'src', encoding))
+    assert.throws(() => checkBundle(folder, [prefix]),
+      err => err.message.includes('Do not distribute') && !err.message.includes(prefix))
+  }
+})
