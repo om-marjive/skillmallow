@@ -16,6 +16,10 @@ Choose **Checks** beside the agent tabs. Choose an agent to see groups involving
 
 **Duplicates** groups separate installations with byte-identical SKILL.md files by SHA-256. Links to one file count once. OpenBot workspaces using the same assigned skill ID also count once. Expand a finding to inspect its agents and paths. Scripts and other supporting files may differ. Nothing is deleted.
 
+**Broken links** shows broken folder and manifest symlinks, missing SKILL.md files, missing OpenBot assignments or mirrors, and missing relative Markdown link and image targets inside each scanned skill. The scanner checks up to 512 distinct local targets per file. It skips external URLs, absolute paths, templates and paths above the skill directory. Unreadable files produce scan warnings.
+
+To check an individual online source, open its skill and select **Check URL**. This sends an anonymous HTTPS HEAD request to the displayed URL on GitHub, raw.githubusercontent.com, GitLab, Bitbucket or skills.sh. It does not follow redirects. The findings include 410 responses and possible missing or private sources (404). Access restrictions, redirects and network failures remain unverified. Online results clear on rescan or restart.
+
 ## Track a skill’s source
 
 Open a skill and look under **Source**. A link can come from an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage is a clue to the upstream project, not proof of the exact download. Skill Shelf never infers an origin from an unrelated URL in the instruction text.

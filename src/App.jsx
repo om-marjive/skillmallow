@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
 import Checks, {CheckButton} from './Checks.jsx'
-import {duplicates, forAgent} from './checks.mjs'
+import {duplicates, forAgent, linkFindings} from './checks.mjs'
 import Sources from './Sources'
 import { agents, library, filtered, withSources } from './inventory.mjs'
 import { Icon, Mark, Artwork } from './Icons'
@@ -49,7 +49,7 @@ function Card({item,starred,toggle,open,index,copies}){
   </article>
 }
 
-function Detail({item,back,toggle,starred,native,agent,save,checking}) {
+function Detail({item,back,toggle,starred,native,agent,save,checking,check,statuses}) {
   const btn=useRef(null)
   useEffect(()=>{btn.current?.focus({preventScroll:true})},[])
   const [copied,setCopied]=useState('')
@@ -64,7 +64,7 @@ function Detail({item,back,toggle,starred,native,agent,save,checking}) {
     <button className="ss-back" ref={btn} onClick={back}><Icon name="arrow"/>{checking?"Back to checks":"Back to skills"}</button>
     <div className="ss-detail-top"><Artwork name={item.name}/><h2>{item.name}</h2><Star {...{item,toggle,starred}}/></div>
     <p>{item.description}</p>
-    <Sources places={places} save={save} copy={copy} copied={copied}/>
+    <Sources places={places} save={save} copy={copy} copied={copied} check={check} statuses={statuses}/>
     {failure&&<p role="alert">Copy failed. Select the text to copy it manually.</p>}
     <h3>{places.length} {plural(places.length,'location')}</h3>
     {places.map((l,index)=><div className="ss-place" key={index}>
@@ -109,7 +109,7 @@ function AgentTabs({items,agent,choose}){
   </nav>
 }
 
-export default function App({demo,scan,initial={},remember,restore}) {
+export default function App({demo,scan,checkSource,initial={},remember,restore}) {
   const [data,setData]=useState(demo||{records:[],warnings:[]})
   const [state,setState]=useState({...prefs,...initial})
   const [links,setLinks]=useState(()=>{
@@ -129,6 +129,16 @@ export default function App({demo,scan,initial={},remember,restore}) {
   const [scanning,setScanning]=useState(!!scan)
   const [message,setMessage]=useState('')
   const [showFilter,setShowFilter]=useState(false)
+  const [statuses,setStatuses]=useState({})
+  const [category,setCategory]=useState('duplicates')
+  const scanNumber=useRef(0)
+  const check=checkSource && (async url=>{
+    const generation=scanNumber.current
+    setStatuses(old=>({...old,[url]:'pending'}))
+    let status
+    try {status=await checkSource(url)} catch {status=0}
+    if(generation===scanNumber.current)setStatuses(old=>({...old,[url]:status}))
+  })
   const [checking,setChecking]=useState(false)
   const [selected,setSelected]=useState('')
   const [limit,setLimit]=useState(demo?6:60)
@@ -139,6 +149,8 @@ export default function App({demo,scan,initial={},remember,restore}) {
   const items=useMemo(()=>library(withSources(data.records,links),builtIns),[data,builtIns,links])
   const duplicateGroups=useMemo(()=>duplicates(items),[items])
   const visibleDuplicates=forAgent(duplicateGroups,agent)
+  const broken=useMemo(()=>linkFindings(data.broken,items,builtIns,statuses),[data,items,builtIns,statuses])
+  const visibleLinks=forAgent(broken,agent)
   const copyCounts=new Map(duplicateGroups.map(g=>[g.key,g.copies.length]))
   const showing=useMemo(()=>filtered(items,state),[items,state])
   const item=items.find(i=>i.key===selected)
@@ -154,7 +166,7 @@ export default function App({demo,scan,initial={},remember,restore}) {
   const choose=id=>{setSelected('');setShowFilter(false);change({agent:id})}
   const toggle=key=>change({stars:stars.includes(key)?stars.filter(k=>k!==key):[...stars,key]})
   const load=async(initialLoad)=>{
-    setScanning(true); setMessage(''); setError('')
+    scanNumber.current++;setStatuses({});setScanning(true); setMessage(''); setError('')
     try {
       const next=await scan()
       setData(next)
@@ -221,13 +233,13 @@ export default function App({demo,scan,initial={},remember,restore}) {
       <div className="ss-inner">
         {error&&<p role="alert">Scan failed. {error}</p>}
         {!!data.warnings.length&&<details className="ss-warnings"><summary>{data.warnings.length} scan {plural(data.warnings.length,'warning')}</summary>{data.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}
-        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save} checking={checking}/>:
+        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save} checking={checking} check={check} statuses={statuses}/>:
         <>
           <div className="ss-nav">
             <AgentTabs {...{agent,choose,items}}/>
-            <CheckButton count={visibleDuplicates.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
+            <CheckButton count={visibleDuplicates.length+visibleLinks.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
           </div>
-          {checking?<Checks groups={visibleDuplicates} open={open} back={()=>setChecking(false)} builtIns={builtIns}
+          {checking?<Checks category={category} select={setCategory} links={visibleLinks} groups={visibleDuplicates} open={open} back={()=>setChecking(false)} builtIns={builtIns}
             include={()=>change({builtIns:!builtIns})} scanning={scanning} partial={!!(error||data.warnings.length)}/>:<>
           <div className="ss-tools">
             <label className="ss-search">

@@ -1,4 +1,5 @@
 mod inventory;
+mod source_check;
 
 #[tauri::command]
 async fn scan_skills() -> Result<inventory::Inventory, String> {
@@ -22,7 +23,10 @@ async fn scan_skills() -> Result<inventory::Inventory, String> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![scan_skills])
+        .invoke_handler(tauri::generate_handler![
+            scan_skills,
+            source_check::check_source
+        ])
         .run(tauri::generate_context!())
         .expect("Skill Shelf could not start");
 }

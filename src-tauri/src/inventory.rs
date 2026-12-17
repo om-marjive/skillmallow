@@ -1,4 +1,5 @@
 //! File discovery only. Skill text is untrusted and never executed.
+mod links;
 mod origin;
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
@@ -17,6 +18,7 @@ const MAX_LOCK: u64 = 8 * MAX_SKILL;
 pub struct Inventory {
     pub records: Vec<Record>,
     pub warnings: Vec<String>,
+    broken: Vec<links::Broken>,
 }
 
 #[derive(Serialize)]
@@ -140,10 +142,15 @@ impl Scanner<'_> {
     }
 
     fn read_skill(&mut self, dir: &Path, loc: Location<'_>) {
+        if let Some(file) = self.manifest(dir, loc) {
+            self.read_manifest(dir, &file, loc);
+        }
+    }
+
+    fn read_manifest(&mut self, dir: &Path, resolved: &Path, loc: Location<'_>) {
         let file = dir.join("SKILL.md");
-        let original = match read_text(&file, MAX_SKILL) {
+        let original = match read_text(resolved, MAX_SKILL) {
             Ok(value) => value,
-            Err(e) if e.kind() == io::ErrorKind::NotFound && loc.assignment.is_none() => return,
             Err(e) => {
                 self.warn(&file, e);
                 return;
@@ -157,6 +164,7 @@ impl Scanner<'_> {
         } else {
             header.name.trim()
         };
+        self.markdown(dir, loc, name, body);
         let description = if header.description.trim().is_empty() {
             body.lines()
                 .find(|line| !line.is_empty() && !line.starts_with('#'))
@@ -196,21 +204,22 @@ impl Scanner<'_> {
         });
     }
 
-    fn children(&mut self, root: &Path) -> Vec<PathBuf> {
+    fn children(&mut self, root: &Path, loc: Location<'_>) -> Vec<PathBuf> {
         let listing = match fs::read_dir(root) {
             Ok(entries) => entries,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return vec![],
             Err(e) => {
-                self.warn(root, e);
+                self.root_error(root, loc, e);
                 return vec![];
             }
         };
         let mut paths = Vec::new();
         for entry in listing {
             match entry {
-                Ok(e) if !e.file_name().to_string_lossy().starts_with('.') && e.path().is_dir() => {
-                    paths.push(e.path())
-                }
+                Ok(e) if !e.file_name().to_string_lossy().starts_with('.') => match e.file_type() {
+                    Ok(t) if t.is_dir() || t.is_symlink() => paths.push(e.path()),
+                    Err(err) => self.warn(&e.path(), err),
+                    _ => (),
+                },
                 Err(e) => self.warn(root, e),
                 _ => {}
             }
@@ -220,16 +229,14 @@ impl Scanner<'_> {
     }
 
     fn folder(&mut self, path: &Path, provider: &'static str, source: &'static str) {
-        for dir in self.children(path) {
-            self.read_skill(
-                &dir,
-                Location {
-                    provider,
-                    source,
-                    workspace: None,
-                    assignment: None,
-                },
-            );
+        let loc = Location {
+            provider,
+            source,
+            workspace: None,
+            assignment: None,
+        };
+        for dir in self.children(path, loc) {
+            self.read_skill(&dir, loc);
         }
     }
 
@@ -324,48 +331,49 @@ impl Scanner<'_> {
                 continue;
             }
             seen.insert(a.slug.clone());
-            let dir = if a.enabled == Some(false) {
-                root.join(".openbot/skills-disabled").join(&a.slug)
+            let loc = Location {
+                assignment: Some((id, a)),
+                source: if id.starts_with("local-skill-") {
+                    "Local"
+                } else {
+                    "Marketplace"
+                },
+                ..assigned
+            };
+            if a.enabled == Some(false) {
+                self.read_skill(&root.join(".openbot/skills-disabled").join(&a.slug), loc);
             } else {
                 let primary = root.join(".agents/skills").join(&a.slug);
                 let mirror = root.join(".claude/skills").join(&a.slug);
-                if primary.join("SKILL.md").is_file() {
-                    primary
-                } else {
-                    mirror
+                let first = self.manifest(&primary, loc);
+                let second = self.manifest(&mirror, loc);
+                if let Some(path) = first {
+                    self.read_manifest(&primary, &path, loc);
+                } else if let Some(path) = second {
+                    self.read_manifest(&mirror, &path, loc);
                 }
-            };
-            assigned.source = if id.starts_with("local-skill-") {
-                "Local"
-            } else {
-                "Marketplace"
-            };
-            self.read_skill(
-                &dir,
-                Location {
-                    assignment: Some((id, a)),
-                    ..assigned
-                },
-            );
+            }
         }
         // Provider folders mirror each other. Include unlocked skills once per workspace.
         for folder in [".agents/skills", ".claude/skills"] {
-            for dir in self.children(&root.join(folder)) {
+            for dir in self.children(&root.join(folder), assigned) {
                 let slug = dir
                     .file_name()
                     .unwrap_or_default()
                     .to_string_lossy()
                     .to_string();
-                if seen.contains(&slug) || !dir.join("SKILL.md").is_file() {
+                if seen.contains(&slug) {
                     continue;
                 }
-                seen.insert(slug);
                 assigned.source = if dir.join(".openbot-managed.json").exists() {
                     "Built-in"
                 } else {
                     "Workspace"
                 };
-                self.read_skill(&dir, assigned);
+                if let Some(path) = self.manifest(&dir, assigned) {
+                    seen.insert(slug);
+                    self.read_manifest(&dir, &path, assigned);
+                }
             }
         }
     }
@@ -474,6 +482,11 @@ mod tests {
         }
         let inv = scan(root, &root.join(".codex"), &root.join(".claude"));
         assert_eq!(inv.records.len(), 2);
+        assert!(inv.broken.is_empty());
+        fs::remove_file(w.join(".agents/skills/a/SKILL.md")).unwrap();
+        let damaged = scan(root, &root.join(".codex"), &root.join(".claude"));
+        assert_eq!(damaged.records.len(), 2);
+        assert_eq!(damaged.broken.len(), 1);
         let a = inv.records.iter().find(|r| !r.disabled).unwrap();
         assert_eq!(
             a.origin.url.as_deref(),

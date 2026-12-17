@@ -1,6 +1,7 @@
 import React from 'react'
 
 const lines = {
+  unlink: <path d="M9 16l-2 2a4 4 0 0 1-6-5l4-4m10-1 2-2a4 4 0 0 1 6 5l-4 4M4 3l17 18M8 2v2m8 16v2"/> ,
   checklist: <><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m7 12 3 3 7-7"/></>,
   layers: <><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></>,
   search: <><circle cx="10.6" cy="10.6" r="7.4"/><path d="m16 16 5 5"/></>,

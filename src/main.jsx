@@ -15,7 +15,7 @@ if(isTauri()){
   const remember=({stars,layout,builtIns})=>{
     try { localStorage.setItem('ss-prefs',JSON.stringify({stars,layout,builtIns})) } catch {}
   }
-  app.render(<App scan={scan} initial={initial} remember={remember}/>)
+  app.render(<App scan={scan} checkSource={url=>invoke('check_source',{url})} initial={initial} remember={remember}/>)
 } else {
   import('./demo.mjs').then(({demo})=>app.render(<App demo={demo}/>))
 }

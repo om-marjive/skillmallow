@@ -285,14 +285,13 @@
 .ss-nav,.ss-check-head,.ss-check-place { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px }
 .ss-nav .ss-tabs { min-width:0 }
 .ss-nav .ss-check-toggle { display:flex; align-items:center; justify-content:center; gap:7px; background:var(--ss-white); border:1px solid var(--ss-line); height:42px; border-radius:24px; padding:0 14px; font-weight:700; font-size:14px }
-.ss-check-toggle span,.ss-checks h2 span { font-variant-numeric:tabular-nums; padding:2px 7px; font-size:13px; border-radius:20px; background:var(--ss-quiet); color:var(--ss-ink) }
+.ss-check-toggle span,.ss-categories span { font-variant-numeric:tabular-nums; padding:2px 7px; font-size:13px; border-radius:20px; background:var(--ss-quiet); color:var(--ss-ink) }
 .ss-check-toggle[aria-pressed=true],.ss-check-toggle:hover { background:var(--ss-on); color:var(--ss-inverse) }
 .ss-copy-label { display:flex; align-items:center; gap:4px; color:light-dark(#654090,#d8b8fc) }
 .ss-checks { padding-top:20px }
 .ss-check-head { margin-bottom:18px }
 .ss-check-head label { display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer }
 .ss-check-head input { appearance:auto; accent-color:#6b3d9d; width:16px; height:16px }
-.ss-checks h2 { display:flex; align-items:center; gap:10px; font-size:24px; letter-spacing:-.025em; margin-bottom:4px }
 .ss-checks p { color:var(--ss-muted); font-size:14px; line-height:1.5 }
 .ss-findings { margin-top:18px; display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
 .ss-finding,.ss-check-empty { background:var(--ss-white); border:1px solid var(--ss-line); border-radius:16px; overflow-wrap:anywhere }
@@ -314,3 +313,11 @@
   .ss-nav .ss-tabs { flex:1 1 auto; gap:3px }
   .ss-nav .ss-tabs button { gap:4px; font-size:13px; padding-inline:7px }
 }
+.ss-categories { display:flex; flex-wrap:wrap; gap:4px 18px; margin-bottom:14px; border-bottom:1px solid var(--ss-line) }
+.ss-categories button { display:flex; align-items:center; gap:7px; border-bottom:3px solid transparent; color:var(--ss-muted); font-weight:680; font-size:16px; padding:10px 2px }
+.ss-categories button[aria-pressed=true] { color:var(--ss-ink); border-color:currentColor }
+.ss-categories button[aria-pressed=true] span { background:var(--ss-on); color:var(--ss-inverse) }
+.ss-evidence>code { user-select:all; font:13px/1.6 ui-monospace,monospace; overflow-wrap:anywhere }
+.ss-evidence .ss-advice { margin-top:14px }
+.ss-web-check { display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13px; color:var(--ss-muted) }
+.ss-web-check button { background:var(--ss-quiet) }

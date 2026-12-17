@@ -1,8 +1,9 @@
 import React, {useState} from 'react'
 import {agents, sourceUrl, sourceGroups} from './inventory.mjs'
+import {sourceStatus,supportedSource} from './checks.mjs'
 import {Icon} from './Icons'
 
-function Source({group,save,copy,copied}) {
+function Source({group,save,copy,copied,check,statuses}) {
   const [editing,setEditing]=useState(false)
   const [draft,setDraft]=useState('')
   const [error,setError]=useState('')
@@ -36,6 +37,10 @@ function Source({group,save,copy,copied}) {
         <Icon size={16} name={copied===group.url?'tick':'copy'}/>{copied===group.url?'Copied':'Copy'}
       </button>
     </div>}
+    {check && supportedSource(group.url) && <div className="ss-web-check">
+      <button disabled={statuses[group.url]==='pending'} onClick={()=>check(group.url)}>Check URL</button>
+      <span role="status">{statuses[group.url]!==undefined?sourceStatus(statuses[group.url]):'Sends this URL to '+new URL(group.url).hostname+' without signing in.'}</span>
+    </div>}
     <div className="ss-proof">
       {group.saved&&<span>Saved by you</span>}
       {(!group.saved || group.evidence!=='No source link recorded')&&<span>{evidence.join(' · ')}</span>}
@@ -60,10 +65,10 @@ function Source({group,save,copy,copied}) {
   </div>
 }
 
-export default function Sources({places,save,copy,copied}) {
+export default function Sources({places,save,copy,copied,check,statuses}) {
   const groups=sourceGroups(places)
   return <section aria-label="Skill sources">
     <h3>{groups.length===1?'Source':'Sources'}</h3>
-    {groups.map(group=><Source key={JSON.stringify([group.key,group.members[0].path])} group={group} {...{save,copy,copied}}/>)}
+    {groups.map(group=><Source key={JSON.stringify([group.key,group.members[0].path])} group={group} {...{save,copy,copied,check,statuses}}/>)}
   </section>
 }

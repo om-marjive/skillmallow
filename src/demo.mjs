@@ -12,7 +12,7 @@ export const samples = [
   ['automation', 'Build a scheduled task that runs in a workspace.', ['antigravity'], 'Built-in']
 ]
 const folders={codex:'.codex',claude:'.claude',antigravity:'.gemini/antigravity',openbot:'OpenBot/Agents/Atlas/.agents'}
-export const demo={warnings:[], records:samples.flatMap(([name,description,providers,source])=> {
+export const demo={warnings:[],broken:[{name:'doc-helper',provider:'claude',path:'~/.claude/skills/doc-helper',target:'~/.agents/skills/doc-helper',reason:'Broken folder link'}], records:samples.flatMap(([name,description,providers,source])=> {
   const locations=providers.map(provider=>({
     name, hash:name, description, provider, source:source||'Personal', disabled:false,
     origin: name==='agent-reach'
