@@ -371,7 +371,7 @@
 /* Skills marketplace */
 .ss-nav-actions,.ss-market-button,.ss-market-head,.ss-market-head h2,.ss-market-tools,
 .ss-market-switch,.ss-market-switch button,.ss-market-meta,.ss-market-meta button,
-.ss-listing-name,.ss-market-copy,.ss-install-command,.ss-listing-title em {
+.ss-listing-name,.ss-market-copy,.ss-skill-command,.ss-repo-title,.ss-in-library,.ss-repo-more {
   display:flex; align-items:center; gap:8px
 }
 .ss-nav-actions { flex-wrap:wrap }
@@ -381,7 +381,7 @@
 }
 .ss-market-button:hover { transform:translateY(-2px) }
 .ss-market { animation:ss-rise .25s ease; max-width:1100px; margin:auto }
-.ss-market-head,.ss-market-meta,.ss-install-command { justify-content:space-between; flex-wrap:wrap }
+.ss-market-head,.ss-market-meta { justify-content:space-between; flex-wrap:wrap }
 .ss-market-head h2 { font-size:26px; font-weight:780; letter-spacing:-.04em; gap:11px }
 .ss-market-head .ss-back { font-size:14px }
 .ss-market-tools { gap:15px; margin:16px 0 9px }
@@ -408,7 +408,7 @@
 .ss-listing+.ss-listing { border-top:1px solid var(--ss-line) }
 .ss-listing-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(105px,auto) 130px; align-items:center; gap:22px; padding:13px 20px 13px 14px }
 .ss-listing .ss-listing-name { gap:14px; border-radius:12px; min-width:0; width:100% }
-.ss-listing-name:hover strong { text-decoration:underline; text-underline-offset:3px }
+.ss-listing-name:hover strong,.ss-skill-command:hover span { text-decoration:underline; text-underline-offset:3px }
 .ss-listing-name .ss-art { height:42px; width:42px; border-radius:13px }
 .ss-listing-name>svg { color:var(--ss-muted); margin-left:auto; transition:transform .18s ease }
 .ss-listing-name[aria-expanded=true]>svg { transform:rotate(180deg) }
@@ -418,17 +418,28 @@
 .ss-rank[data-rank="3"] { background:#ffdfc7; color:#923e20 }
 .ss-listing-title { overflow-wrap:anywhere; min-width:0 }
 .ss-listing-title strong { display:block; font-size:16px; letter-spacing:-.015em; line-height:1.25; font-weight:730 }
-.ss-listing-title>span { display:flex; align-items:center; flex-wrap:wrap; gap:2px 10px; font-size:13px; color:var(--ss-muted); margin-top:3px }
-.ss-listing-title em { font-weight:700; font-style:normal; font-size:12px; color:light-dark(#156645,#8de1bf); gap:2px }
+.ss-repo-title { flex-wrap:wrap; row-gap:4px }
+.ss-skill-count { background:var(--ss-quiet); font-size:12px; font-weight:680; padding:2px 8px; border-radius:10px; white-space:nowrap }
+.ss-repo-preview { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:var(--ss-muted); margin-top:3px }
+.ss-in-library { font-weight:700; font-style:normal; font-size:12px; color:light-dark(#156645,#8de1bf); gap:2px; white-space:nowrap }
 .ss-market-counts { display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-variant-numeric:tabular-nums; color:var(--ss-muted); font-size:12px; font-weight:560; white-space:nowrap }
 .ss-repo-stars { display:flex; align-items:center; gap:5px }
 .ss-market-counts[data-stars=true] .ss-repo-stars,.ss-market-counts[data-stars=false]>span:last-child { font-size:15px; font-weight:740; color:var(--ss-ink); order:-1 }
 .ss-listing .ss-market-copy { justify-content:center; background:var(--ss-quiet); color:var(--ss-ink); border-radius:12px; font-weight:690; font-size:14px; min-height:38px; padding:8px 12px; white-space:nowrap }
 .ss-listing .ss-market-copy:hover,.ss-listing .ss-market-copy[data-copied=true] { color:var(--ss-inverse); background:var(--ss-on) }
-.ss-market-details { background:var(--ss-paper); margin:0 18px 16px; padding:14px 18px; display:grid; gap:12px; border-radius:14px; overflow-wrap:anywhere; font-size:13px; animation:ss-rise .18s ease }
-.ss-market-details>div>span { display:block; font-weight:700; margin-bottom:3px }
+.ss-market-details { background:var(--ss-paper); margin:0 18px 16px; padding:4px 16px 12px; display:grid; gap:10px; border-radius:14px; overflow-wrap:anywhere; font-size:13px; animation:ss-rise .18s ease }
+.ss-market-details .ss-repo-skills { padding:0; margin:0; list-style:none }
+.ss-repo-skill { display:grid; grid-template-columns:minmax(0,1fr) auto 152px; align-items:center; gap:8px 22px; padding:8px 0 }
+.ss-repo-skill+.ss-repo-skill { border-top:1px solid var(--ss-line) }
+.ss-repo-skill .ss-skill-command { font-size:14px; font-weight:680; min-height:34px; min-width:0; border-radius:9px }
+.ss-skill-command>svg { color:var(--ss-muted); transition:transform .18s ease }
+.ss-skill-command[aria-expanded=true]>svg { transform:rotate(90deg) }
+.ss-skill-installs { color:var(--ss-muted); font-variant-numeric:tabular-nums; white-space:nowrap }
+.ss-repo-skill .ss-copy-command { font-size:13px; min-height:34px }
+.ss-market-details .ss-repo-more { justify-self:center; font-weight:700; padding:6px 10px; border-radius:10px }
+.ss-market-details .ss-repo-more:hover { background:var(--ss-quiet) }
+.ss-install-command { grid-column:1/-1; padding:8px 12px; border-radius:9px; background:var(--ss-white); animation:ss-rise .18s ease }
 .ss-market-details code { display:block; user-select:all; -webkit-user-select:all; font:13px/1.6 ui-monospace,monospace }
-.ss-install-command code { flex:1 1 330px; min-width:0 }
 .ss-market-details p,.ss-market .ss-market-note { color:var(--ss-muted); font-size:13px; line-height:1.45 }
 .ss-market .ss-market-note { text-align:center; margin-top:14px }
 .ss-market-details p[role=alert] { color:light-dark(#a12b2f,#ffb2aa) }
@@ -451,6 +462,8 @@
   .ss-listing .ss-listing-name { grid-column:1/-1 }
   .ss-market-counts { align-items:flex-start; padding-left:5px }
   .ss-market-details { margin-inline:9px; padding:12px }
+  .ss-repo-skill { grid-template-columns:minmax(0,1fr) auto; gap:3px 8px }
+  .ss-repo-skill .ss-skill-command { grid-column:1/-1 }
   .ss-market-meta { gap:6px }
   .ss-market-meta button { padding-inline:4px }
 }

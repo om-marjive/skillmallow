@@ -53,18 +53,35 @@ export function installedKeys(items) {
   return keys
 }
 
-export function searchBoard(rows,query) {
-  const words=query.trim().toLowerCase().split(/\s+/)
-  return rows.filter(row=>{
-    const text=(row.slug+' https://github.com/'+row.source).toLowerCase()
-    return words.every(word=>text.includes(word))
-  })
+// Group the entire feed before ranking, filtering or paging. The first skill
+// in each repository is its best skills.sh result, even during a search.
+export function groupBoard(rows) {
+  const repos=new Map()
+  for(const row of [...rows].sort((a,b)=>a.rank-b.rank)) {
+    const key=row.source.toLowerCase()
+    if(!repos.has(key))repos.set(key,{key,source:row.source,stars:null,skills:[]})
+    const repo=repos.get(key)
+    repo.stars??=row.stars??null
+    repo.skills.push(row)
+  }
+  return [...repos.values()]
 }
 
-export function rankBoard(rows,byStars) {
-  if(!byStars)return rows
-  // Keep skills from a shared repository, using the original install order
-  // for ties. Unknown counts sort below real zeroes and have no star rank.
-  return [...rows].sort((a,b)=>(b.stars??-1)-(a.stars??-1)||a.rank-b.rank)
-    .map((row,index)=>({...row,starRank:row.stars==null?null:index+1}))
+export function rankBoard(repos,byStars) {
+  // Stable sort retains install order for ties. Unknown counts trail zeroes.
+  const ordered=byStars?[...repos].sort((a,b)=>(b.stars??-1)-(a.stars??-1)):repos
+  return ordered.map((repo,i)=>({...repo,rank:byStars&&repo.stars==null?null:i+1}))
+}
+
+export function searchBoard(repos,query) {
+  const words=query.trim().toLowerCase().split(/\s+/)
+  return repos.flatMap(repo=>{
+    const url='https://github.com/'+repo.key
+    const terms=words.filter(word=>!url.includes(word))
+    const matches=terms.length?repo.skills.filter(row=>{
+      const slug=row.slug.toLowerCase()
+      return terms.every(term=>slug.includes(term))
+    }):repo.skills
+    return matches.length?[{...repo,matches}]:[]
+  })
 }

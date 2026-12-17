@@ -1,65 +1,109 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Artwork,Icon} from './Icons'
-import {cachedBoard,fresh,installedKeys,installText,loadBoard,rankBoard,searchBoard} from './market.mjs'
+import {cachedBoard,fresh,groupBoard,installedKeys,installText,loadBoard,rankBoard,searchBoard} from './market.mjs'
 
 const fmt=new Intl.NumberFormat('en-US')
 const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 
-function Listing({row,installed,byStars}) {
-  const rank=byStars?row.starRank:row.rank
-  const [expanded,setExpanded]=useState(false)
-  const [copied,setCopied]=useState('')
-  const [failed,setFailed]=useState('')
-  const values=installText(row)
+const skillCount=n=>fmt.format(n)+(n===1?' skill':' skills')
+const repoCount=n=>fmt.format(n)+(n===1?' repo':' repos')
+
+function CopyButton({kind,label,value,target,onFailure}) {
+  const [copied,setCopied]=useState(false)
   useEffect(()=>{
     if(!copied)return
-    const timer=setTimeout(()=>setCopied(''),1800)
+    const timer=setTimeout(()=>setCopied(false),1800)
     return ()=>clearTimeout(timer)
   },[copied])
-  if(!values)return null
-  const copy=async kind=>{
-    setFailed('')
+  const copy=async()=>{
     try {
-      await navigator.clipboard.writeText(values[kind])
-      setCopied(kind)
+      await navigator.clipboard.writeText(value)
+      setCopied(true)
+      onFailure(false)
     } catch {
-      setExpanded(true)
-      setFailed(kind)
+      setCopied(false)
+      onFailure(true)
     }
   }
-  const copyButton=(kind,label)=><button className={'ss-market-copy ss-copy-'+kind}
-      onClick={()=>copy(kind)} aria-label={label+' for '+row.source+' / '+row.slug}
-      title={values[kind]} data-copied={copied===kind}>
-    <Icon name={copied===kind?'tick':'copy'} size={16}/>
-    <span role="status">{copied===kind?'Copied':label}</span>
+  return <button className={'ss-market-copy ss-copy-'+kind} onClick={copy}
+      aria-label={label+' for '+target} title={value} data-copied={copied}>
+    <Icon name={copied?'tick':'copy'} size={16}/>
+    <span role="status">{copied?'Copied':label}</span>
   </button>
+}
+
+function InLibrary({count}) {
+  return <em className="ss-in-library"><Icon name="tick" size={13}/>{count?count+' in library':'In library'}</em>
+}
+
+function Skill({row,installed}) {
+  const [show,setShow]=useState(false)
+  const [failed,setFailed]=useState(false)
+  const values=installText(row)
+  if(!values)return null
+  return <li className="ss-repo-skill">
+    <button className="ss-skill-command" aria-expanded={show} onClick={()=>setShow(!show)}
+      title="View install command">
+      <Icon name="right" size={15}/><span>{row.slug}</span>
+      {installed&&<InLibrary/>}
+    </button>
+    <span className="ss-skill-installs" title={'Install rank #'+row.rank}>{fmt.format(row.installs)} installs</span>
+    <CopyButton kind="command" label="Copy command" value={values.command} target={row.source+' / '+row.slug}
+      onFailure={error=>{setFailed(error);if(error)setShow(true)}}/>
+    {show&&<div className="ss-install-command">
+      <code>{values.command}</code>
+      {failed&&<p role="alert">Couldn’t access the clipboard. Select the command above to copy it manually.</p>}
+    </div>}
+  </li>
+}
+
+function Listing({repo,installed,byStars}) {
+  const {key,rank,source,stars,skills,matches}=repo
+  const filtered=matches.length<skills.length
+  const [expanded,setExpanded]=useState(filtered)
+  const [limit,setLimit]=useState(8)
+  const [failed,setFailed]=useState(false)
+  const top=skills[0]
+  const values=installText(top)
+  if(!values)return null
+  const inLibrary=row=>installed.has(key+'/'+row.slug.toLowerCase())
+  const local=matches.filter(inLibrary).length
+  const preview=matches.slice(0,3).map(row=>row.slug).join(' · ')
+  const more=matches.length-limit
   return <li className="ss-listing">
     <div className="ss-listing-row">
       <button className="ss-listing-name" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
         <span className="ss-rank" data-rank={rank}>{rank??'—'}</span>
-        <Artwork name={row.slug}/>
+        <Artwork name={top.slug}/>
         <span className="ss-listing-title">
-          <strong>{row.slug}</strong>
-          <span>{row.source}{installed&&<em><Icon name="tick" size={13}/>In library</em>}</span>
+          <span className="ss-repo-title">
+            <strong>{source}</strong>
+            <span className="ss-skill-count">{filtered?matches.length+' of ':''}{skillCount(skills.length)}</span>
+            {local>0&&<InLibrary count={skills.length>1?local:0}/>}
+          </span>
+          {!expanded&&<span className="ss-repo-preview">{preview}</span>}
         </span>
         <Icon name="more" size={16}/>
       </button>
       <div className="ss-market-counts" data-stars={byStars}>
-        <span className="ss-repo-stars" title={'GitHub stars for '+row.source}>
+        <span className="ss-repo-stars" title={'GitHub stars for '+source}>
           <Icon name="star" size={15} filled/>
-          {row.stars==null?'—':fmt.format(row.stars)}<span className="ss-sr">{row.stars==null?'Stars unavailable':' GitHub stars'}</span>
+          {stars==null?'—':fmt.format(stars)}<span className="ss-sr">{stars==null?'Stars unavailable':' GitHub stars'}</span>
         </span>
-        <span>{fmt.format(row.installs)} installs</span>
+        <span title={top.slug}>{skills.length>1?'Top skill · ':''}{fmt.format(top.installs)} installs</span>
       </div>
-      {copyButton('repo','Copy repo')}
+      <CopyButton kind="repo" label="Copy repo" value={values.repo} target={source}
+        onFailure={error=>{setFailed(error);if(error)setExpanded(true)}}/>
     </div>
     {expanded&&<div className="ss-market-details">
-      <div><span>GitHub repository</span><code>{values.repo}</code></div>
-      <div><span>Install just this skill with the skills CLI</span>
-        <div className="ss-install-command"><code>{values.command}</code>{copyButton('command','Copy command')}</div>
-      </div>
-      {failed&&<p role="alert">Couldn’t access the clipboard. Select the {failed==='repo'?'URL':'command'} above to copy it manually.</p>}
-      <p>Review the repository before installing. Copying a link or command makes no changes to your agents.</p>
+      {failed&&<div><p role="alert">Couldn’t access the clipboard. Select this URL to copy it manually.</p><code>{values.repo}</code></div>}
+      <ul className="ss-repo-skills" aria-label={'Skills in '+source}>
+        {matches.slice(0,limit).map(row=><Skill key={row.slug} row={row} installed={inLibrary(row)}/>)}
+      </ul>
+      {more>0&&<button className="ss-repo-more" onClick={()=>setLimit(n=>n+8)}>
+        Show {Math.min(8,more)} more {more===1?'skill':'skills'}<Icon name="more" size={16}/>
+      </button>}
+      <p>Select a skill to preview its install command. Review the repository before installing.</p>
     </div>}
   </li>
 }
@@ -83,40 +127,42 @@ function Ranking({ranking,fetchBoard,sample,query,installed,byStars,setByStars})
     return ()=>{active=false}
   },[attempt,fetchBoard,ranking])
   useEffect(()=>setLimit(30),[query,byStars])
-  const missing=board?.rows.filter(row=>row.stars==null).length||0
-  const sortStars=byStars&&missing!==board?.rows.length
-  const ranked=useMemo(()=>rankBoard(board?.rows||[],sortStars),[board,sortStars])
-  const rows=useMemo(()=>searchBoard(ranked,query),[ranked,query])
+  const repos=useMemo(()=>groupBoard(board?.rows||[]),[board])
+  const unavailable=!!board&&repos.every(repo=>repo.stars==null)
+  const sortStars=byStars&&!unavailable
+  const ranked=useMemo(()=>rankBoard(repos,sortStars),[repos,sortStars])
+  const results=useMemo(()=>searchBoard(ranked,query),[ranked,query])
+  const matches=results.reduce((sum,repo)=>sum+repo.matches.length,0)
+  const missing=results.filter(repo=>repo.stars==null).length
   return <>
     <div className="ss-market-meta">
       <span role="status">
-        {board&&<strong>{fmt.format(rows.length)} GitHub {rows.length===1?'skill':'skills'} · </strong>}
+        {board&&<strong>{skillCount(matches)} across {repoCount(results.length)} · </strong>}
         {fetchBoard?'skills.sh':'Sample rankings'}
         {loading?(board?' · Updating…':' · Loading rankings…'):board?.time&&
           (error?' · Last saved ':' · Fetched ')+dateFormat.format(board.time)}
       </span>
-      <div className="ss-market-order" role="group" aria-label="Rank skills by">
+      <div className="ss-market-order" role="group" aria-label="Rank repositories by">
         <span>Rank by</span>
         <button aria-pressed={sortStars} title="Total stars for each repository. Install rank breaks ties."
-          disabled={!!board&&missing===board.rows.length} onClick={()=>setByStars(true)}>
+          disabled={unavailable} onClick={()=>setByStars(true)}>
           <Icon name="star" size={15} filled={sortStars}/>GitHub stars
         </button>
-        <button aria-pressed={!sortStars} onClick={()=>setByStars(false)}>Installs</button>
+        <button aria-pressed={!sortStars} title="Order repos by their highest-ranked skill on skills.sh" onClick={()=>setByStars(false)}>Installs</button>
         {fetchBoard&&<button disabled={loading} onClick={()=>setAttempt(n=>n+1)}><Icon name="refresh" size={15}/>{error?'Retry':'Refresh'}</button>}
       </div>
     </div>
     {error&&<p className="ss-market-error" role="alert">{error}{board?' Showing the last saved ranking.':''}</p>}
-    {!loading&&missing>0&&<p className="ss-market-missing" role="status">{missing===board.rows.length?
+    {!loading&&missing>0&&<p className="ss-market-missing" role="status">{unavailable?
       'GitHub stars unavailable. Showing install ranks until you refresh.':
-      'Star counts unavailable for '+missing+(missing===1?' skill.':' skills.')+(sortStars?' Unranked skills appear last.':'')}</p>}
+      'Star counts unavailable for '+repoCount(missing)+'.'+(sortStars?' Unranked repos appear last.':'')}</p>}
     {loading&&!board&&<div className="ss-market-loading" aria-hidden="true">{[0,1,2,3].map(i=><span key={i}/>)}</div>}
-    {board&&rows.length>0&&<ol className="ss-listings" aria-label={ranking==='trending'?'Trending skills in the last 24 hours':'All-time skills'}>
-      {rows.slice(0,limit).map(row=><Listing key={row.source+'/'+row.slug} row={row} byStars={sortStars}
-        installed={installed.has((row.source+'/'+row.slug).toLowerCase())}/>)}
+    {board&&results.length>0&&<ol className="ss-listings" aria-label={ranking==='trending'?'Repositories with trending skills in the last 24 hours':'All-time skill repositories'}>
+      {results.slice(0,limit).map(repo=><Listing key={repo.key+' '+query} repo={repo} byStars={sortStars} installed={installed}/>)}
     </ol>}
-    {board&&rows.length===0&&<p className="ss-check-empty">No matching skills in this ranking. Try another skill name or GitHub owner.</p>}
-    {rows.length>limit&&<button className="ss-next" onClick={()=>setLimit(n=>n+30)}>Show {Math.min(30,rows.length-limit)} more<Icon name="more"/></button>}
-    {board&&<p className="ss-market-note">{sortStars?'Skills in the same GitHub repository share its stars. Install rank breaks ties.':'Install ranks follow skills.sh.'} Select a skill to see its install command.</p>}
+    {board&&results.length===0&&<p className="ss-check-empty">No matching skills in this ranking. Try another skill name or GitHub owner.</p>}
+    {results.length>limit&&<button className="ss-next" onClick={()=>setLimit(n=>n+30)}>Show {Math.min(30,results.length-limit)} more {results.length-limit===1?'repo':'repos'}<Icon name="more"/></button>}
+    {board&&<p className="ss-market-note">Select a repository to browse its listed skills. {sortStars?'The top skill’s install rank breaks ties.':'Repos follow the install rank of their top skill on skills.sh.'}</p>}
   </>
 }
 

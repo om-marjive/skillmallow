@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cachedBoard,fresh,installedKeys,installText,loadBoard,rankBoard,searchBoard} from '../src/market.mjs'
+import {cachedBoard,fresh,groupBoard,installedKeys,installText,loadBoard,rankBoard,searchBoard} from '../src/market.mjs'
 
 const row={source:'org/skills',slug:'review',rank:1,installs:4281,stars:130}
 const another={...row,rank:2,slug:'fix-tests'}
@@ -26,11 +26,39 @@ test('reject malformed rows and shell metacharacters including cached input',()=
     assert.equal(installText({...row,...bad}),null)
 })
 
-test('local marketplace search preserves ranks, supports repo URLs and multiple words',()=>{
-  assert.deepEqual(searchBoard(rows,'REVIEW').map(r=>r.rank),[1,7])
-  assert.deepEqual(searchBoard(rows,'tests org'),[another])
-  assert.deepEqual(searchBoard(rows,'https://github.com/org/skills'),[row,another])
-  assert.deepEqual(searchBoard(rows,'no-results'),[])
+test('a repository appears once regardless of owner casing, rank gaps or pagination',()=>{
+  const last={...another,source:'ORG/Skills',rank:90}
+  const others=Array.from({length:40},(_,i)=>({...row,source:'org/skills'+i,rank:i+2}))
+  const listings=[last,...others,row,namesake]
+  const repos=groupBoard(listings)
+  assert.equal(repos.length,42)
+  assert.equal(repos[0].source,'org/skills')
+  assert.deepEqual(repos[0].skills,[row,last])
+  assert.equal(repos[0].stars,130)
+  assert.equal(repos.slice(30).some(repo=>repo.key==='org/skills'),false)
+  assert.equal(repos.flatMap(repo=>repo.skills).length,listings.length)
+  assert.equal(listings[0],last)
+})
+
+test('local search preserves repo rank and top skill and finds specific commands within groups',()=>{
+  const ranked=rankBoard(groupBoard(rows),true)
+  assert.deepEqual(searchBoard(ranked,'REVIEW').map(repo=>repo.matches),[[row],[namesake]])
+  const [hit]=searchBoard(ranked,'tests org')
+  assert.deepEqual(hit.matches,[another])
+  assert.deepEqual(hit.skills,[row,another])
+  assert.equal(installText(hit.matches[0]).command,'npx skills add https://github.com/org/skills --skill fix-tests')
+  assert.equal(searchBoard(ranked,'team')[0].rank,2)
+  assert.deepEqual(searchBoard(ranked,'https://github.com/ORG/skills')[0].matches,[row,another])
+  assert.deepEqual(searchBoard(ranked,'review tests'),[])
+  assert.deepEqual(searchBoard(ranked,'no-results'),[])
+})
+
+test('search reaches skills beyond the first page of a large group',()=>{
+  const large=Array.from({length:85},(_,i)=>({...row,slug:'entry-'+i,rank:i+1}))
+  const repos=rankBoard(groupBoard(large),true)
+  assert.deepEqual(searchBoard(repos,'')[0].matches,large)
+  assert.deepEqual(searchBoard(repos,'entry-84')[0].matches,[large[84]])
+  assert.equal(repos[0].skills.length,85)
 })
 
 test('In library requires a matching name and repository, including linked folder URLs',()=>{
@@ -68,21 +96,30 @@ test('cache is separated by ranking, retained on failure and expires after 15 mi
   assert.deepEqual((await loadBoard('trending',async()=>rows)).rows,rows)
 })
 
-test('star order is numeric across the entire board with install rank breaking ties',()=>{
-  const listings=[row,another,{...namesake,stars:2000},{...row,slug:'last',rank:22,stars:9}]
-  const ranked=rankBoard(listings,true)
-  assert.deepEqual(ranked.map(r=>r.rank),[7,1,2,22])
-  assert.deepEqual(ranked.map(r=>r.starRank),[1,2,3,4])
-  assert.deepEqual(searchBoard(ranked,'org').map(r=>r.starRank),[2,3,4])
-  assert.deepEqual(rankBoard(listings,false).map(r=>r.rank),[1,2,7,22])
-  assert.equal(installText(ranked[0]).repo,'https://github.com/team/repo')
+test('rank repos numerically by stars, using their best skill to break ties or order by installs',()=>{
+  const listings=[row,another,{...namesake,stars:2000},{...row,source:'org/last',rank:22,stars:9},
+    {...row,source:'team/tied',rank:25}]
+  const groups=groupBoard(listings)
+  const ranked=rankBoard(groups,true)
+  assert.deepEqual(ranked.map(r=>r.source),['team/repo','org/skills','team/tied','org/last'])
+  assert.deepEqual(ranked.map(r=>r.rank),[1,2,3,4])
+  assert.deepEqual(searchBoard(ranked,'org').map(r=>r.rank),[2,4])
+  assert.deepEqual(rankBoard(groups,false).map(r=>r.skills[0].rank),[1,7,22,25])
+  assert.equal(installText(ranked[0].skills[0]).repo,'https://github.com/team/repo')
+})
+
+test('one known star count applies to the whole repo without summing repeated counts',()=>{
+  const [repo]=groupBoard([{...row,stars:null},another,{...row,slug:'third',rank:3}])
+  assert.equal(repo.stars,130)
+  assert.equal(repo.skills.length,3)
 })
 
 test('unavailable stars stay below zero and unranked skills still support copying',()=>{
-  const ranked=rankBoard([{...row,stars:null},{...another,stars:0},{...namesake,stars:45}],true)
+  const ranked=rankBoard(groupBoard([{...row,stars:null},{...another,source:'org/new',stars:0},{...namesake,stars:45}]),true)
   assert.deepEqual(ranked.map(r=>r.stars),[45,0,null])
-  assert.deepEqual(ranked.map(r=>r.starRank),[1,2,null])
-  assert.equal(installText(ranked.at(-1)).repo,'https://github.com/org/skills')
+  assert.deepEqual(ranked.map(r=>r.rank),[1,2,null])
+  assert.equal(installText(ranked.at(-1).skills[0]).repo,'https://github.com/org/skills')
+  assert.equal(searchBoard(ranked,'org/skills')[0].rank,null)
   for(const stars of [-1,0.5,'10',NaN])assert.equal(installText({...row,stars}),null)
 })
 

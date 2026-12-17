@@ -17,9 +17,11 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 
 **Trending · 24h** and **All time** choose the set of skills from the [skills.sh trending leaderboard](https://www.skills.sh/trending) or [all-time leaderboard](https://www.skills.sh/). The app reads the first batch of each public ranking and skips unsupported sources. Searches run locally within the selected ranking. **In library** means a visible local skill matches both the name and GitHub repository.
 
-**GitHub stars** ranks the selected set by total repository stars, highest first. Skills in one repository share its count. Install rank breaks ties. The 24-hour window applies to which skills are trending. Stars are lifetime totals. Select **Installs** to return to the original skills.sh ranks. Search preserves the rank of each match. An unavailable star count appears as a dash and sorts below zero. If no counts are available, the app uses the last saved ranking or falls back to installs.
+Each repository appears once. Expand it to browse its skills in install order, see individual install counts and check which ones are already in your library. The skill count covers the selected leaderboard. A repository may have more skills on GitHub. Search checks all listed skills, including those behind **Show more**, and keeps the repository’s original rank.
 
-**Copy repo** copies the HTTPS GitHub URL. Select a skill name to see its URL and **Copy command** for the [skills CLI](https://github.com/vercel-labs/skills). The command selects the named skill from the repository with `--skill`. Review the source and check your agent’s compatibility before running anything. Skill Shelf never runs the command or installs a skill.
+**GitHub stars** ranks repositories by lifetime stars, highest first. The 24-hour window applies to which skills are trending. **Installs** orders repositories by their highest-ranked skill on skills.sh. This also breaks ties in star counts. The install count in the repository header belongs to that top skill. An unavailable star count appears as a dash and sorts below zero. If no counts are available, the app uses the last saved ranking or falls back to installs.
+
+**Copy repo** copies the HTTPS GitHub URL. Expand a repository and use **Copy command** beside a skill, or select the skill name to preview the [skills CLI](https://github.com/vercel-labs/skills) command. The command selects one skill with `--skill`. Review the source and check your agent’s compatibility before running anything. Skill Shelf never runs the command or installs a skill.
 
 Opening Marketplace fetches the selected public ranking and checks its public repository names with GitHub when cached stars are missing or the ranking is older than 15 minutes. **Refresh** fetches them immediately. The app uses anonymous GitHub requests with no account token. Your local skill list, source links and search text stay on your Mac. If a request fails or the public page format changes, the app shows the last saved ranking with its timestamp when available. The browser preview uses sample rankings.
 
@@ -102,8 +104,9 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 | `v0.5.0` | Open instructions and reveal their location in Finder |
 | `v0.6.0` | Marketplace with trending skills and repository links |
 | `v0.7.0` | Marketplace ranking by GitHub stars |
+| `v0.8.0` | Expandable Marketplace groups by GitHub repository |
 
-To inspect the latest changes without changing the current checkout, run `git diff v0.6.0 v0.7.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+To inspect the latest changes without changing the current checkout, run `git diff v0.7.0 v0.8.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 
