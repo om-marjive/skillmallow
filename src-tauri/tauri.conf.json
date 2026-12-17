@@ -1,6 +1,6 @@
 {
   "productName": "Skill Shelf",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "identifier": "dev.ommarjive.skillshelf",
   "build": {
     "beforeDevCommand": "npm run dev",

@@ -1,10 +1,11 @@
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
-import { agents, library, filtered } from './inventory.mjs'
+import Sources from './Sources'
+import { agents, library, filtered, withSources } from './inventory.mjs'
 import { Icon, Mark, Artwork } from './Icons'
 import CountUp from './react-bits/CountUp'
 import Characters from './Characters'
 
-const prefs = {agent:'all', layout:'grid', starred:false, shared:false, disabled:false, builtIns:false, query:'', stars:[]}
+const prefs = {agent:'all', layout:'grid', starred:false, shared:false, disabled:false, builtIns:false, missingSource:false, query:'', stars:[]}
 const plural = (n,word) => word + (n===1?'':'s')
 
 function useReduced() {
@@ -45,7 +46,7 @@ function Card({item,starred,toggle,open,index}){
   </article>
 }
 
-function Detail({item,back,toggle,starred,native,agent}) {
+function Detail({item,back,toggle,starred,native,agent,save}) {
   const btn=useRef(null)
   useEffect(()=>{btn.current?.focus({preventScroll:true})},[])
   const [copied,setCopied]=useState('')
@@ -60,6 +61,8 @@ function Detail({item,back,toggle,starred,native,agent}) {
     <button className="ss-back" ref={btn} onClick={back}><Icon name="arrow"/>Back to skills</button>
     <div className="ss-detail-top"><Artwork name={item.name}/><h2>{item.name}</h2><Star {...{item,toggle,starred}}/></div>
     <p>{item.description}</p>
+    <Sources places={places} save={save} copy={copy} copied={copied}/>
+    {failure&&<p role="alert">Copy failed. Select the text to copy it manually.</p>}
     <h3>{places.length} {plural(places.length,'location')}</h3>
     {places.map((l,index)=><div className="ss-place" key={index}>
       <div><Mark id={l.provider}/><b>{agents[l.provider]}{l.workspace?' · '+l.workspace:''}</b>
@@ -69,7 +72,6 @@ function Detail({item,back,toggle,starred,native,agent}) {
       <div><code>{l.path}</code>
       {native&&<button aria-label={'Copy '+l.path} onClick={()=>copy(l.path)}><Icon name={copied===l.path?'tick':'copy'}/>{copied===l.path&&'Copied'}</button>}</div>
     </div>)}
-    {failure&&<p role="alert">Select the path to copy it manually.</p>}
     {item.excerpt&&<details><summary>SKILL.md excerpt</summary><pre>{item.excerpt}</pre></details>}
   </section>
 }
@@ -107,6 +109,20 @@ function AgentTabs({items,agent,choose}){
 export default function App({demo,scan,initial={},remember,restore}) {
   const [data,setData]=useState(demo||{records:[],warnings:[]})
   const [state,setState]=useState({...prefs,...initial})
+  const [links,setLinks]=useState(()=>{
+    if(!scan) return {}
+    try { return JSON.parse(localStorage.getItem('ss-sources'))||{} } catch { return {} }
+  })
+  const save=(key,url)=>{
+    const next={...links}
+    if(url) next[key]=url
+    else delete next[key]
+    if(scan) {
+      try { localStorage.setItem('ss-sources',JSON.stringify(next)) } catch { return false }
+    }
+    setLinks(next)
+    return true
+  }
   const [scanning,setScanning]=useState(!!scan)
   const [message,setMessage]=useState('')
   const [showFilter,setShowFilter]=useState(false)
@@ -115,12 +131,12 @@ export default function App({demo,scan,initial={},remember,restore}) {
   const [error,setError]=useState('')
   const search=useRef(null), popup=useRef(null), trigger=useRef(null), prev=useRef(null), view=useRef(null)
   const reduced=useReduced()
-  const {agent,query,stars,layout,shared,disabled,builtIns,starred}=state
-  const items=useMemo(()=>library(data.records,builtIns),[data,builtIns])
+  const {agent,query,stars,layout,shared,disabled,builtIns,starred,missingSource}=state
+  const items=useMemo(()=>library(withSources(data.records,links),builtIns),[data,builtIns,links])
   const showing=useMemo(()=>filtered(items,state),[items,state])
   const item=items.find(i=>i.key===selected)
   const agentsFound=new Set(items.flatMap(i=>i.providers)).size
-  const hasFilters=shared||disabled||builtIns
+  const hasFilters=shared||disabled||builtIns||missingSource
   const change=(patch)=>{
     const next={...state,...patch}
     setState(next)
@@ -197,13 +213,13 @@ export default function App({demo,scan,initial={},remember,restore}) {
       <div className="ss-inner">
         {error&&<p role="alert">Scan failed. {error}</p>}
         {!!data.warnings.length&&<details className="ss-warnings"><summary>{data.warnings.length} scan {plural(data.warnings.length,'warning')}</summary>{data.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}
-        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent}/>:
+        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save}/>:
         <>
           <AgentTabs {...{agent,choose,items}}/>
           <div className="ss-tools">
             <label className="ss-search">
               <Icon name="search" size={20}/>
-              <input aria-label="Search skills" placeholder="Search skills…" ref={search} value={query} onChange={e=>change({query:e.target.value})}/>
+              <input aria-label="Search skills" placeholder="Search skills or sources…" ref={search} value={query} onChange={e=>change({query:e.target.value})}/>
               {query?<button aria-label="Clear search" onClick={()=>{change({query:''});search.current.focus()}}><Icon name="close"/></button>:<kbd>⌘ K</kbd>}
             </label>
             <button className="ss-control ss-stars" aria-pressed={starred} onClick={()=>change({starred:!starred})}><Icon name="star" filled={starred}/><span>Starred</span></button>
@@ -212,9 +228,9 @@ export default function App({demo,scan,initial={},remember,restore}) {
                 <Icon name="filter"/> Filters{hasFilters&&<span className="ss-dot"/>}
               </button>
               {showFilter&&<div className="ss-pop">
-                {[['shared','Shared across agents'],['disabled','Disabled in OpenBot'],['builtIns','Include built-in skills']].map(([key,label])=>
+                {[['shared','Shared across agents'],['disabled','Disabled in OpenBot'],['missingSource','Missing source link'],['builtIns','Include built-in skills']].map(([key,label])=>
                   <label key={key}><input type="checkbox" checked={state[key]} onChange={()=>change({[key]:!state[key]})}/>{label}</label>)}
-                <button onClick={()=>{change({disabled:false,shared:false,builtIns:false});setShowFilter(false)}}>Reset filters</button>
+                <button onClick={()=>{change({disabled:false,shared:false,builtIns:false,missingSource:false});setShowFilter(false)}}>Reset filters</button>
               </div>}
             </div>
             <div className="ss-switch" role="group" aria-label="Appearance">
@@ -222,8 +238,8 @@ export default function App({demo,scan,initial={},remember,restore}) {
             </div>
           </div>
           <span className="ss-sr" aria-live="polite">{showing.length} skills shown</span>
-          {(shared||disabled||builtIns||query||starred)&&<div className="ss-results">
-            {showing.length} {plural(showing.length,'result')}{shared?' · Shared':''}{disabled?' · Disabled in OpenBot':''}{builtIns?' · Includes built-ins':''}
+          {(hasFilters||query||starred)&&<div className="ss-results">
+            {showing.length} {plural(showing.length,'result')}{shared?' · Shared':''}{disabled?' · Disabled in OpenBot':''}{missingSource?' · Missing source link':''}{builtIns?' · Includes built-ins':''}
             <button onClick={clear}>Clear all</button>
           </div>}
           <div className={'ss-cards ss-'+layout} key={agent+layout+starred+shared+disabled}>
@@ -231,8 +247,8 @@ export default function App({demo,scan,initial={},remember,restore}) {
           </div>
           {showing.length>limit&&<button className="ss-next" onClick={()=>setLimit(limit+60)}>Show {Math.min(60,showing.length-limit)} more<Icon name="more"/></button>}
           {!showing.length&&!scanning&&<div className="ss-empty"><Artwork name={starred?'folder':'find'}/><h2>{starred?'No starred skills here':'No skills found'}</h2>
-            <p>{starred?'Use the star on a skill to keep it here.':query||shared||disabled?'Try another search or clear the filters.':agent!=='all'?'Check the other agents or include built-in skills.':'No personal skills found in the scanned folders.'}</p>
-            {(agent!=='all'||query||starred||disabled||shared)&&<button className="ss-control" onClick={clear}>Show all skills</button>}
+            <p>{starred?'Use the star on a skill to keep it here.':query||hasFilters?'Try another search or clear the filters.':agent!=='all'?'Check the other agents or include built-in skills.':'No personal skills found in the scanned folders.'}</p>
+            {(agent!=='all'||query||starred||hasFilters)&&<button className="ss-control" onClick={clear}>Show all skills</button>}
           </div>}
         </>}
       </div>

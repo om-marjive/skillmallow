@@ -5,10 +5,18 @@ A local, read-only macOS inventory for Codex, Claude Code, Antigravity and OpenB
 Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc signed. It has no Developer ID signature or Apple notarization.
 
 - Pick a character or an agent name to filter the shelf.
-- Use **⌘ K** to search skill names, descriptions, agents and OpenBot workspaces.
+- Use **⌘ K** to search skill names, descriptions, agents, OpenBot workspaces, source links and authors.
 - Star a skill for quick access. Use **Filters** to find shared skills and disabled OpenBot assignments, or include built-ins.
 - Open a skill to inspect its paths, source, assignment status and instruction excerpt. Press **Esc** to return.
 - Select **Rescan** after making changes in an agent.
+
+## Track a skill’s source
+
+Open a skill and look under **Source**. A link can come from an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage is a clue to the upstream project, not proof of the exact download. Skill Shelf never infers an origin from an unrelated URL in the instruction text.
+
+If there is no recorded link, choose **Filters → Missing source link** and open a skill. **Add source link** saves an HTTPS repository or website on this Mac. Use a canonical address without credentials, a query or a fragment. A custom link is marked **Saved by you**. Removing it restores the detected source. The app never contacts these URLs during a scan.
+
+A saved link follows a physical skill folder through edits and is shared by symlink aliases. OpenBot assignments use the skill ID so the same library skill can be tracked across multiple workspaces. Separate folders with matching instructions retain their own links. Reusing a folder for a different skill can retain the prior saved link. Installing on another Mac will not transfer your saved links.
 
 ## What the count means
 
@@ -23,7 +31,7 @@ A card normally corresponds to one distinct SKILL.md file, grouped by SHA-256 of
 
 The OpenBot adapter targets the local 0.91.1 format. When the database has no journal files, the scanner checks its size and modification time before and after a read-only query. Active databases use normal read-only SQLite access so the WAL remains visible.
 
-The scanner reads direct child skill directories and regular SKILL.md files up to 1 MiB. It skips arbitrary project folders, plugin caches, cloud accounts, archived bundles and auxiliary files. Packed skills with additional folders may appear separately. Stars are associated with file content and may need to be reapplied after an update. The app stores stars, layout and the built-in preference locally. It never executes skill text or edits agents.
+The scanner reads direct child skill directories and regular SKILL.md files up to 1 MiB. It skips arbitrary project folders, plugin caches, cloud accounts, archived bundles and auxiliary files. Packed skills with additional folders may appear separately. Stars are associated with file content and may need to be reapplied after an update. The app stores stars, layout, source links and the built-in preference locally, outside the repository. It never executes skill text or edits agents.
 
 ## Development
 
@@ -41,6 +49,10 @@ npm run desktop
 ```sh
 cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocapture
 ```
+
+## Version history
+
+The tag `v0.1.0` marks the original inventory. The tag `v0.2.0` adds source tracking. To inspect an older version without changing the current checkout, run `git diff v0.1.0 v0.2.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

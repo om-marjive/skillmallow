@@ -1,4 +1,5 @@
 //! File discovery only. Skill text is untrusted and never executed.
+mod origin;
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -26,6 +27,7 @@ pub struct Record {
     pub path: String,
     pub provider: &'static str,
     pub source: &'static str,
+    origin: origin::Origin,
     pub workspace: Option<String>,
     pub disabled: bool,
     pub version: Option<String>,
@@ -39,6 +41,8 @@ struct Header {
     name: String,
     #[serde(default)]
     description: String,
+    #[serde(flatten)]
+    extra: serde_json::Value,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -56,6 +60,8 @@ struct Assignment {
     slug: String,
     enabled: Option<bool>,
     version: Option<serde_json::Value>,
+    #[serde(flatten)]
+    extra: serde_json::Value,
 }
 #[derive(Clone, Copy)]
 struct Location<'a> {
@@ -108,6 +114,7 @@ fn parse_skill(text: &str) -> (Header, &str) {
 struct Scanner<'a> {
     home: &'a Path,
     result: Inventory,
+    sources: BTreeMap<PathBuf, serde_json::Value>,
 }
 impl Scanner<'_> {
     fn warn(&mut self, path: &Path, issue: impl std::fmt::Display) {
@@ -148,6 +155,11 @@ impl Scanner<'_> {
                 v.as_str()
                     .map(str::to_owned)
                     .unwrap_or_else(|| v.to_string())
+            })
+            .or_else(|| {
+                origin::field(&header.extra, &["version"])
+                    .or_else(|| origin::field(&header.extra["metadata"], &["version"]))
+                    .map(str::to_owned)
             });
         self.result.records.push(Record {
             name: name.to_string(),
@@ -156,6 +168,7 @@ impl Scanner<'_> {
             path: label(self.home, &file),
             provider: loc.provider,
             source: loc.source,
+            origin: origin::lookup(dir, loc, &header.extra, &self.sources),
             workspace: loc.workspace.map(str::to_owned),
             disabled: loc
                 .assignment
@@ -345,6 +358,7 @@ pub fn scan(home: &Path, codex: &Path, claude: &Path) -> Inventory {
     let mut reader = Scanner {
         home,
         result: Inventory::default(),
+        sources: origin::shared_sources(home),
     };
     reader.folder(&codex.join("skills"), "codex", "Personal");
     reader.folder(&codex.join("skills/.system"), "codex", "Built-in");
@@ -432,7 +446,7 @@ mod tests {
         fixture(
             &w,
             ".openbot/skills-lock.json",
-            r#"{"version":1,"skills":{"local-skill-a":{"slug":"a","version":2},"b":{"slug":"b","enabled":false},"bad":{"slug":"../private"}}}"#,
+            r#"{"version":1,"skills":{"local-skill-a":{"slug":"a","version":2,"sourceUrl":"https://example.org/assigned"},"b":{"slug":"b","enabled":false},"bad":{"slug":"../private"}}}"#,
         );
         for file in [
             ".agents/skills/a/SKILL.md",
@@ -443,6 +457,12 @@ mod tests {
         }
         let inv = scan(root, &root.join(".codex"), &root.join(".claude"));
         assert_eq!(inv.records.len(), 2);
+        let a = inv.records.iter().find(|r| !r.disabled).unwrap();
+        assert_eq!(
+            a.origin.url.as_deref(),
+            Some("https://example.org/assigned")
+        );
+        assert_eq!(a.origin.evidence, "OpenBot assignment");
         assert_eq!(inv.warnings.len(), 1);
         assert_eq!(inv.records.iter().filter(|r| r.disabled).count(), 1);
         assert_eq!(
@@ -457,6 +477,75 @@ mod tests {
     }
 
     #[test]
+    fn git_metadata_and_body_have_distinct_meanings() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path();
+        let skill="---\nname: link\ndescription: Example\nmetadata:\n  homepage: https://example.org/docs\n  version: '2.1'\n  author: Example\n---\nTry https://example.org/other";
+        fixture(home, ".codex/skills/declared/SKILL.md", skill);
+        fixture(home, ".codex/skills/repository/SKILL.md", skill);
+        fixture(
+            home,
+            ".codex/skills/repository/.git/config",
+            "[remote \"origin\"]\n url = git@github.com:team/repo.git",
+        );
+        fixture(
+            home,
+            ".codex/skills/unrecorded/SKILL.md",
+            "Read https://example.org/not-a-source",
+        );
+        let inv = scan(home, &home.join(".codex"), &home.join(".claude"));
+        let declared = &inv.records[0];
+        assert_eq!(
+            declared.origin.url.as_deref(),
+            Some("https://example.org/docs")
+        );
+        assert_eq!(declared.origin.author.as_deref(), Some("Example"));
+        assert_eq!(declared.version.as_deref(), Some("2.1"));
+        let repo = &inv.records[1];
+        assert_eq!(
+            repo.origin.url.as_deref(),
+            Some("https://github.com/team/repo")
+        );
+        assert_ne!(repo.origin.key, declared.origin.key);
+        assert!(inv.records[2].origin.url.is_none());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn installer_records_follow_links_but_not_namesakes() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path();
+        fixture(
+            home,
+            ".agents/.skill-lock.json",
+            r#"{"skills":{"x":{"source":"team/project","sourceType":"github","installedAt":"2026-01-01","gitCommit":"abc123"}}}"#,
+        );
+        fixture(home, ".agents/skills/x/SKILL.md", "body");
+        fixture(home, ".codex/skills/x/SKILL.md", "body");
+        fs::create_dir_all(home.join(".claude/skills")).unwrap();
+        std::os::unix::fs::symlink(
+            home.join(".agents/skills/x"),
+            home.join(".claude/skills/renamed"),
+        )
+        .unwrap();
+        let load = || scan(home, &home.join(".codex"), &home.join(".claude"));
+        let inv = load();
+        let local = &inv.records[0];
+        assert!(local.origin.url.is_none());
+        let linked = &inv.records[1];
+        assert_eq!(
+            linked.origin.url.as_deref(),
+            Some("https://github.com/team/project")
+        );
+        assert_eq!(linked.origin.revision.as_deref(), Some("abc123"));
+        assert_eq!(linked.origin.key, inv.records[2].origin.key);
+        fixture(home, ".agents/skills/x/SKILL.md", "updated");
+        let changed = load();
+        assert_eq!(changed.records[1].origin.key, linked.origin.key);
+        assert_ne!(changed.records[1].hash, linked.hash);
+    }
+
+    #[test]
     fn unknown_lock_is_reported() {
         let temp = tempfile::tempdir().unwrap();
         fixture(
@@ -467,6 +556,7 @@ mod tests {
         let mut reader = Scanner {
             home: temp.path(),
             result: Inventory::default(),
+            sources: BTreeMap::new(),
         };
         reader.workspace(&Workspace {
             name: "Test".into(),
@@ -487,6 +577,16 @@ mod tests {
                 totals.entry(r.provider).or_default().insert(&r.hash);
                 totals.entry("all").or_default().insert(&r.hash);
             }
+        }
+        let mut evidence = BTreeMap::<&str, HashSet<&str>>::new();
+        for r in inv.records.iter().filter(|r| r.source != "Built-in") {
+            evidence
+                .entry(r.origin.evidence)
+                .or_default()
+                .insert(&r.hash);
+        }
+        for (kind, hashes) in evidence {
+            println!("{kind} {}", hashes.len());
         }
         for (name, hashes) in totals {
             println!("{name} {}", hashes.len());

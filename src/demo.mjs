@@ -15,6 +15,9 @@ const folders={codex:'.codex',claude:'.claude',antigravity:'.gemini/antigravity'
 export const demo={warnings:[], records:samples.flatMap(([name,description,providers,source])=> {
   const locations=providers.map(provider=>({
     name, hash:name, description, provider, source:source||'Personal', disabled:false,
+    origin: name==='agent-reach'
+      ? {key:name, url:'https://github.com/example/agent-reach', evidence:'Declared in SKILL.md'}
+      : {key:provider+'-'+name, evidence:provider==='openbot'?'OpenBot local library':'No source link recorded'},
     workspace:provider==='openbot'?'Atlas':null, path:`~/${folders[provider]}/skills/${name}/SKILL.md`,
     excerpt:`# ${name}\n\n${description}`
   }))
