@@ -2,6 +2,17 @@
 
 [Overview](../README.md) · [Library](#library) · [Marketplace](#marketplace) · [Checks](#library-checks) · [Sources](#track-a-skills-source) · [Scan locations](#what-the-count-means) · [Development](#development)
 
+## Verify the download
+
+Download the DMG and its matching `.sha256` file from the [v0.13.0 release](https://github.com/om-marjive/skillmallow/releases/tag/v0.13.0). In Terminal, run these commands if both files are in Downloads.
+
+```sh
+cd ~/Downloads
+shasum -a 256 -c SkillMallow-0.13.0-arm64.dmg.sha256
+```
+
+Look for **OK**. A match verifies the file against the published checksum. It does not verify the developer’s identity or replace Apple notarization. If the check fails or macOS reports malware or damage, stop and do not launch the app.
+
 ## Library
 
 - Pick a character or an agent name to filter the shelf.
@@ -122,3 +133,16 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 # Optional online checks for the public Marketplace feeds
 cargo test --manifest-path src-tauri/Cargo.toml live_ -- --ignored --nocapture
 ```
+
+### Package a disk image
+
+The packaging script targets Apple silicon. It was tested with macOS 27, its `diskutil image` commands, Python 3.15 and the development tools above. Use Python 3.11 or newer. From the project root after `npm ci`, run the following commands.
+
+```sh
+python3 -m venv src-tauri/target/dmg-tools
+source src-tauri/target/dmg-tools/bin/activate
+python3 -m pip install --require-hashes -r scripts/installer/requirements.txt
+npm run dmg
+```
+
+The script rebuilds the app, draws the installer at two resolutions and mounts the compressed DMG read-only. It checks the Finder layout, Applications link, private paths, license files and signature, then compares a temporary installation with the original. It leaves Applications untouched. The DMG and SHA-256 file appear under `src-tauri/target/release/bundle/dmg/`.

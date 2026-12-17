@@ -23,6 +23,6 @@ Keep credentials and private queries out of online searches. Remote services rec
 
 ## Before distributing a build
 
-Use `npm run app` on macOS. It remaps Rust build paths, rejects local home, workspace and temporary path strings in the app bundle and verifies the local signature. These checks cover specific patterns. Review the files and test a clean build before sharing.
+Use `npm run app` on macOS. It remaps Rust build paths, rejects local home, workspace and temporary path strings in the app bundle and verifies the local signature. For distribution, [build the DMG](docs/guide.md#package-a-disk-image) and publish the verified image with its matching checksum. These checks cover specific patterns. Review the files and test a clean build before sharing.
 
 The local build is ad hoc signed. Developer ID distribution and notarization are separate release steps. Never ship an old development build, the entire working directory or a copy of the app’s local data.

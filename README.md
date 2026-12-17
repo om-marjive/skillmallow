@@ -10,6 +10,11 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg">Download for Apple silicon ↓</a></strong><br>
+  <sub>v0.13.0 beta · DMG · Not notarized · <a href="https://github.com/om-marjive/skillmallow/releases/tag/v0.13.0">Release notes and checksum</a></sub>
+</p>
+
+<p align="center">
   <a href="#get-started">Get started</a> &nbsp;·&nbsp;
   <a href="#compare-copies">Compare copies</a> &nbsp;·&nbsp;
   <a href="#discover-skills-and-apps">Marketplace</a> &nbsp;·&nbsp;
@@ -24,7 +29,13 @@
 
 ## Get started
 
-**macOS beta · Build from source** &nbsp; Tested on Apple silicon. There’s no downloadable installer yet.
+1. [Download the Mac beta](https://github.com/om-marjive/skillmallow/releases/download/v0.13.0/SkillMallow-0.13.0-arm64.dmg) on an Apple silicon Mac (M series).
+2. Open the DMG and drag **SkillMallow** onto **Applications**.
+3. Eject the disk image and launch **SkillMallow** from Applications.
+
+**First launch** — This beta uses an ad hoc signature and has no Apple notarization. macOS may block it. See [how to verify the download](docs/guide.md#verify-the-download) and [Apple’s guidance](https://support.apple.com/en-us/102445) before opening it.
+
+### Build from source
 
 With the Xcode Command Line Tools, a current stable Rust toolchain and Node.js 22.12 or later installed, run these commands.
 
@@ -37,7 +48,7 @@ npm run desktop
 
 Prefer to explore with sample skills first? Run `npm run dev` instead of `npm run desktop` and open the local URL printed by Vite. The browser preview uses demo records and skips the Mac scan.
 
-To build a standalone copy, run `npm run app`. Find **SkillMallow.app** in `src-tauri/target/release/bundle/macos/`. The build uses an ad hoc signature and has no Apple notarization.
+To build a standalone copy, run `npm run app`. Find **SkillMallow.app** in `src-tauri/target/release/bundle/macos/`. See [packaging a disk image](docs/guide.md#package-a-disk-image) to build the installer.
 
 ## Find a skill
 
