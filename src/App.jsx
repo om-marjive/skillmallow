@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
 import Checks, {CheckButton} from './Checks.jsx'
-import {duplicates, forAgent, linkFindings} from './checks.mjs'
+import {duplicates, conflicts, forAgent, linkFindings} from './checks.mjs'
 import Sources from './Sources'
 import { agents, library, filtered, withSources } from './inventory.mjs'
 import { Icon, Mark, Artwork } from './Icons'
@@ -28,22 +28,23 @@ function Star({item,starred,toggle}) {
   </button>
 }
 
-function Providers({item,copies}){
+function Providers({item,copies,conflict}){
   return <span className="ss-providers">
     {item.providers.map(id=><span key={id} className="ss-provider"><Mark id={id} size={16}/>{agents[id]}</span>)}
     {copies>1&&<span className="ss-copy-label"><Icon name="copy" size={14}/>{copies} copies</span>}
+    {conflict&&<span className="ss-conflict-label"><Icon name="fork" size={14}/>{conflict}</span>}
     {item.locations.some(l=>l.disabled) && <span className="ss-disabled">{item.locations.every(l=>l.disabled)?'Disabled':'Partly disabled'}</span>}
     {item.locations.every(l=>l.source==='Built-in') && <span>Built-in</span>}
   </span>
 }
 
-function Card({item,starred,toggle,open,index,copies}){
+function Card({item,starred,toggle,open,index,copies,conflict}){
   return <article className="ss-skill" style={{'--ss-index':Math.min(index,7)}}>
     <button type="button" className="ss-open" data-key={item.key} aria-label={'Inspect '+item.name} onClick={()=>open(item.key)}>
       <Artwork name={item.name}/>
       <span className="ss-name">{item.name}</span>
       <span className="ss-desc">{item.description||'No description in SKILL.md'}</span>
-      <Providers item={item} copies={copies}/>
+      <Providers item={item} copies={copies} conflict={conflict}/>
     </button>
     <Star {...{item,starred,toggle}}/>
   </article>
@@ -69,7 +70,7 @@ function Detail({item,back,toggle,starred,native,agent,save,checking,check,statu
     <h3>{places.length} {plural(places.length,'location')}</h3>
     {places.map((l,index)=><div className="ss-place" key={index}>
       <div><Mark id={l.provider}/><b>{agents[l.provider]}{l.workspace?' · '+l.workspace:''}</b>
-        <span>{l.source}{l.version?' · '+l.version:''}</span>
+        <span>{l.source}{l.version&&' · Version '+l.version}{l.assignment_version&&' · Assignment '+l.assignment_version}</span>
         {l.workspace&&<span className={l.disabled?'ss-disabled':'ss-enabled'}>{l.disabled?'Disabled':'Enabled'}</span>}
       </div>
       <div><code>{l.path}</code>
@@ -151,6 +152,10 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
   const visibleDuplicates=forAgent(duplicateGroups,agent)
   const broken=useMemo(()=>linkFindings(data.broken,items,builtIns,statuses),[data,items,builtIns,statuses])
   const visibleLinks=forAgent(broken,agent)
+  const conflictGroups=useMemo(()=>conflicts(items),[items])
+  const visibleConflicts=forAgent(conflictGroups,agent)
+  const conflictLabels=new Map(conflictGroups.flatMap(g=>g.locations.map(loc=>
+    [loc.itemKey,['version','assignment'].includes(g.kind)?'Versions differ':'Review copies'])))
   const copyCounts=new Map(duplicateGroups.map(g=>[g.key,g.copies.length]))
   const showing=useMemo(()=>filtered(items,state),[items,state])
   const item=items.find(i=>i.key===selected)
@@ -180,13 +185,15 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
   const back=()=>{
     setSelected('')
     requestAnimationFrame(()=>{
-      const el=checking?view.current.querySelector('.ss-check-toggle'):[...view.current.querySelectorAll('.ss-open')].find(b=>b.dataset.key===prev.current?.key)
+      const inspected=checking&&[...view.current.querySelectorAll('.ss-check-place button')].find(b=>b.dataset.path===prev.current?.path)
+      if(inspected)inspected.closest('details').open=true
+      const el=checking?inspected||view.current.querySelector('.ss-check-toggle'):[...view.current.querySelectorAll('.ss-open')].find(b=>b.dataset.key===prev.current?.key)
       if(scan)window.scrollTo(0,prev.current?.scroll||0)
       ;(el||search.current)?.focus({preventScroll:true})
     })
   }
-  const open=key=>{
-    prev.current={key,scroll:window.scrollY}
+  const open=(key,path)=>{
+    prev.current={key,path,scroll:window.scrollY}
     setSelected(key)
     setShowFilter(false)
     if(scan) window.scrollTo(0,0)
@@ -237,9 +244,9 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
         <>
           <div className="ss-nav">
             <AgentTabs {...{agent,choose,items}}/>
-            <CheckButton count={visibleDuplicates.length+visibleLinks.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
+            <CheckButton count={visibleDuplicates.length+visibleLinks.length+visibleConflicts.length} active={checking} toggle={()=>{setChecking(!checking);setShowFilter(false)}}/>
           </div>
-          {checking?<Checks category={category} select={setCategory} links={visibleLinks} groups={visibleDuplicates} open={open} back={()=>setChecking(false)} builtIns={builtIns}
+          {checking?<Checks category={category} select={setCategory} links={visibleLinks} groups={visibleDuplicates} conflicts={visibleConflicts} open={open} back={()=>setChecking(false)} builtIns={builtIns}
             include={()=>change({builtIns:!builtIns})} scanning={scanning} partial={!!(error||data.warnings.length)}/>:<>
           <div className="ss-tools">
             <label className="ss-search">
@@ -268,7 +275,7 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
             <button onClick={clear}>Clear all</button>
           </div>}
           <div className={'ss-cards ss-'+layout} key={agent+layout+starred+shared+disabled}>
-            {showing.slice(0,limit).map((i,index)=><Card key={i.key} item={i} copies={copyCounts.get(i.locations[0].hash)} index={index} starred={stars.includes(i.key)} toggle={toggle} open={open}/>)}
+            {showing.slice(0,limit).map((i,index)=><Card key={i.key} item={i} copies={copyCounts.get(i.locations[0].hash)} conflict={conflictLabels.get(i.key)} index={index} starred={stars.includes(i.key)} toggle={toggle} open={open}/>)}
           </div>
           {showing.length>limit&&<button className="ss-next" onClick={()=>setLimit(limit+60)}>Show {Math.min(60,showing.length-limit)} more<Icon name="more"/></button>}
           {!showing.length&&!scanning&&<div className="ss-empty"><Artwork name={starred?'folder':'find'}/><h2>{starred?'No starred skills here':'No skills found'}</h2>

@@ -284,10 +284,14 @@
 /* Library checks */
 .ss-nav,.ss-check-head,.ss-check-place { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px }
 .ss-nav .ss-tabs { min-width:0 }
-.ss-nav .ss-check-toggle { display:flex; align-items:center; justify-content:center; gap:7px; background:var(--ss-white); border:1px solid var(--ss-line); height:42px; border-radius:24px; padding:0 14px; font-weight:700; font-size:14px }
+.ss-nav .ss-check-toggle { display:flex; align-items:center; justify-content:center; gap:7px; background:var(--ss-white); border:1px solid var(--ss-line); height:42px; min-width:122px; border-radius:24px; padding:0 14px; font-weight:700; font-size:14px }
 .ss-check-toggle span,.ss-categories span { font-variant-numeric:tabular-nums; padding:2px 7px; font-size:13px; border-radius:20px; background:var(--ss-quiet); color:var(--ss-ink) }
 .ss-check-toggle[aria-pressed=true],.ss-check-toggle:hover { background:var(--ss-on); color:var(--ss-inverse) }
 .ss-copy-label { display:flex; align-items:center; gap:4px; color:light-dark(#654090,#d8b8fc) }
+.ss-conflict-label { display:flex; align-items:center; gap:4px; color:light-dark(#97421d,#ffbe9d) }
+.ss-versions { display:flex; flex-wrap:wrap; gap:6px; margin:9px 0; font-weight:660; font-variant-numeric:tabular-nums }
+.ss-versions span { padding:3px 8px; background:var(--ss-quiet); border-radius:7px }
+.ss-versions span:last-child { background:none; font:12px/1.5 ui-monospace,monospace; color:var(--ss-muted); user-select:text }
 .ss-checks { padding-top:20px }
 .ss-check-head { margin-bottom:18px }
 .ss-check-head label { display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer }
@@ -302,6 +306,7 @@
 .ss-finding summary span { color:var(--ss-muted); font-size:14px; font-weight:600 }
 .ss-finding[open] summary svg:last-child { transform:rotate(180deg) }
 .ss-evidence { padding:0 18px 14px; animation:ss-rise .18s ease }
+.ss-evidence>p:first-child { margin-bottom:12px }
 .ss-evidence h4 { margin:16px 0 4px; font-size:14px; color:var(--ss-muted) }
 .ss-check-place { padding:12px 0; border-top:1px solid var(--ss-line); font-size:14px; gap:6px }
 .ss-check-place>div { min-width:0; flex:1 1 220px }
@@ -314,7 +319,7 @@
   .ss-nav .ss-tabs button { gap:4px; font-size:13px; padding-inline:7px }
 }
 .ss-categories { display:flex; flex-wrap:wrap; gap:4px 18px; margin-bottom:14px; border-bottom:1px solid var(--ss-line) }
-.ss-categories button { display:flex; align-items:center; gap:7px; border-bottom:3px solid transparent; color:var(--ss-muted); font-weight:680; font-size:16px; padding:10px 2px }
+.ss-categories button { display:flex; flex:none; white-space:nowrap; align-items:center; gap:7px; border-bottom:3px solid transparent; color:var(--ss-muted); font-weight:680; font-size:16px; padding:10px 2px }
 .ss-categories button[aria-pressed=true] { color:var(--ss-ink); border-color:currentColor }
 .ss-categories button[aria-pressed=true] span { background:var(--ss-on); color:var(--ss-inverse) }
 .ss-evidence>code { user-select:all; font:13px/1.6 ui-monospace,monospace; overflow-wrap:anywhere }

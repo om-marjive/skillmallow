@@ -20,6 +20,10 @@ Choose **Checks** beside the agent tabs. Choose an agent to see groups involving
 
 To check an individual online source, open its skill and select **Check URL**. This sends an anonymous HTTPS HEAD request to the displayed URL on GitHub, raw.githubusercontent.com, GitLab, Bitbucket or skills.sh. It does not follow redirects. The findings include 410 responses and possible missing or private sources (404). Access restrictions, redirects and network failures remain unverified. Online results clear on rescan or restart.
 
+**Conflicts** compares skills by name across agents and workspaces, ignoring capitalization and extra spaces. It reads `version` or `metadata.version` from SKILL.md. Labels like `v1`, `1.0` and `1.0.0` match. Prerelease and build labels stay distinct. OpenBot assignment versions are compared only for the same OpenBot skill ID, including disabled assignments.
+
+Expand a finding to compare versions, source links, paths and the first ten characters of each SKILL.md hash. If instructions differ without a clear version difference, the app flags the contents for review. Different upstream links can indicate unrelated projects sharing a name. Skill Shelf never picks a winner or edits installed skills.
+
 ## Track a skill’s source
 
 Open a skill and look under **Source**. A link can come from an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage is a clue to the upstream project, not proof of the exact download. Skill Shelf never infers an origin from an unrelated URL in the instruction text.
@@ -62,7 +66,7 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 
 ## Version history
 
-The tag `v0.1.0` marks the original inventory. The tag `v0.2.0` adds source tracking. To inspect an older version without changing the current checkout, run `git diff v0.1.0 v0.2.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+The tag `v0.1.0` marks the original inventory. The tag `v0.2.0` adds source tracking. The tag `v0.3.0` adds duplicate, link and version checks. To inspect the latest changes without changing the current checkout, run `git diff v0.2.0 v0.3.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

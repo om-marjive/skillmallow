@@ -34,6 +34,7 @@ pub struct Record {
     pub workspace: Option<String>,
     pub disabled: bool,
     pub version: Option<String>,
+    pub assignment_version: Option<String>,
     pub excerpt: String,
     pub skill_id: Option<String>,
 }
@@ -44,6 +45,8 @@ struct Header {
     name: String,
     #[serde(default)]
     description: String,
+    #[serde(skip)]
+    version: Option<String>,
     #[serde(flatten)]
     extra: serde_json::Value,
 }
@@ -116,14 +119,54 @@ fn file_key(file: &Path) -> Option<String> {
         .map(|p| p.to_string_lossy().into_owned())
 }
 
+fn version_label(value: &serde_json::Value) -> Option<String> {
+    match value {
+        serde_json::Value::String(s) => {
+            let s = s.trim();
+            (!s.is_empty() && s.len() <= 128 && !s.chars().any(char::is_control))
+                .then(|| s.to_owned())
+        }
+        serde_json::Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    }
+}
+
+fn declared_version(yaml: &str, extra: &serde_json::Value) -> Option<String> {
+    // YAML's numeric conversion loses significant trailing zeroes in 1.10.
+    // Only reread floating-point scalars as text.
+    #[derive(Deserialize)]
+    struct Version {
+        version: String,
+    }
+    #[derive(Deserialize)]
+    struct Nested {
+        metadata: Version,
+    }
+    let top = &extra["version"];
+    let nested = &extra["metadata"]["version"];
+    if top.is_f64() {
+        return serde_yaml_ng::from_str::<Version>(yaml)
+            .ok()
+            .map(|v| v.version);
+    }
+    version_label(top).or_else(|| {
+        if nested.is_f64() {
+            serde_yaml_ng::from_str::<Nested>(yaml)
+                .ok()
+                .map(|v| v.metadata.version)
+        } else {
+            version_label(nested)
+        }
+    })
+}
+
 fn parse_skill(text: &str) -> (Header, &str) {
     let text = text.trim_start_matches('\u{feff}');
     if let Some(rest) = text.strip_prefix("---\n") {
         if let Some((yaml, body)) = rest.split_once("\n---\n") {
-            return (
-                serde_yaml_ng::from_str(yaml).unwrap_or_default(),
-                body.trim(),
-            );
+            let mut header: Header = serde_yaml_ng::from_str(yaml).unwrap_or_default();
+            header.version = declared_version(yaml, &header.extra);
+            return (header, body.trim());
         }
     }
     (Header::default(), text)
@@ -172,19 +215,10 @@ impl Scanner<'_> {
         } else {
             &header.description
         };
-        let version = loc
+        let assignment_version = loc
             .assignment
             .and_then(|(_, a)| a.version.as_ref())
-            .map(|v| {
-                v.as_str()
-                    .map(str::to_owned)
-                    .unwrap_or_else(|| v.to_string())
-            })
-            .or_else(|| {
-                origin::field(&header.extra, &["version"])
-                    .or_else(|| origin::field(&header.extra["metadata"], &["version"]))
-                    .map(str::to_owned)
-            });
+            .and_then(version_label);
         self.result.records.push(Record {
             name: name.to_string(),
             description: description.split_whitespace().collect::<Vec<_>>().join(" "),
@@ -198,7 +232,8 @@ impl Scanner<'_> {
             disabled: loc
                 .assignment
                 .is_some_and(|(_, a)| a.enabled == Some(false)),
-            version,
+            version: header.version,
+            assignment_version,
             excerpt: body.chars().take(3200).collect(),
             skill_id: loc.assignment.map(|(id, _)| id.to_string()),
         });
@@ -425,6 +460,29 @@ mod tests {
     }
 
     #[test]
+    fn version_fields_preserve_release_numbers_and_ignore_invalid_values() {
+        for (fields, expected) in [
+            ("version: 1.10", Some("1.10")),
+            ("metadata:\n  version: 2.30", Some("2.30")),
+            ("version: 3", Some("3")),
+            (
+                "version: ' v1.0-rc.1 '\nmetadata:\n  version: 4",
+                Some("v1.0-rc.1"),
+            ),
+            (
+                "version: false\nmetadata:\n  version: '1.9.3'",
+                Some("1.9.3"),
+            ),
+            ("version: [2, 3]", None),
+            ("version: ' '", None),
+        ] {
+            let text = format!("---\nname: sample\n{fields}\n---\nBody");
+            let (header, _) = parse_skill(&text);
+            assert_eq!(header.version.as_deref(), expected, "{fields}");
+        }
+    }
+
+    #[test]
     fn scan_variants_and_sources() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
@@ -478,7 +536,7 @@ mod tests {
             ".claude/skills/a/SKILL.md",
             ".openbot/skills-disabled/b/SKILL.md",
         ] {
-            fixture(&w, file, "# Simple");
+            fixture(&w, file, "---\nversion: '3.1.0'\n---\n# Simple");
         }
         let inv = scan(root, &root.join(".codex"), &root.join(".claude"));
         assert_eq!(inv.records.len(), 2);
@@ -495,15 +553,8 @@ mod tests {
         assert_eq!(a.origin.evidence, "OpenBot assignment");
         assert_eq!(inv.warnings.len(), 1);
         assert_eq!(inv.records.iter().filter(|r| r.disabled).count(), 1);
-        assert_eq!(
-            inv.records
-                .iter()
-                .find(|r| !r.disabled)
-                .unwrap()
-                .version
-                .as_deref(),
-            Some("2")
-        );
+        assert_eq!(a.version.as_deref(), Some("3.1.0"));
+        assert_eq!(a.assignment_version.as_deref(), Some("2"));
     }
 
     #[test]

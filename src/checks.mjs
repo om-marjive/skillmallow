@@ -31,6 +31,66 @@ export function forAgent(groups, agent) {
   return agent==='all' ? groups : groups.filter(group=>group.providers.includes(agent))
 }
 
+// Ignore common spelling differences while preserving prereleases and builds.
+function versionKey(label) {
+  const value=String(label??'').trim()
+  const match=/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?([-+].+)?$/i.exec(value)
+  if(!match)return value
+  const [,major,minor='0',patch='0',suffix='']=match
+  return [major,minor,patch].join('.')+suffix
+}
+
+function repository(loc) {
+  const url=loc.origin?.url
+  if(!url)return ''
+  const github=/^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/([^/]+\/[^/]+)/i.exec(url)
+  return (github?github[1].toLowerCase():url).replace(/\.git$/i,'')
+}
+
+const nameKey=loc=>loc.name.trim().toLowerCase().replace(/\s+/g,' ')
+const differs=(rows,get)=>new Set(rows.map(get).filter(Boolean)).size>1
+
+function byKey(rows,get) {
+  const groups=new Map()
+  for(const row of rows) {
+    const key=get(row)
+    if(!key)continue
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push(row)
+  }
+  return groups
+}
+
+export function conflicts(items) {
+  const rows=items.flatMap(item=>item.locations.map(loc=>({...loc,itemKey:item.key})))
+  const byName=byKey(rows,nameKey)
+  // Join old and new names of one library item in a single finding.
+  for(const group of byKey(rows,loc=>loc.skill_id).values()) {
+    const variants=new Set(group.map(loc=>byName.get(nameKey(loc))))
+    if(variants.size<2)continue
+    const merged=[...variants].flat()
+    for(const loc of merged)byName.set(nameKey(loc),merged)
+  }
+  const result=[]
+  function compare(key,locations) {
+    if(locations.length<2)return
+    // The OpenBot lock counts local assignments independently of SKILL.md.
+    const assignment=[...byKey(locations,loc=>loc.skill_id).values()]
+      .some(group=>differs(group,loc=>versionKey(loc.assignment_version)))
+    const version=differs(locations,loc=>versionKey(loc.version))
+    const content=differs(locations,loc=>loc.hash)
+    if(!assignment&&!version&&!content)return
+    const kind=assignment?'assignment':differs(locations,repository)?'source':version?'version':'content'
+    result.push({
+      key,kind,locations,
+      name:[...byKey(locations,nameKey).values()].map(group=>group[0].name.trim()).join(' / '),
+      providers:[...new Set(locations.map(loc=>loc.provider))]
+    })
+  }
+  for(const group of new Set(byName.values()))compare('name:'+nameKey(group[0]),group)
+  return result
+}
+
 export function supportedSource(url) {
   try {
     const link=new URL(url)

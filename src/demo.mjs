@@ -21,6 +21,9 @@ export const demo={warnings:[],broken:[{name:'doc-helper',provider:'claude',path
     workspace:provider==='openbot'?'Atlas':null, path:`~/${folders[provider]}/skills/${name}/SKILL.md`,
     excerpt:`# ${name}\n\n${description}`
   }))
-  if(name==='graphify') locations.push({...locations[0],workspace:'Workshop',disabled:true,path:'~/OpenBot/Agents/Workshop/.openbot/skills-disabled/graphify/SKILL.md'})
+  if(name==='graphify') {
+    Object.assign(locations[0],{skill_id:'sample-graphify',hash:'a621d6ef7147',assignment_version:'2'})
+    locations.push({...locations[0],workspace:'Workshop',assignment_version:'1',disabled:true,path:'~/OpenBot/Agents/Workshop/.openbot/skills-disabled/graphify/SKILL.md'})
+  }
   return locations
 })}
