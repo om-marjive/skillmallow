@@ -27,3 +27,18 @@ export const demo={warnings:[],broken:[{name:'doc-helper',provider:'claude',path
   }
   return locations
 })}
+
+// Sample allocations include a single shared folder and independent copies.
+demo.storage=[]
+const allocations=[12,184,48,640,32,28,16,6,24,8]
+const assigned=new Map()
+for(const loc of demo.records) {
+  const key=loc.name==='agent-reach'?loc.name:loc.path
+  if(!assigned.has(key)) {
+    const id=assigned.size
+    const blocks=allocations[samples.findIndex(s=>s[0]===loc.name)]
+    demo.storage.push({folders:[id],bytes:blocks*4096,logical:blocks*3520,files:Math.ceil(blocks/6)})
+    assigned.set(key,id)
+  }
+  loc.folders=[{id:assigned.get(key),path:loc.path.slice(0,-9),partial:false}]
+}

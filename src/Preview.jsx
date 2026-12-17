@@ -13,6 +13,7 @@ function readState(state) {
     query:typeof value.query==='string'?value.query.slice(0,128):'',
     stars:Array.isArray(value.stars)?value.stars.filter(key=>demo.records.some(r=>r.hash===key)):[],
     layout:value.layout==='list'?'list':'grid',
+    largest:!!value.largest,
     shared:!!value.shared,missingSource:!!value.missingSource,disabled:!!value.disabled,builtIns:!!value.builtIns,starred:!!value.starred
   }
 }

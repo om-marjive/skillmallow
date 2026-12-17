@@ -12,8 +12,8 @@ if(isTauri()){
   const scan=()=>invoke('scan_skills')
   let initial={}
   try { initial=JSON.parse(localStorage.getItem('ss-prefs')) || {} } catch {}
-  const remember=({stars,layout,builtIns})=>{
-    try { localStorage.setItem('ss-prefs',JSON.stringify({stars,layout,builtIns})) } catch {}
+  const remember=({stars,layout,builtIns,largest})=>{
+    try { localStorage.setItem('ss-prefs',JSON.stringify({stars,layout,builtIns,largest})) } catch {}
   }
   app.render(<App scan={scan} checkSource={url=>invoke('check_source',{url})} initial={initial} remember={remember}/>)
 } else {

@@ -8,7 +8,16 @@ Open **Skill Shelf.app** on this Mac. The local Apple silicon build is ad hoc si
 - Use **⌘ K** to search skill names, descriptions, agents, OpenBot workspaces, source links and authors.
 - Star a skill for quick access. Use **Filters** to find shared skills and disabled OpenBot assignments, or include built-ins.
 - Open a skill to inspect its paths, source, assignment status and instruction excerpt. Press **Esc** to return.
+- Select **Largest first** to sort by space on disk. Select it again for alphabetical order.
 - Select **Rescan** after making changes in an agent.
+
+## Storage
+
+Cards and list rows show the space occupied by each skill’s files. The total above the cards covers all matching skills, including results below **Show more**. An agent filter limits the size to that agent’s installations. Disabled and missing-source filters also narrow the locations counted. Open a skill and expand its storage summary to compare all its visible installations by folder, including OpenBot mirrors.
+
+On macOS, **on disk** counts the blocks allocated to regular files in decimal KB, MB or GB. **File content** uses the length of those files. The scanner includes scripts, assets, nested directories and hidden files. It reads file metadata for this measurement without opening the supporting files. It resolves a linked skill folder and a validated SKILL.md link, and skips other internal symlinks. Directory overhead, caches outside skill folders and agent databases are excluded.
+
+The total counts a shared file once by device and inode, even when several paths or agents reference it. Independent copies use space even when their instructions match. Folder amounts can overlap. Filesystem compression, snapshots and cloned blocks affect how much space deletion would free. Incomplete scans show a warning and a lower bound or an unavailable size. A scan checks up to 100,000 entries per skill folder and 500,000 across the library.
 
 ## Library checks
 
@@ -45,7 +54,7 @@ A card normally corresponds to one distinct SKILL.md file, grouped by SHA-256 of
 
 The OpenBot adapter targets the local 0.91.1 format. When the database has no journal files, the scanner checks its size and modification time before and after a read-only query. Active databases use normal read-only SQLite access so the WAL remains visible.
 
-The scanner reads direct child skill directories and regular SKILL.md files up to 1 MiB. It skips arbitrary project folders, plugin caches, cloud accounts, archived bundles and auxiliary files. Packed skills with additional folders may appear separately. Stars are associated with file content and may need to be reapplied after an update. The app stores stars, layout, source links and the built-in preference locally, outside the repository. It never executes skill text or edits agents.
+The scanner discovers direct child skill directories and reads regular SKILL.md files up to 1 MiB. It skips arbitrary project folders, plugin caches, cloud accounts and archived bundles. Packed skills with additional folders may appear separately. Stars are associated with file content and may need to be reapplied after an update. The app stores stars, layout, sort order, source links and the built-in preference locally, outside the repository. It never executes skill text or edits agents.
 
 ## Development
 
@@ -66,7 +75,7 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 
 ## Version history
 
-The tag `v0.1.0` marks the original inventory. The tag `v0.2.0` adds source tracking. The tag `v0.3.0` adds duplicate, link and version checks. To inspect the latest changes without changing the current checkout, run `git diff v0.2.0 v0.3.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
+The tag `v0.1.0` marks the original inventory. The tag `v0.2.0` adds source tracking. The tag `v0.3.0` adds duplicate, link and version checks. The tag `v0.4.0` adds storage by skill and folder. To inspect the latest changes without changing the current checkout, run `git diff v0.3.0 v0.4.0`. To restore the original code on a separate branch, start with a clean checkout and run `git switch -c restore-inventory v0.1.0`. Rebuild the app after switching versions. Return with `git switch main`.
 
 ## Credits
 

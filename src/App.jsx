@@ -2,12 +2,14 @@ import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 're
 import Checks, {CheckButton} from './Checks.jsx'
 import {duplicates, conflicts, forAgent, linkFindings} from './checks.mjs'
 import Sources from './Sources'
+import {DiskUsage, StorageBar} from './DiskUsage'
+import {diskLabel, storageMeter, storageView} from './storage.mjs'
 import { agents, library, filtered, withSources } from './inventory.mjs'
 import { Icon, Mark, Artwork } from './Icons'
 import CountUp from './react-bits/CountUp'
 import Characters from './Characters'
 
-const prefs = {agent:'all', layout:'grid', starred:false, shared:false, disabled:false, builtIns:false, missingSource:false, query:'', stars:[]}
+const prefs = {agent:'all', layout:'grid', largest:false, starred:false, shared:false, disabled:false, builtIns:false, missingSource:false, query:'', stars:[]}
 const plural = (n,word) => word + (n===1?'':'s')
 
 function useReduced() {
@@ -39,10 +41,14 @@ function Providers({item,copies,conflict}){
 }
 
 function Card({item,starred,toggle,open,index,copies,conflict}){
+  const size=diskLabel(item.usage)
   return <article className="ss-skill" style={{'--ss-index':Math.min(index,7)}}>
-    <button type="button" className="ss-open" data-key={item.key} aria-label={'Inspect '+item.name} onClick={()=>open(item.key)}>
+    <button type="button" className="ss-open" data-key={item.key} aria-label={'Inspect '+item.name+', '+size+(item.usage.files?' on disk':'')} onClick={()=>open(item.key)}>
       <Artwork name={item.name}/>
-      <span className="ss-name">{item.name}</span>
+      <span className="ss-card-title">
+        <span className="ss-name">{item.name}</span>
+        <span className="ss-card-size" title={item.usage.partial?'Partial storage estimate':'Space on disk'}><Icon name="drive" size={14}/>{size}</span>
+      </span>
       <span className="ss-desc">{item.description||'No description in SKILL.md'}</span>
       <Providers item={item} copies={copies} conflict={conflict}/>
     </button>
@@ -50,7 +56,7 @@ function Card({item,starred,toggle,open,index,copies,conflict}){
   </article>
 }
 
-function Detail({item,back,toggle,starred,native,agent,save,checking,check,statuses}) {
+function Detail({item,back,toggle,starred,native,agent,save,checking,check,statuses,measure}) {
   const btn=useRef(null)
   useEffect(()=>{btn.current?.focus({preventScroll:true})},[])
   const [copied,setCopied]=useState('')
@@ -65,6 +71,7 @@ function Detail({item,back,toggle,starred,native,agent,save,checking,check,statu
     <button className="ss-back" ref={btn} onClick={back}><Icon name="arrow"/>{checking?"Back to checks":"Back to skills"}</button>
     <div className="ss-detail-top"><Artwork name={item.name}/><h2>{item.name}</h2><Star {...{item,toggle,starred}}/></div>
     <p>{item.description}</p>
+    <DiskUsage places={places} measure={measure}/>
     <Sources places={places} save={save} copy={copy} copied={copied} check={check} statuses={statuses}/>
     {failure&&<p role="alert">Copy failed. Select the text to copy it manually.</p>}
     <h3>{places.length} {plural(places.length,'location')}</h3>
@@ -146,7 +153,7 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
   const [error,setError]=useState('')
   const search=useRef(null), popup=useRef(null), trigger=useRef(null), prev=useRef(null), view=useRef(null)
   const reduced=useReduced()
-  const {agent,query,stars,layout,shared,disabled,builtIns,starred,missingSource}=state
+  const {agent,query,stars,layout,shared,disabled,builtIns,starred,missingSource,largest}=state
   const items=useMemo(()=>library(withSources(data.records,links),builtIns),[data,builtIns,links])
   const duplicateGroups=useMemo(()=>duplicates(items),[items])
   const visibleDuplicates=forAgent(duplicateGroups,agent)
@@ -157,7 +164,8 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
   const conflictLabels=new Map(conflictGroups.flatMap(g=>g.locations.map(loc=>
     [loc.itemKey,['version','assignment'].includes(g.kind)?'Versions differ':'Review copies'])))
   const copyCounts=new Map(duplicateGroups.map(g=>[g.key,g.copies.length]))
-  const showing=useMemo(()=>filtered(items,state),[items,state])
+  const measure=useMemo(()=>storageMeter(data.storage),[data.storage])
+  const {showing,total}=useMemo(()=>storageView(filtered(items,state),measure,state),[items,measure,state])
   const item=items.find(i=>i.key===selected)
   const agentsFound=new Set(items.flatMap(i=>i.providers)).size
   const hasFilters=shared||disabled||builtIns||missingSource
@@ -240,7 +248,7 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
       <div className="ss-inner">
         {error&&<p role="alert">Scan failed. {error}</p>}
         {!!data.warnings.length&&<details className="ss-warnings"><summary>{data.warnings.length} scan {plural(data.warnings.length,'warning')}</summary>{data.warnings.map((w,i)=><p key={i}>{w}</p>)}</details>}
-        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save} checking={checking} check={check} statuses={statuses}/>:
+        {item?<Detail item={item} back={back} toggle={toggle} starred={stars.includes(item.key)} native={!!scan} agent={agent} save={save} checking={checking} check={check} statuses={statuses} measure={measure}/>:
         <>
           <div className="ss-nav">
             <AgentTabs {...{agent,choose,items}}/>
@@ -270,6 +278,7 @@ export default function App({demo,scan,checkSource,initial={},remember,restore})
             </div>
           </div>
           <span className="ss-sr" aria-live="polite">{showing.length} skills shown</span>
+          {showing.length>0&&<StorageBar total={total} largest={largest} toggle={()=>change({largest:!largest})}/>}
           {(hasFilters||query||starred)&&<div className="ss-results">
             {showing.length} {plural(showing.length,'result')}{shared?' · Shared':''}{disabled?' · Disabled in OpenBot':''}{missingSource?' · Missing source link':''}{builtIns?' · Includes built-ins':''}
             <button onClick={clear}>Clear all</button>

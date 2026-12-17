@@ -1,6 +1,7 @@
 //! File discovery only. Skill text is untrusted and never executed.
 mod links;
 mod origin;
+mod storage;
 use rusqlite::{Connection, OpenFlags};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -19,6 +20,7 @@ pub struct Inventory {
     pub records: Vec<Record>,
     pub warnings: Vec<String>,
     broken: Vec<links::Broken>,
+    storage: Vec<storage::Usage>,
 }
 
 #[derive(Serialize)]
@@ -28,6 +30,7 @@ pub struct Record {
     pub hash: String,
     file_key: Option<String>,
     pub path: String,
+    folders: Vec<storage::Folder>,
     pub provider: &'static str,
     pub source: &'static str,
     origin: origin::Origin,
@@ -175,6 +178,7 @@ fn parse_skill(text: &str) -> (Header, &str) {
 struct Scanner<'a> {
     home: &'a Path,
     result: Inventory,
+    meter: storage::Meter,
     sources: BTreeMap<PathBuf, serde_json::Value>,
 }
 impl Scanner<'_> {
@@ -186,11 +190,17 @@ impl Scanner<'_> {
 
     fn read_skill(&mut self, dir: &Path, loc: Location<'_>) {
         if let Some(file) = self.manifest(dir, loc) {
-            self.read_manifest(dir, &file, loc);
+            self.read_manifest(dir, &file, loc, None);
         }
     }
 
-    fn read_manifest(&mut self, dir: &Path, resolved: &Path, loc: Location<'_>) {
+    fn read_manifest(
+        &mut self,
+        dir: &Path,
+        resolved: &Path,
+        loc: Location<'_>,
+        mirror: Option<(&Path, &Path)>,
+    ) {
         let file = dir.join("SKILL.md");
         let original = match read_text(resolved, MAX_SKILL) {
             Ok(value) => value,
@@ -219,12 +229,21 @@ impl Scanner<'_> {
             .assignment
             .and_then(|(_, a)| a.version.as_ref())
             .and_then(version_label);
+        let mut folders = Vec::new();
+        for (root, manifest) in std::iter::once((dir, resolved)).chain(mirror) {
+            let folder = self.meter.measure(self.home, root, manifest);
+            if folder.partial {
+                self.warn(root, "Partial storage size. Some entries were unreadable or the scan limit was reached.");
+            }
+            folders.push(folder);
+        }
         self.result.records.push(Record {
             name: name.to_string(),
             description: description.split_whitespace().collect::<Vec<_>>().join(" "),
             hash: format!("{:x}", Sha256::digest(original.as_bytes())),
             file_key: file_key(&file),
             path: label(self.home, &file),
+            folders,
             provider: loc.provider,
             source: loc.source,
             origin: origin::lookup(dir, loc, &header.extra, &self.sources),
@@ -383,9 +402,14 @@ impl Scanner<'_> {
                 let first = self.manifest(&primary, loc);
                 let second = self.manifest(&mirror, loc);
                 if let Some(path) = first {
-                    self.read_manifest(&primary, &path, loc);
+                    self.read_manifest(
+                        &primary,
+                        &path,
+                        loc,
+                        second.as_deref().map(|file| (mirror.as_path(), file)),
+                    );
                 } else if let Some(path) = second {
-                    self.read_manifest(&mirror, &path, loc);
+                    self.read_manifest(&mirror, &path, loc, None);
                 }
             }
         }
@@ -406,8 +430,19 @@ impl Scanner<'_> {
                     "Workspace"
                 };
                 if let Some(path) = self.manifest(&dir, assigned) {
+                    let mirror = root.join(".claude/skills").join(&slug);
+                    let second = if folder == ".agents/skills" && mirror.is_dir() {
+                        self.manifest(&mirror, assigned)
+                    } else {
+                        None
+                    };
                     seen.insert(slug);
-                    self.read_manifest(&dir, &path, assigned);
+                    self.read_manifest(
+                        &dir,
+                        &path,
+                        assigned,
+                        second.as_deref().map(|file| (mirror.as_path(), file)),
+                    );
                 }
             }
         }
@@ -418,6 +453,7 @@ pub fn scan(home: &Path, codex: &Path, claude: &Path) -> Inventory {
     let mut reader = Scanner {
         home,
         result: Inventory::default(),
+        meter: storage::Meter::default(),
         sources: origin::shared_sources(home),
     };
     reader.folder(&codex.join("skills"), "codex", "Personal");
@@ -447,6 +483,7 @@ pub fn scan(home: &Path, codex: &Path, claude: &Path) -> Inventory {
         reader.folder(&home.join(".agents/skills"), provider, "Shared folder");
     }
     reader.openbot(&home.join("Library/Application Support/OpenBot/openbot.db"));
+    reader.result.storage = reader.meter.finish();
     reader.result
 }
 
@@ -546,6 +583,26 @@ mod tests {
         assert_eq!(damaged.records.len(), 2);
         assert_eq!(damaged.broken.len(), 1);
         let a = inv.records.iter().find(|r| !r.disabled).unwrap();
+        assert_eq!(a.folders.len(), 2);
+        assert_eq!(
+            inv.records
+                .iter()
+                .find(|r| r.disabled)
+                .unwrap()
+                .folders
+                .len(),
+            1
+        );
+        assert_eq!(
+            damaged
+                .records
+                .iter()
+                .find(|r| !r.disabled)
+                .unwrap()
+                .folders
+                .len(),
+            1
+        );
         assert_eq!(
             a.origin.url.as_deref(),
             Some("https://example.org/assigned")
@@ -658,6 +715,7 @@ mod tests {
         let mut reader = Scanner {
             home: temp.path(),
             result: Inventory::default(),
+            meter: storage::Meter::default(),
             sources: BTreeMap::new(),
         };
         reader.workspace(&Workspace {
