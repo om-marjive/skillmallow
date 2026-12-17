@@ -1,12 +1,12 @@
 // Public rankings are the only data in this cache. Treat persisted rows as
-// untrusted and reconstruct links and commands exclusively from safe tokens.
+// untrusted and reconstruct HTTPS clone links exclusively from safe tokens.
 const cacheKey=ranking=>'ss-market-v1-'+ranking
 const maxAge=15*60*1000
 
 function valid(row) {
   return typeof row?.source==='string'&&typeof row.slug==='string'&&
     /^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\/[a-z0-9_.-]{1,100}$/i.test(row.source)&&
-    !/\/\.{1,2}$/.test(row.source)&&/^[a-z0-9][a-z0-9_.-]{0,127}$/i.test(row.slug)&&
+    !/\/\.{0,2}(?:\.git)?$/i.test(row.source)&&/^[a-z0-9][a-z0-9_.-]{0,127}$/i.test(row.slug)&&
     Number.isSafeInteger(row.rank)&&row.rank>0&&row.rank<=1000&&
     Number.isSafeInteger(row.installs)&&row.installs>=0&&
     (row.stars==null||(Number.isSafeInteger(row.stars)&&row.stars>=0))
@@ -38,10 +38,9 @@ export async function loadBoard(ranking,fetchBoard) {
   return board
 }
 
-export function installText(row) {
+export function cloneUrl(row) {
   if(!valid(row))return null
-  const repo='https://github.com/'+row.source
-  return {repo,command:'npx skills add '+repo+' --skill '+row.slug}
+  return 'https://github.com/'+row.source.replace(/\.git$/i,'')+'.git'
 }
 
 export function installedKeys(items) {
@@ -76,7 +75,7 @@ export function rankBoard(repos,byStars) {
 export function searchBoard(repos,query) {
   const words=query.trim().toLowerCase().split(/\s+/)
   return repos.flatMap(repo=>{
-    const url='https://github.com/'+repo.key
+    const url=cloneUrl(repo.skills[0]).toLowerCase()
     const terms=words.filter(word=>!url.includes(word))
     const matches=terms.length?repo.skills.filter(row=>{
       const slug=row.slug.toLowerCase()

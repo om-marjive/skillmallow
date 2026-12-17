@@ -46,7 +46,7 @@ fn queries(rows: &[Listing]) -> Vec<String> {
 }
 
 pub(super) fn populate(rows: &mut [Listing], mut fetch: impl FnMut(&str) -> Option<Vec<u8>>) {
-    let mut counts = HashMap::new();
+    let mut repos = HashMap::new();
     let mut completed = true;
     for url in queries(rows) {
         // Stop on a network error or rate limit. Missing counts stay unknown.
@@ -57,20 +57,17 @@ pub(super) fn populate(rows: &mut [Listing], mut fetch: impl FnMut(&str) -> Opti
             break;
         };
         for repo in response.items {
-            counts.insert(
-                repo.full_name.to_ascii_lowercase(),
-                u64::from(repo.stargazers_count),
-            );
+            repos.insert(repo.full_name.to_ascii_lowercase(), repo);
         }
     }
     // Search can omit a public repository. Only try a small number of direct
     // lookups after a successful search, never retry a failed batch in a loop.
-    if completed && !counts.is_empty() {
+    if completed && !repos.is_empty() {
         let mut missing = HashSet::new();
         for row in rows.iter() {
             let source = row.source.to_ascii_lowercase();
             if !super::valid_source(&source)
-                || counts.contains_key(&source)
+                || repos.contains_key(&source)
                 || !missing.insert(source.clone())
             {
                 continue;
@@ -80,7 +77,7 @@ pub(super) fn populate(rows: &mut [Listing], mut fetch: impl FnMut(&str) -> Opti
                 fetch(&url).and_then(|data| serde_json::from_slice::<Repository>(&data).ok())
             {
                 if repo.full_name.eq_ignore_ascii_case(&source) {
-                    counts.insert(source, repo.stargazers_count.into());
+                    repos.insert(source, repo);
                 }
             }
             if missing.len() == 3 {
@@ -89,7 +86,12 @@ pub(super) fn populate(rows: &mut [Listing], mut fetch: impl FnMut(&str) -> Opti
         }
     }
     for row in rows {
-        row.stars = counts.get(&row.source.to_ascii_lowercase()).copied();
+        let repo = repos.get(&row.source.to_ascii_lowercase());
+        row.stars = repo.map(|r| r.stargazers_count.into());
+        // Use GitHub's casing for HTTPS clone links, never a different owner.
+        if let Some(repo) = repo {
+            row.source.clone_from(&repo.full_name);
+        }
     }
 }
 
@@ -128,6 +130,9 @@ mod tests {
             Some(br#"{"items":[{"full_name":"ORG/b","stargazers_count":0},{"full_name":"org/A","stargazers_count":45}]}"#.to_vec())
         });
         assert_eq!(calls, 1);
+        assert_eq!(rows[0].source, "org/A");
+        assert_eq!(rows[2].source, "org/A");
+        assert_eq!(rows[3].source, "other/missing");
         assert_eq!(rows.map(|r| r.stars), [Some(45), Some(0), Some(45), None]);
     }
 
@@ -145,6 +150,8 @@ mod tests {
                 _ => br#"{"items":[{"full_name":"org/first","stargazers_count":1}]}"#.to_vec(),
             })
         });
+        assert_eq!(rows[1].source, "ORG/Second");
+        assert_eq!(rows[2].source, "org/third");
         assert_eq!(rows.map(|r| r.stars), [Some(1), Some(59), None]);
     }
 

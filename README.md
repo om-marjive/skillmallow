@@ -21,7 +21,7 @@ Each repository appears once. Expand it to browse its skills in install order, s
 
 **GitHub stars** ranks repositories by lifetime stars, highest first. The 24-hour window applies to which skills are trending. **Installs** orders repositories by their highest-ranked skill on skills.sh. This also breaks ties in star counts. The install count in the repository header belongs to that top skill. An unavailable star count appears as a dash and sorts below zero. If no counts are available, the app uses the last saved ranking or falls back to installs.
 
-**Copy repo** copies the HTTPS GitHub URL. Expand a repository and use **Copy command** beside a skill, or select the skill name to preview the [skills CLI](https://github.com/vercel-labs/skills) command. The command selects one skill with `--skill`. Review the source and check your agent’s compatibility before running anything. Skill Shelf never runs the command or installs a skill.
+**Copy repo** copies only the GitHub HTTPS clone URL, for example `https://github.com/Nutlope/hallmark.git`. You can paste the same link into Marketplace search. Skill Shelf never runs an install command or changes your agents.
 
 Opening Marketplace fetches the selected public ranking and checks its public repository names with GitHub when cached stars are missing or the ranking is older than 15 minutes. **Refresh** fetches them immediately. The app uses anonymous GitHub requests with no account token. Your local skill list, source links and search text stay on your Mac. If a request fails or the public page format changes, the app shows the last saved ranking with its timestamp when available. The browser preview uses sample rankings.
 

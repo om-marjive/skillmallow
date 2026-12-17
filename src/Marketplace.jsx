@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Artwork,Icon} from './Icons'
-import {cachedBoard,fresh,groupBoard,installedKeys,installText,loadBoard,rankBoard,searchBoard} from './market.mjs'
+import {cachedBoard,fresh,groupBoard,cloneUrl,installedKeys,loadBoard,rankBoard,searchBoard} from './market.mjs'
 
 const fmt=new Intl.NumberFormat('en-US')
 const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
@@ -8,7 +8,7 @@ const dateFormat=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',
 const skillCount=n=>fmt.format(n)+(n===1?' skill':' skills')
 const repoCount=n=>fmt.format(n)+(n===1?' repo':' repos')
 
-function CopyButton({kind,label,value,target,onFailure}) {
+function CopyRepo({url,source,onFailure}) {
   const [copied,setCopied]=useState(false)
   useEffect(()=>{
     if(!copied)return
@@ -17,7 +17,7 @@ function CopyButton({kind,label,value,target,onFailure}) {
   },[copied])
   const copy=async()=>{
     try {
-      await navigator.clipboard.writeText(value)
+      await navigator.clipboard.writeText(url)
       setCopied(true)
       onFailure(false)
     } catch {
@@ -25,10 +25,10 @@ function CopyButton({kind,label,value,target,onFailure}) {
       onFailure(true)
     }
   }
-  return <button className={'ss-market-copy ss-copy-'+kind} onClick={copy}
-      aria-label={label+' for '+target} title={value} data-copied={copied}>
+  return <button className="ss-market-copy ss-copy-repo" onClick={copy}
+      aria-label={'Copy repo for '+source} title={url} data-copied={copied}>
     <Icon name={copied?'tick':'copy'} size={16}/>
-    <span role="status">{copied?'Copied':label}</span>
+    <span role="status">{copied?'Copied':'Copy repo'}</span>
   </button>
 }
 
@@ -37,23 +37,9 @@ function InLibrary({count}) {
 }
 
 function Skill({row,installed}) {
-  const [show,setShow]=useState(false)
-  const [failed,setFailed]=useState(false)
-  const values=installText(row)
-  if(!values)return null
   return <li className="ss-repo-skill">
-    <button className="ss-skill-command" aria-expanded={show} onClick={()=>setShow(!show)}
-      title="View install command">
-      <Icon name="right" size={15}/><span>{row.slug}</span>
-      {installed&&<InLibrary/>}
-    </button>
+    <span className="ss-skill-name">{row.slug}{installed&&<InLibrary/>}</span>
     <span className="ss-skill-installs" title={'Install rank #'+row.rank}>{fmt.format(row.installs)} installs</span>
-    <CopyButton kind="command" label="Copy command" value={values.command} target={row.source+' / '+row.slug}
-      onFailure={error=>{setFailed(error);if(error)setShow(true)}}/>
-    {show&&<div className="ss-install-command">
-      <code>{values.command}</code>
-      {failed&&<p role="alert">Couldn’t access the clipboard. Select the command above to copy it manually.</p>}
-    </div>}
   </li>
 }
 
@@ -64,8 +50,8 @@ function Listing({repo,installed,byStars}) {
   const [limit,setLimit]=useState(8)
   const [failed,setFailed]=useState(false)
   const top=skills[0]
-  const values=installText(top)
-  if(!values)return null
+  const url=cloneUrl(top)
+  if(!url)return null
   const inLibrary=row=>installed.has(key+'/'+row.slug.toLowerCase())
   const local=matches.filter(inLibrary).length
   const preview=matches.slice(0,3).map(row=>row.slug).join(' · ')
@@ -92,18 +78,17 @@ function Listing({repo,installed,byStars}) {
         </span>
         <span title={top.slug}>{skills.length>1?'Top skill · ':''}{fmt.format(top.installs)} installs</span>
       </div>
-      <CopyButton kind="repo" label="Copy repo" value={values.repo} target={source}
+      <CopyRepo url={url} source={source}
         onFailure={error=>{setFailed(error);if(error)setExpanded(true)}}/>
     </div>
     {expanded&&<div className="ss-market-details">
-      {failed&&<div><p role="alert">Couldn’t access the clipboard. Select this URL to copy it manually.</p><code>{values.repo}</code></div>}
+      {failed&&<div><p role="alert">Couldn’t access the clipboard. Select this URL to copy it manually.</p><code>{url}</code></div>}
       <ul className="ss-repo-skills" aria-label={'Skills in '+source}>
         {matches.slice(0,limit).map(row=><Skill key={row.slug} row={row} installed={inLibrary(row)}/>)}
       </ul>
       {more>0&&<button className="ss-repo-more" onClick={()=>setLimit(n=>n+8)}>
         Show {Math.min(8,more)} more {more===1?'skill':'skills'}<Icon name="more" size={16}/>
       </button>}
-      <p>Select a skill to preview its install command. Review the repository before installing.</p>
     </div>}
   </li>
 }

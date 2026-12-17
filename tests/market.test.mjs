@@ -1,29 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {cachedBoard,fresh,groupBoard,installedKeys,installText,loadBoard,rankBoard,searchBoard} from '../src/market.mjs'
+import {cachedBoard,fresh,groupBoard,installedKeys,cloneUrl,loadBoard,rankBoard,searchBoard} from '../src/market.mjs'
 
 const row={source:'org/skills',slug:'review',rank:1,installs:4281,stars:130}
 const another={...row,rank:2,slug:'fix-tests'}
 const namesake={...row,rank:7,source:'team/repo'}
 const rows=[row,another,namesake]
 
-test('copy the GitHub root and select exactly one skill from a multi-skill repo',()=>{
-  assert.deepEqual(installText(row),{
-    repo:'https://github.com/org/skills',
-    command:'npx skills add https://github.com/org/skills --skill review'
-  })
-  assert.equal(installText(another).repo,installText(row).repo)
-  assert.match(installText(another).command,/--skill fix-tests$/)
-  assert.equal(installText(namesake).repo,'https://github.com/team/repo')
+test('copy only the HTTPS clone URL, preserving GitHub casing and one .git suffix',()=>{
+  const sample={...row,source:'Nutlope/hallmark'}
+  const url='https://github.com/Nutlope/hallmark.git'
+  assert.equal(cloneUrl(sample),url)
+  assert.equal(cloneUrl({...sample,source:'Nutlope/hallmark.git'}),url)
+  assert.equal(cloneUrl(another),cloneUrl(row))
+  assert.equal(cloneUrl(namesake),'https://github.com/team/repo.git')
+  assert.equal(searchBoard(rankBoard(groupBoard([sample]),true),url).length,1)
 })
 
 test('reject malformed rows and shell metacharacters including cached input',()=>{
-  for(const source of ['a/b/c','https://github.com/a/b','org/..','o/r?token=1','a/b;exit','a/b\n','a/b && whoami'])
-    assert.equal(installText({...row,source}),null)
+  for(const source of ['a/b/c','https://github.com/a/b','org/..','org/.git','org/..git','o/r?token=1','a/b;exit','a/b\n','a/b && whoami'])
+    assert.equal(cloneUrl({...row,source}),null)
   for(const slug of ['--all','*','x $(touch)','weird/slug','x\n','"quoted"',''])
-    assert.equal(installText({...row,slug}),null)
+    assert.equal(cloneUrl({...row,slug}),null)
   for(const bad of [{rank:0},{installs:-1},{source:null},{slug:[]},{installs:NaN}])
-    assert.equal(installText({...row,...bad}),null)
+    assert.equal(cloneUrl({...row,...bad}),null)
 })
 
 test('a repository appears once regardless of owner casing, rank gaps or pagination',()=>{
@@ -40,13 +40,13 @@ test('a repository appears once regardless of owner casing, rank gaps or paginat
   assert.equal(listings[0],last)
 })
 
-test('local search preserves repo rank and top skill and finds specific commands within groups',()=>{
+test('local search preserves repo rank and top skill and keeps the same clone URL for every skill',()=>{
   const ranked=rankBoard(groupBoard(rows),true)
   assert.deepEqual(searchBoard(ranked,'REVIEW').map(repo=>repo.matches),[[row],[namesake]])
   const [hit]=searchBoard(ranked,'tests org')
   assert.deepEqual(hit.matches,[another])
   assert.deepEqual(hit.skills,[row,another])
-  assert.equal(installText(hit.matches[0]).command,'npx skills add https://github.com/org/skills --skill fix-tests')
+  assert.equal(cloneUrl(hit.matches[0]),'https://github.com/org/skills.git')
   assert.equal(searchBoard(ranked,'team')[0].rank,2)
   assert.deepEqual(searchBoard(ranked,'https://github.com/ORG/skills')[0].matches,[row,another])
   assert.deepEqual(searchBoard(ranked,'review tests'),[])
@@ -105,7 +105,7 @@ test('rank repos numerically by stars, using their best skill to break ties or o
   assert.deepEqual(ranked.map(r=>r.rank),[1,2,3,4])
   assert.deepEqual(searchBoard(ranked,'org').map(r=>r.rank),[2,4])
   assert.deepEqual(rankBoard(groups,false).map(r=>r.skills[0].rank),[1,7,22,25])
-  assert.equal(installText(ranked[0].skills[0]).repo,'https://github.com/team/repo')
+  assert.equal(cloneUrl(ranked[0].skills[0]),'https://github.com/team/repo.git')
 })
 
 test('one known star count applies to the whole repo without summing repeated counts',()=>{
@@ -118,9 +118,9 @@ test('unavailable stars stay below zero and unranked skills still support copyin
   const ranked=rankBoard(groupBoard([{...row,stars:null},{...another,source:'org/new',stars:0},{...namesake,stars:45}]),true)
   assert.deepEqual(ranked.map(r=>r.stars),[45,0,null])
   assert.deepEqual(ranked.map(r=>r.rank),[1,2,null])
-  assert.equal(installText(ranked.at(-1).skills[0]).repo,'https://github.com/org/skills')
+  assert.equal(cloneUrl(ranked.at(-1).skills[0]),'https://github.com/org/skills.git')
   assert.equal(searchBoard(ranked,'org/skills')[0].rank,null)
-  for(const stars of [-1,0.5,'10',NaN])assert.equal(installText({...row,stars}),null)
+  for(const stars of [-1,0.5,'10',NaN])assert.equal(cloneUrl({...row,stars}),null)
 })
 
 test('refresh upgrades pre-star caches and retains known stars during a GitHub outage',async t=>{
