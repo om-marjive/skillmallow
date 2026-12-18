@@ -52,6 +52,7 @@ fn plan(home: &Path) -> Review {
         slug: "demo".into(),
         name: "demo".into(),
         files: files(tree("notes/help.txt"), "skills/demo").unwrap(),
+        tokens: inventory::tokens(DOC),
         security: crate::security::instructions(DOC),
         instructions: DOC.into(),
         destinations: destinations(home, "demo"),

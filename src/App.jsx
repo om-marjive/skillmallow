@@ -6,6 +6,8 @@ import Sources from './Sources'
 import SkillLocation from './SkillLocation'
 import Marketplace from './Marketplace'
 import SkillActions from './SkillActions'
+import {tokenHint,tokenLabel,tokenTotal} from './tokens.mjs'
+import TokenUsage from './TokenUsage'
 import {DiskUsage, StorageBar} from './DiskUsage'
 import {diskLabel, storageMeter, storageView} from './storage.mjs'
 import { agents, library, filtered, withSources, orderedLocations } from './inventory.mjs'
@@ -51,7 +53,8 @@ function Card({item,starred,toggle,open,index,copies,conflict}){
       <Artwork name={item.name}/>
       <span className="ss-card-title">
         <span className="ss-name">{item.name}</span>
-        <span className="ss-card-size" title={item.usage.partial?'Partial storage estimate':'Space on disk'}><Icon name="drive" size={14}/>{size}</span>
+        <span className="ss-card-size" title={item.usage.partial?'Partial storage estimate':'Space on disk'}><Icon name="drive" size={14}/>{size}
+          {Number.isSafeInteger(item.tokens)&&<span title={tokenHint}>· ≈ {tokenLabel(item.tokens)}</span>}</span>
       </span>
       <span className="ss-desc">{item.description||'No description in SKILL.md'}</span>
       <Providers item={item} copies={copies} conflict={conflict}/>
@@ -76,6 +79,7 @@ function Detail({item,back,toggle,starred,openSkill,preferredPath,agent,save,che
     <div className="ss-detail-top"><Artwork name={item.name}/><h2>{item.name}</h2><Star {...{item,toggle,starred}}/></div>
     <p>{item.description}</p>
     <DiskUsage places={places} measure={measure}/>
+    <TokenUsage tokens={item.tokens}/>
     <h3>{places.length} {plural(places.length,'location')}</h3>
     {failure&&<p role="alert">Copy failed. Select the text to copy it manually.</p>}
     {places.map((loc,index)=><SkillLocation key={loc.folders[0].open_id??index} {...{loc,openSkill,copy,copied}}/>)}
@@ -298,7 +302,7 @@ export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,
             </div>
           </div>
           <span className="ss-sr" aria-live="polite">{showing.length} skills shown</span>
-          {showing.length>0&&<StorageBar total={total} largest={largest} toggle={()=>change({largest:!largest})}/>}
+          {showing.length>0&&<StorageBar tokens={tokenTotal(showing)} total={total} largest={largest} toggle={()=>change({largest:!largest})}/>}
           {(hasFilters||query||starred)&&<div className="ss-results">
             {showing.length} {plural(showing.length,'result')}{shared?' · Shared':''}{disabled?' · Disabled':''}{missingSource?' · Missing source link':''}{builtIns?' · Includes built-ins':''}
             <button onClick={clear}>Clear all</button>

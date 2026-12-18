@@ -14,7 +14,7 @@ export function library(records, builtIns) {
     if (!variants) byContent.set(entry.hash, variants = [])
     let item = variants.find(v=> !v.id || !entry.skill_id || v.id===entry.skill_id)
     if (!item) {
-      item={key:entry.hash+(variants.length ? ':'+entry.skill_id : ''), name:entry.name,
+      item={tokens:entry.tokens,key:entry.hash+(variants.length ? ':'+entry.skill_id : ''), name:entry.name,
             description:entry.description, excerpt:entry.excerpt, providers:[], locations:[]}
       variants.push(item)
     }

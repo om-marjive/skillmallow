@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Estimate tokens locally in the library and skill previews. Compare the full instructions with a selectable context size.
+
 - Added local security checks for skill files and instruction warnings in install and update previews.
 
 - Review and apply GitHub updates to skills installed by SkillMallow. Local changes block replacement and the previous folder is retained.

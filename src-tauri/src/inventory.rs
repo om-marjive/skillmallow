@@ -32,6 +32,7 @@ pub struct Record {
     pub name: String,
     pub description: String,
     pub hash: String,
+    pub tokens: usize,
     file_key: Option<String>,
     pub path: String,
     folders: Vec<storage::Folder>,
@@ -179,6 +180,10 @@ fn declared_version(yaml: &str, extra: &serde_json::Value) -> Option<String> {
     })
 }
 
+pub(crate) fn tokens(text: &str) -> usize {
+    tiktoken_rs::o200k_base_singleton().count_ordinary(text)
+}
+
 pub(crate) fn manifest_name(text: &str) -> Option<String> {
     let (header, _) = parse_skill(&text.replace("\r\n", "\n"));
     (!header.name.trim().is_empty()).then(|| header.name.trim().to_owned())
@@ -200,6 +205,7 @@ struct Scanner<'a> {
     home: &'a Path,
     result: Inventory,
     meter: storage::Meter,
+    token_counts: BTreeMap<String, usize>,
     sources: BTreeMap<PathBuf, serde_json::Value>,
 }
 impl Scanner<'_> {
@@ -275,6 +281,10 @@ impl Scanner<'_> {
         self.result.records.push(Record {
             name: name.to_string(),
             description: description.split_whitespace().collect::<Vec<_>>().join(" "),
+            tokens: *self
+                .token_counts
+                .entry(hash.clone())
+                .or_insert_with(|| tokens(&original)),
             hash,
             #[cfg(any(target_os = "macos", windows))]
             remove_kind,
@@ -516,6 +526,7 @@ pub fn scan(home: &Path, codex: &Path, claude: &Path) -> Inventory {
         home,
         result: Inventory::default(),
         meter: storage::Meter::default(),
+        token_counts: BTreeMap::new(),
         sources: origin::shared_sources(home),
     };
     reader.folder(&codex.join("skills"), "codex", "Personal");
@@ -579,6 +590,21 @@ mod tests {
             let (header, _) = parse_skill(&text);
             assert_eq!(header.version.as_deref(), expected, "{fields}");
         }
+    }
+
+    #[test]
+    fn counts_the_whole_manifest_locally_and_treats_special_text_as_ordinary() {
+        assert_eq!(tokens(""), 0);
+        assert_eq!(tokens("Hello world"), 2);
+        assert!(tokens("<|endoftext|>") > 1);
+        assert!(tokens("説明 🛠️") > 0);
+        let tmp = tempfile::tempdir().unwrap();
+        let home = tmp.path();
+        let text = format!("---\nname: example\n---\n{}", " hello".repeat(3900));
+        fixture(home, ".codex/skills/long/SKILL.md", &text);
+        let inv = scan(home, &home.join(".codex"), &home.join(".claude"));
+        assert_eq!(inv.records[0].tokens, tokens(&text));
+        assert!(inv.records[0].tokens > tokens(&inv.records[0].excerpt));
     }
 
     #[test]
@@ -779,6 +805,7 @@ mod tests {
             home: temp.path(),
             result: Inventory::default(),
             meter: storage::Meter::default(),
+            token_counts: BTreeMap::new(),
             sources: BTreeMap::new(),
         };
         reader.workspace(&Workspace {

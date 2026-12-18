@@ -6,10 +6,13 @@ import {diskLabel,formatBytes} from './storage.mjs'
 
 const count=(n,noun)=>n.toLocaleString('en-US')+' '+noun+(n===1?'':'s')
 
-export function StorageBar({total,largest,toggle}) {
+import {tokenLabel} from './tokens.mjs'
+
+export function StorageBar({tokens,total,largest,toggle}) {
   return <div className="ss-storage-bar">
     <div aria-live="polite"><Icon name="drive" size={17}/>
       <strong>{diskLabel(total)}{total.files>0&&' on disk'}</strong>
+      {Number.isSafeInteger(tokens)&&<span title="Full SKILL.md files in these results, counted once per distinct content. Actual context use varies.">· ≈ {tokenLabel(tokens)}</span>}
       <span>· {count(total.files,'file')}{total.partial&&' · Partial scan'}</span>
     </div>
     <button aria-pressed={largest} onClick={toggle} title={largest?'Return to alphabetical order':'Sort by space on disk'}>

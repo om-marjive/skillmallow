@@ -98,6 +98,10 @@ On macOS, **on disk** counts the blocks allocated to regular files in decimal KB
 
 The total counts a shared file once by device and inode, even when several paths or agents reference it. Independent copies use space even when their instructions match. Folder amounts can overlap. Filesystem compression, snapshots and cloned blocks affect how much space deletion would free. Incomplete scans show a warning and a lower bound or an unavailable size. A scan checks up to 100,000 entries per skill folder and 500,000 across the library.
 
+## Token estimates
+
+SkillMallow estimates the context needed to load the entire SKILL.md, including front matter, with the offline o200k_base tokenizer. Expand the token row on a skill to compare different context sizes. The library total counts identical instructions once in the visible results, including matches below **Show more**. Installed, disabled or listed skills do not necessarily consume any context. Actual usage depends on the agent, model and files loaded.
+
 ## Review security
 
 Choose **Checks → Security → Scan skills** to review locations for the selected agent. Expand a finding for its relative file path and line number. The scan flags patterns such as direct download and execution, sensitive configuration access, recursive deletion, uploads and attempts to override instructions. Examples in documentation can trigger warnings. A clean scan cannot establish safety.

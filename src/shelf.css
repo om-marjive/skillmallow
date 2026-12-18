@@ -540,3 +540,8 @@
 .ss-review-controls { display:flex; align-items:center; gap:14px; margin:17px 0; color:var(--ss-muted); font-size:14px }
 .ss-review-controls button { border-radius:19px; padding:9px 18px; font-weight:700; background:var(--ss-on); color:var(--ss-inverse) }
 .ss-review-controls button:disabled { opacity:.55; cursor:default }
+.ss-detail .ss-token-detail { margin-top:9px }
+.ss-token-detail label { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:650 }
+.ss-token-detail select { background:var(--ss-quiet); color:var(--ss-ink); padding:6px 9px; border-radius:9px; border:1px solid var(--ss-line); font:inherit }
+.ss-token-detail progress { width:100%; height:9px; accent-color:#8651c5; display:block; margin:10px 0 12px }
+.ss-card-size { flex-wrap:wrap; row-gap:2px }

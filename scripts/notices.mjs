@@ -59,6 +59,9 @@ export function buildNotices(root, target) {
     if (!notices.length && pkg.repository === 'https://github.com/wravery/webview2-rs' && pkg.license === 'MIT') {
       notices = [read(join(root,'scripts/licenses/webview2-rs.txt'))]
     }
+    if (!notices.length && pkg.name === 'tiktoken-rs' && pkg.license === 'MIT') {
+      notices = ['tiktoken-rs','tiktoken'].map(name => read(join(root,'scripts/licenses',name+'.txt')))
+    }
     if (!notices.length && pkg.name === 'alloc-stdlib') {
       notices = crateFiles(packages.find(p => p.name === 'alloc-no-stdlib'))
     }

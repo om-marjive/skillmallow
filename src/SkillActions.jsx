@@ -1,3 +1,4 @@
+import {tokenLabel,tokenHint} from './tokens.mjs'
 import {Findings} from './Security'
 import {bin,skillFolder} from './platform.mjs'
 import React, {createContext, useContext, useEffect, useRef, useState} from 'react'
@@ -87,6 +88,7 @@ function InstallDialog({request,api,finish,close}) {
       review.folders?<div className="ss-choices"><h3>Choose the skill folder</h3>
         {review.folders.map(path=><button key={path} onClick={()=>setFolder(path)}>{path||'Repository root'}<Icon name="right"/></button>)}
       </div>:<>
+        {Number.isSafeInteger(review.tokens)&&<p title={tokenHint}>SKILL.md · ≈ {tokenLabel(review.tokens)}</p>}
         <Findings report={review.security} preview/>
         <details><summary>Review SKILL.md</summary><pre>{review.instructions}</pre></details>
         <details><summary>{review.files.length} {review.files.length===1?'file':'files'} · {formatBytes(review.files.reduce((n,f)=>n+f.size,0))}</summary>
@@ -137,6 +139,7 @@ function UpdateDialog({request,api,finish,close}) {
       !report.changes.length?<p role="status">This skill is up to date.</p>:<>
         <p><b>Update available</b> · {report.current.slice(0,10)} → {report.latest.slice(0,10)}</p>
         <details open><summary>File changes ({report.changes.length})</summary><pre>{report.changes.join('\n')}</pre></details>
+        {Number.isSafeInteger(report.tokens)&&<p title={tokenHint}>SKILL.md · ≈ {tokenLabel(report.tokens)}</p>}
         <Findings report={report.security} preview/>
         <details><summary>Review new SKILL.md</summary><pre>{report.instructions}</pre></details>
         {report.blocked?<p className="ss-action-error">{report.blocked}</p>:
