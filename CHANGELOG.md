@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Disable and re-enable personal or shared skill folders, with conflict checks before every move.
+
 - Added a Windows x64 installer, native Windows file actions and Recycle Bin support for local skill folders.
 
 ## v0.14.0

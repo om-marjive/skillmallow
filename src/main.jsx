@@ -21,6 +21,7 @@ if(isTauri()){
   const manager={
     review:(source,slug,folder)=>invoke('review_install',{source,slug,folder}),
     install:(id,agent)=>invoke('install_skill',{id,agent}),
+    enable:(id,enabled)=>invoke('set_skill_enabled',{id,enabled}),
     uninstall:id=>invoke('uninstall_skill',{id})
   }
   const openSkill=(id,action)=>invoke('open_skill',{id,action})

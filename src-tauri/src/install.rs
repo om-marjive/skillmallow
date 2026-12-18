@@ -162,6 +162,12 @@ pub(crate) fn safe_root(path: &Path, create: bool) -> Result<()> {
 
 fn available(root: &Path, slug: &str) -> Result<()> {
     safe_root(root, false)?;
+    let disabled = root.with_file_name(crate::inventory::DISABLED);
+    safe_root(&disabled, false)?;
+    if !matches!(fs::symlink_metadata(disabled.join(slug)),Err(e) if e.kind()==ErrorKind::NotFound)
+    {
+        return Err("A disabled copy exists here. Enable it from the library.");
+    }
     match fs::symlink_metadata(root.join(slug)) {
         Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
         Ok(_) => Err(EXISTS),
@@ -381,7 +387,7 @@ pub async fn review_install(
 // Publish the staged directory in one move. A collision, even an empty
 // directory or a broken link created after preview, must never be replaced.
 #[cfg(target_os = "macos")]
-fn publish(from: &Path, to: &Path) -> Result<()> {
+pub(crate) fn publish(from: &Path, to: &Path) -> Result<()> {
     use std::{ffi::CString, os::unix::ffi::OsStrExt};
     let from = CString::new(from.as_os_str().as_bytes()).map_err(|_| WRITE)?;
     let to = CString::new(to.as_os_str().as_bytes()).map_err(|_| WRITE)?;
@@ -404,7 +410,7 @@ fn publish(from: &Path, to: &Path) -> Result<()> {
 }
 
 #[cfg(windows)]
-fn publish(from: &Path, to: &Path) -> Result<()> {
+pub(crate) fn publish(from: &Path, to: &Path) -> Result<()> {
     safe_root(from.parent().ok_or(ROOT)?, false)?;
     safe_root(to.parent().ok_or(ROOT)?, false)?;
     crate::win::move_new(from, to).map_err(|e| {
@@ -417,7 +423,7 @@ fn publish(from: &Path, to: &Path) -> Result<()> {
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
-fn publish(_: &Path, _: &Path) -> Result<()> {
+pub(crate) fn publish(_: &Path, _: &Path) -> Result<()> {
     Err("Installation requires macOS.")
 }
 

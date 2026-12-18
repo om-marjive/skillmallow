@@ -16,13 +16,17 @@ export function InstallButton({source,slug,installed}) {
   </button>
 }
 
-export function UninstallButton({loc}) {
+export function LocationButtons({loc}) {
   const start=useContext(Actions)
   if(!start||!loc.remove_kind)return null
-  return <button className="ss-uninstall" aria-label={'Uninstall '+loc.name+' at '+loc.path}
+  return <>
+    {loc.remove_kind==='folder'&&<button onClick={()=>start({loc,toggle:true})}
+      aria-label={(loc.disabled?'Enable ':'Disable ')+loc.name+' at '+loc.path}>
+      {loc.disabled?'Enable':'Disable'}</button>}
+    <button className="ss-uninstall" aria-label={'Uninstall '+loc.name+' at '+loc.path}
     onClick={()=>start({loc})}>
     <Icon name="trash" size={15}/>Uninstall
-  </button>
+  </button></>
 }
 
 function Dialog({close,busy,title,children,footer}) {
@@ -96,16 +100,22 @@ function InstallDialog({request,api,finish,close}) {
   </Dialog>
 }
 
-function UninstallDialog({request,api,finish,close}) {
-  const {loc}=request
+function LocationDialog({request,api,finish,close}) {
+  const {loc,toggle}=request
+  const verb=toggle?(loc.disabled?'Enable':'Disable'):'Uninstall'
   const shared=loc.source==='Shared folder'
   const link=loc.remove_kind==='link'
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
-  const uninstall=async()=>{
+  const confirm=async()=>{
     if(busy)return
     setBusy(true)
     try {
+      if(toggle){
+        await api.enable(loc.folders[0].open_id,loc.disabled)
+        await finish(verb+'d '+loc.name)
+        return
+      }
       await api.uninstall(loc.folders[0].open_id)
       await finish('Moved '+loc.name+' to '+bin+' · '+(shared?'Shared folder':agents[loc.provider]))
     } catch(err) {
@@ -113,16 +123,17 @@ function UninstallDialog({request,api,finish,close}) {
       setBusy(false)
     }
   }
-  return <Dialog close={close} busy={busy} title="Uninstall skill?"
-    footer={<button className="ss-danger" disabled={busy||!!error} onClick={uninstall}>
-      {busy?'Moving…':'Move to '+bin}</button>}>
+  return <Dialog close={close} busy={busy} title={verb+" skill?"}
+    footer={<button className={toggle?'ss-primary':'ss-danger'} disabled={busy||!!error} onClick={confirm}>
+      {busy?'Moving…':toggle?verb+' skill':'Move to '+bin}</button>}>
     <div className="ss-review-title"><strong>{loc.name}</strong>
       <span>{shared?'Shared · Codex & OpenBot':agents[loc.provider]}</span></div>
     <code className="ss-remove-path">{skillFolder(loc.path)}</code>
-    {shared&&<p><b>This removes access for all agents using this shared location, including Codex and OpenBot.</b></p>}
+    {shared&&<p><b>This affects all agents using this shared folder, including Codex and OpenBot.</b></p>}
+    {toggle?<p>{loc.disabled?'The folder will move back into the agent’s skills directory.':'The folder will move out of the agent’s skills directory. Your files stay intact and you can enable this copy again.'} Restart the agent if needed.</p>:<>
     <p>{link?'Only this link moves to '+bin+'. The original folder stays in place.':
       'The entire folder moves to '+bin+', including supporting files and any local changes.'}</p>
-    <p>You can restore it from {bin} until you empty it.</p>
+    <p>You can restore it from {bin} until you empty it.</p></>}
     {error&&<p className="ss-action-error" role="alert">{error}</p>}
   </Dialog>
 }
@@ -143,7 +154,7 @@ export default function SkillActions({api,reload,children}) {
   }
   return <Actions.Provider value={api?start:null}>
     {children}
-    {request&&(request.loc?<UninstallDialog {...{request,api,finish,close}}/>:
+    {request&&(request.loc?<LocationDialog {...{request,api,finish,close}}/>:
       <InstallDialog {...{request,api,finish,close}}/>)}
     {notice&&<div className="ss-action-notice" role="status"><Icon name="tick"/>{notice}</div>}
   </Actions.Provider>

@@ -2,7 +2,7 @@ import {managerName,manifestPath} from './platform.mjs'
 import React, {useState} from 'react'
 import {agents} from './inventory.mjs'
 import {Icon, Mark} from './Icons'
-import {UninstallButton} from './SkillActions'
+import {LocationButtons} from './SkillActions'
 
 function FileActions({loc,folder,path,openSkill,copy,copied}) {
   const [pending,setPending]=useState('')
@@ -32,7 +32,7 @@ function FileActions({loc,folder,path,openSkill,copy,copied}) {
         <button aria-label={'Copy '+path} onClick={()=>copy(path)}>
           <Icon name={copied===path?'tick':'copy'} size={15}/>{copied===path?'Copied':'Copy path'}
         </button>
-        {available&&loc.folders[0]===folder&&<UninstallButton loc={loc}/>}
+        {available&&loc.folders[0]===folder&&<LocationButtons loc={loc}/>}
       </div>
       {(!available||error)&&<p role="alert">{error||'This file is unavailable. Rescan the library to check its location.'}</p>}
     </>}
@@ -46,7 +46,7 @@ export default function SkillLocation({loc,openSkill,copy,copied}) {
     <div className="ss-location-head">
       <Mark id={loc.provider}/><b>{agents[loc.provider]}{loc.workspace?' · '+loc.workspace:''}</b>
       <span>{loc.source}{loc.version&&' · Version '+loc.version}{loc.assignment_version&&' · Assignment '+loc.assignment_version}</span>
-      {loc.workspace&&<span className={loc.disabled?'ss-disabled':'ss-enabled'}>{loc.disabled?'Disabled':'Enabled'}</span>}
+      {(loc.workspace||loc.disabled)&&<span className={loc.disabled?'ss-disabled':'ss-enabled'}>{loc.disabled?'Disabled':'Enabled'}</span>}
     </div>
     <FileActions key={primary.open_id} folder={primary} path={loc.path} {...actions}/>
     {mirrors.map(folder=><details className="ss-mirror" key={folder.path}>

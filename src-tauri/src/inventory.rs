@@ -13,6 +13,7 @@ use std::{
     path::{Component, Path, PathBuf},
 };
 
+pub(crate) const DISABLED: &str = ".skillmallow-disabled";
 const MAX_SKILL: u64 = 1024 * 1024;
 const MAX_LOCK: u64 = 8 * MAX_SKILL;
 
@@ -286,9 +287,13 @@ impl Scanner<'_> {
             source: loc.source,
             origin: origin::lookup(dir, loc, &header.extra, &self.sources),
             workspace: loc.workspace.map(str::to_owned),
-            disabled: loc
-                .assignment
-                .is_some_and(|(_, a)| a.enabled == Some(false)),
+            disabled: dir
+                .parent()
+                .and_then(Path::file_name)
+                .is_some_and(|v| v == DISABLED)
+                || loc
+                    .assignment
+                    .is_some_and(|(_, a)| a.enabled == Some(false)),
             version: header.version,
             assignment_version,
             excerpt: body.chars().take(3200).collect(),
@@ -329,6 +334,14 @@ impl Scanner<'_> {
         };
         for dir in self.children(path, loc) {
             self.read_skill(&dir, loc);
+        }
+        if matches!(source, "Personal" | "Shared folder") {
+            let disabled = path.with_file_name(DISABLED);
+            if crate::install::safe_root(&disabled, false).is_ok() {
+                for dir in self.children(&disabled, loc) {
+                    self.read_skill(&dir, loc);
+                }
+            }
         }
     }
 

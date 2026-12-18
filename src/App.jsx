@@ -288,7 +288,7 @@ export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,
                 <Icon name="filter"/> Filters{hasFilters&&<span className="ss-dot"/>}
               </button>
               {showFilter&&<div className="ss-pop">
-                {[['shared','Shared across agents'],['disabled','Disabled in OpenBot'],['missingSource','Missing source link'],['builtIns','Include built-in skills']].map(([key,label])=>
+                {[['shared','Shared across agents'],['disabled','Disabled'],['missingSource','Missing source link'],['builtIns','Include built-in skills']].map(([key,label])=>
                   <label key={key}><input type="checkbox" checked={state[key]} onChange={()=>change({[key]:!state[key]})}/>{label}</label>)}
                 <button onClick={()=>{change({disabled:false,shared:false,builtIns:false,missingSource:false});setShowFilter(false)}}>Reset filters</button>
               </div>}
@@ -300,7 +300,7 @@ export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,
           <span className="ss-sr" aria-live="polite">{showing.length} skills shown</span>
           {showing.length>0&&<StorageBar total={total} largest={largest} toggle={()=>change({largest:!largest})}/>}
           {(hasFilters||query||starred)&&<div className="ss-results">
-            {showing.length} {plural(showing.length,'result')}{shared?' · Shared':''}{disabled?' · Disabled in OpenBot':''}{missingSource?' · Missing source link':''}{builtIns?' · Includes built-ins':''}
+            {showing.length} {plural(showing.length,'result')}{shared?' · Shared':''}{disabled?' · Disabled':''}{missingSource?' · Missing source link':''}{builtIns?' · Includes built-ins':''}
             <button onClick={clear}>Clear all</button>
           </div>}
           <div className={'ss-cards ss-'+layout} key={agent+layout+starred+shared+disabled}>

@@ -68,6 +68,30 @@ async fn open_skill(
 }
 
 #[tauri::command]
+async fn set_skill_enabled(
+    locations: tauri::State<'_, Locations>,
+    id: u64,
+    enabled: bool,
+) -> Result<(), String> {
+    #[cfg(any(target_os = "macos", windows))]
+    {
+        let entry = locations
+            .lock()
+            .map_err(|_| "Could not read locations")?
+            .removal(id)?;
+        tauri::async_runtime::spawn_blocking(move || entry.set_enabled(enabled))
+            .await
+            .map_err(|err| err.to_string())?
+            .map_err(String::from)
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        let _ = (locations, id, enabled);
+        Err("Unsupported platform".into())
+    }
+}
+
+#[tauri::command]
 async fn uninstall_skill(locations: tauri::State<'_, Locations>, id: u64) -> Result<(), String> {
     #[cfg(any(target_os = "macos", windows))]
     {
@@ -96,6 +120,7 @@ fn main() {
             install::review_install,
             install::install_skill,
             uninstall_skill,
+            set_skill_enabled,
             open_skill,
             marketplace::marketplace,
             marketplace::open_repo,

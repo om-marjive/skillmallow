@@ -1,6 +1,9 @@
 //! Uninstall one scanned installation through the operating system.
 use super::{Target, Targets, MAX_SKILL, STALE};
-use crate::{install::safe_root, inventory::read_text};
+use crate::{
+    install::{publish, safe_root},
+    inventory::{read_text, DISABLED},
+};
 #[cfg(target_os = "macos")]
 use objc2_foundation::{NSFileManager, NSString, NSURL};
 use sha2::{Digest, Sha256};
@@ -63,7 +66,7 @@ impl Removal {
     fn capture(target: &Target, hash: &str) -> Option<Self> {
         let dir = &target.dir;
         let root = dir.parent()?;
-        if root.file_name()? != "skills"
+        if (root.file_name()? != "skills" && root.file_name()? != DISABLED)
             || dir.file_name()?.to_str()?.starts_with('.')
             || dir.to_str()?.chars().any(char::is_control)
         {
@@ -133,6 +136,22 @@ impl Removal {
             .map(|s| PathBuf::from(s.to_string())))
     }
 
+    pub fn set_enabled(self, enabled: bool) -> Result<(), &'static str> {
+        let dir = self.checked_path()?;
+        let root = dir.parent().ok_or(STALE)?;
+        let was_disabled = root.file_name().is_some_and(|n| n == DISABLED);
+        if was_disabled != enabled || self.kind != "folder" || self.target.entry.is_symlink() {
+            return Err(STALE);
+        }
+        let destination = root.with_file_name(if enabled { "skills" } else { DISABLED });
+        safe_root(&destination, true)?;
+        let to = destination.join(dir.file_name().ok_or(STALE)?);
+        if !matches!(fs::symlink_metadata(&to),Err(e) if e.kind()==ErrorKind::NotFound) {
+            return Err("Another copy already exists at the destination. Nothing was moved.");
+        }
+        publish(self.checked_path()?, &to)
+    }
+
     pub fn trash(self) -> Result<(), &'static str> {
         #[cfg(windows)]
         {
@@ -168,6 +187,42 @@ mod tests {
             .folders[0]
             .open_id
             .unwrap()
+    }
+
+    #[test]
+    fn toggle_preserves_local_files_rechecks_ids_and_never_overwrites() {
+        let temp = tempfile::tempdir().unwrap();
+        let home = temp.path().canonicalize().unwrap();
+        let active = home.join(".agents/skills/demo");
+        skill(&active);
+        fs::write(active.join("notes.txt"), "my notes").unwrap();
+        let scan_entry = |disabled| {
+            let inv = library(&home);
+            let records: Vec<_> = inv
+                .records
+                .iter()
+                .filter(|r| r.disabled == disabled)
+                .collect();
+            assert_eq!(records.len(), 2);
+            inv.targets
+                .removal(records[0].folders[0].open_id.unwrap())
+                .unwrap()
+        };
+        let entry = scan_entry(false);
+        assert!(entry.clone().set_enabled(true).is_err());
+        entry.clone().set_enabled(false).unwrap();
+        assert!(!active.exists());
+        assert!(entry.set_enabled(false).is_err());
+        let paused = scan_entry(true);
+        fs::create_dir(&active).unwrap();
+        assert!(paused.clone().set_enabled(true).is_err());
+        fs::remove_dir(&active).unwrap();
+        paused.set_enabled(true).unwrap();
+        assert_eq!(
+            fs::read_to_string(active.join("notes.txt")).unwrap(),
+            "my notes"
+        );
+        scan_entry(false);
     }
 
     #[test]
