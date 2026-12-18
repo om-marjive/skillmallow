@@ -5,8 +5,8 @@
 <h1 align="center">SkillMallow</h1>
 
 <p align="center">
-  <strong>Install skills, compare copies and see which agents share them.</strong><br>
-  A skill manager for Codex, Claude Code, Antigravity and OpenBot on macOS and Windows.
+  <strong>Find your installed skills across Codex, Claude Code, Antigravity and OpenBot.</strong><br>
+  Search your library or discover new skills and apps in the Marketplace.
 </p>
 
 <p align="center">
@@ -16,15 +16,21 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-demo.mp4">
+    <img src="docs/images/skillmallow-demo.jpg" width="800" alt="Download the 25-second SkillMallow demo showing library search and the Marketplace"><br>
+    <strong>SkillMallow in 25 seconds · Download the demo (MP4, 6 MB)</strong>
+  </a>
+</p>
+
+<p align="center">
   <a href="#get-started">Get started</a> &nbsp;·&nbsp;
+  <a href="#find-a-skill">Find a skill</a> &nbsp;·&nbsp;
   <a href="#compare-copies">Compare copies</a> &nbsp;·&nbsp;
   <a href="#discover-skills-and-apps">Marketplace</a> &nbsp;·&nbsp;
   <a href="#privacy">Privacy</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">User guide</a> &nbsp;·&nbsp;
   <a href="#credits-and-licensing">License</a>
 </p>
-
-![SkillMallow library showing sample skills, disk usage, agent labels and version differences](docs/images/library.png)
 
 <p align="center"><sub>All previews use sample data. Marketplace counts and rankings are illustrative.</sub></p>
 
@@ -60,6 +66,8 @@ To build a standalone copy, run `npm run app`. On Windows, find the setup file i
 ## Find a skill
 
 Press **⌘ K** on Mac or **Ctrl K** on Windows and type a name, author or repository. Select an agent to narrow the results. Open any card to see each installation, read its instructions or reveal the exact folder in Finder or File Explorer.
+
+![SkillMallow library showing sample skills, disk usage, agent labels and version differences](docs/images/library.png)
 
 To remove a copy, choose **Uninstall** beside its location and confirm the move to Trash or the Recycle Bin. Removing a shared folder affects every agent that reads it. [Which copies can I remove?](docs/guide.md#uninstall-a-skill)
 
@@ -104,6 +112,8 @@ Rust handles scanning and validation. Tauri hosts the React interface. See the [
 ### Credits and licensing
 
 SkillMallow’s original code is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies and substantial portions of the code. Third-party code, fonts and other assets retain their own terms.
+
+The demo uses an excerpt of “Happy Beats / Business Moves, Vol. 1” by [Sascha Ende, ende.app](https://ende.app/en) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). We adjusted the volume, added fades and mixed in sound effects.
 
 The four mascots were drawn for SkillMallow. [Jellico](https://jellico.vercel.app/#who) inspired the color palette and character switcher. [React Bits](https://reactbits.dev) by David Haz supplies Magnet and CountUp under its [own terms](public/React-Bits-LICENSE.txt). [Bagel Fat One](public/Bagel-Fat-One-LICENSE.txt) and [Figtree](public/Figtree-LICENSE.txt) are bundled through Fontsource. See also the notices for [Motion](public/Motion-LICENSE.txt) and [React](public/React-LICENSE.txt).
 
