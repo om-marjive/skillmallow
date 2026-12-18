@@ -31,9 +31,13 @@ Review the source and file list before installing. A listed repository or local 
 
 ## Opening SkillMallow on macOS
 
-SkillMallow 0.14.0 uses an ad hoc signature. It has no Apple Developer ID signature or notarization, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445). If macOS reports malware or damage, do not open the app.
+SkillMallow 0.15.0 for Mac uses an ad hoc signature. It has no Apple Developer ID signature or notarization, so macOS may block the first launch. See [Apple’s guidance](https://support.apple.com/en-us/102445). If macOS reports malware or damage, do not open the app.
 
 The optional checksum on the release page lets you check file integrity. It does not verify the publisher’s identity.
+
+## Windows installation
+
+The Windows x64 installer is unsigned. Windows may show a SmartScreen warning. Download the installer from the project's GitHub Releases page. The installer runs for the current user. Windows file actions use Notepad, File Explorer and the Recycle Bin. Only local folders with no directory links are eligible for changes.
 
 ## Before distributing a build
 

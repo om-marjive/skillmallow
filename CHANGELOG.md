@@ -2,7 +2,7 @@
 
 [Back to SkillMallow](README.md)
 
-## Unreleased
+## v0.15.0
 
 - Estimate tokens locally in the library and skill previews. Compare the full instructions with a selectable context size.
 
