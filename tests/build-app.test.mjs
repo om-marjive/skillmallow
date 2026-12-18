@@ -30,3 +30,14 @@ test('the local path check covers nested resources and binaries without printing
       err => err.message.includes('Do not distribute') && !err.message.includes(prefix))
   }
 })
+
+test('Windows installer may patch only the Tauri NSIS type marker',async()=>{
+  const {verifyWindows}=await import('../scripts/verify-windows.mjs')
+  const binary=type=>Buffer.from('MZ--__TAURI_BUNDLE_TYPE_VAR_'+type+'--payload')
+  assert.match(verifyWindows(binary('UNK'),binary('NSS')),/NSIS/)
+  assert.match(verifyWindows(binary('UNK'),binary('UNK')),/Identical/)
+  assert.throws(()=>verifyWindows(binary('UNK'),binary('MSI')))
+  const changed=binary('NSS')
+  changed[1]=0
+  assert.throws(()=>verifyWindows(binary('UNK'),changed))
+})

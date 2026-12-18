@@ -19,11 +19,6 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Build Windows installer with notices
         run: npm run app
-      - name: Test native commands
-        shell: pwsh
-        run: |
-          $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$HOME=/builder$([char]31)--remap-path-prefix=$pwd=/skillmallow"
-          cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol
       - name: Install and launch in a temporary folder
         shell: pwsh
         run: |
@@ -33,7 +28,8 @@ jobs:
           $process = Start-Process $setup[0].FullName -ArgumentList '/S',"/D=$dir" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw 'Installation failed' }
           $exe = Join-Path $dir 'skillmallow.exe'
-          if ((Get-FileHash $exe).Hash -ne (Get-FileHash src-tauri/target/release/skillmallow.exe).Hash) { throw 'Executable mismatch' }
+          node scripts/verify-windows.mjs src-tauri/target/release/skillmallow.exe $exe
+          if ($LASTEXITCODE -ne 0) { throw 'Executable mismatch' }
           if (!(Test-Path "$dir/gen/Third-Party-Notices.txt")) { throw 'Notices missing' }
           $app = Start-Process $exe -PassThru
           try {
@@ -53,6 +49,11 @@ jobs:
           $hash = (Get-FileHash "release/$name").Hash.ToLowerInvariant()
           "$hash  $name" | Set-Content -Encoding ascii "release/$name.sha256"
           Write-Host $hash
+      - name: Test native commands
+        shell: pwsh
+        run: |
+          $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$HOME=/builder$([char]31)--remap-path-prefix=$pwd=/skillmallow"
+          cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: skillmallow-windows-x64

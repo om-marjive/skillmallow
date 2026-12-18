@@ -1,4 +1,5 @@
 import React from 'react'
+import {windows} from './platform.mjs'
 import {Icon} from './Icons'
 import {agents} from './inventory.mjs'
 import {diskLabel,formatBytes} from './storage.mjs'
@@ -43,7 +44,7 @@ export function DiskUsage({places,measure}) {
           <div><strong>{diskLabel(size)}</strong><small>{count(size.files,'file')}</small></div>
         </div>
       })}
-      <p>Disk space uses allocated file blocks. Compression, shared blocks and filesystem overhead can affect the space freed by removing files.</p>
+      <p>{windows?'Windows reports file lengths. Allocated storage may differ.':'Disk space uses allocated file blocks. Compression, shared blocks and filesystem overhead can affect the space freed by removing files.'}</p>
     </div>
   </details>
 }
