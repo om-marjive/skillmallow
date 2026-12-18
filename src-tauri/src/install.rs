@@ -89,7 +89,33 @@ pub(crate) fn revision(value: &str) -> bool {
     value.len() == 40 && value.bytes().all(|c| c.is_ascii_hexdigit())
 }
 
+#[cfg(any(windows, test))]
+fn windows_name(s: &str) -> bool {
+    let stem = s
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .trim_end()
+        .to_ascii_uppercase();
+    !s.ends_with(['.', ' '])
+        && !s.contains(['<', '>', '"', ':', '|', '?', '*'])
+        && !matches!(
+            stem.as_str(),
+            "AUX" | "CON" | "NUL" | "PRN" | "CONIN$" | "CONOUT$"
+        )
+        && !["COM", "LPT"].iter().any(|prefix| {
+            matches!(
+                stem.strip_prefix(prefix),
+                Some("1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³")
+            )
+        })
+}
+
 fn slug_ok(s: &str) -> bool {
+    #[cfg(windows)]
+    if !windows_name(s) {
+        return false;
+    }
     (1..=128).contains(&s.len())
         && s.as_bytes()[0].is_ascii_alphanumeric()
         && s.bytes()
@@ -106,10 +132,22 @@ pub(crate) fn safe_root(path: &Path, create: bool) -> Result<()> {
     let mut dir = PathBuf::new();
     for part in path.components() {
         match part {
+            #[cfg(windows)]
+            Component::Prefix(p)
+                if matches!(
+                    p.kind(),
+                    std::path::Prefix::Disk(_) | std::path::Prefix::VerbatimDisk(_)
+                ) =>
+            {
+                dir.push(part);
+                continue;
+            }
             Component::RootDir | Component::Normal(_) => dir.push(part),
             _ => return Err(ROOT),
         }
         match fs::symlink_metadata(&dir) {
+            #[cfg(windows)]
+            Ok(meta) if crate::win::reparse(&meta) => return Err(ROOT),
             Ok(meta) if meta.is_dir() => (),
             Err(e) if e.kind() == ErrorKind::NotFound => {
                 if create {
@@ -157,6 +195,10 @@ fn destinations(home: &Path, slug: &str) -> Vec<Destination> {
 fn remote_path(path: &str) -> bool {
     path.len() <= 1024
         && path.split('/').all(|part| {
+            #[cfg(windows)]
+            if !windows_name(part) {
+                return false;
+            }
             !matches!(part, "" | "." | "..")
                 && part.len() <= 255
                 && !part.contains(['\\', ':'])
@@ -361,7 +403,20 @@ fn publish(from: &Path, to: &Path) -> Result<()> {
     }
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn publish(from: &Path, to: &Path) -> Result<()> {
+    safe_root(from.parent().ok_or(ROOT)?, false)?;
+    safe_root(to.parent().ok_or(ROOT)?, false)?;
+    crate::win::move_new(from, to).map_err(|e| {
+        if e.kind() == ErrorKind::AlreadyExists {
+            EXISTS
+        } else {
+            WRITE
+        }
+    })
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn publish(_: &Path, _: &Path) -> Result<()> {
     Err("Installation requires macOS.")
 }

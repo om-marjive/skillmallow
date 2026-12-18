@@ -148,7 +148,13 @@ cargo test --manifest-path src-tauri/Cargo.toml this_mac -- --ignored --nocaptur
 cargo test --manifest-path src-tauri/Cargo.toml live_ -- --ignored --nocapture
 ```
 
-### Package a disk image
+### Windows build
+
+On Windows x64 with the Rust MSVC toolchain, Visual Studio C++ build tools, WebView2 and Node.js 22.12 or later, run `npm ci`, `npm test` and `npm run app`. The per-user NSIS installer is in `src-tauri/target/release/bundle/nsis/`. The Windows workflow also tests an isolated installation and launch.
+
+Use **Ctrl K** to search. Open instructions in Notepad or reveal them in File Explorer. SkillMallow uses the Windows user profile and checks `AppData/Roaming/OpenBot/openbot.db` for compatible OpenBot workspaces. Storage on Windows reports file lengths. Only local, unlinked folders can be moved to the Recycle Bin. Linked skills stay available for inspection.
+
+## Package a disk image
 
 The packaging script targets Apple silicon. It was tested with macOS 27, its `diskutil image` commands, Python 3.15 and the development tools above. Use Python 3.11 or newer. From the project root after `npm ci`, run the following commands.
 

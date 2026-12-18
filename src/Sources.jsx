@@ -55,7 +55,7 @@ function Source({group,save,copy,copied,check,statuses}) {
         <input autoFocus aria-label="Repository or website" maxLength={1024} placeholder="https://github.com/owner/repo" value={draft} onChange={e=>{setDraft(e.target.value);setError('')}}/>
       </label>
       {error&&<p role="alert">{error}</p>}
-      <div>Only saved on this Mac. Applies to linked copies of this installation.</div>
+      <div>Saved only on this device. Applies to linked copies of this installation.</div>
       <div className="ss-origin-actions">
         <button type="submit">Save link</button>
         <button type="button" onClick={()=>setEditing(false)}>Cancel</button>

@@ -2,6 +2,10 @@
 
 [Back to SkillMallow](README.md)
 
+## Unreleased
+
+- Added a Windows x64 installer, native Windows file actions and Recycle Bin support for local skill folders.
+
 ## v0.14.0
 
 - Install individual public GitHub skills from Marketplace after reviewing the instructions, files and destination.

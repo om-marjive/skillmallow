@@ -1,13 +1,28 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 mod install;
 mod inventory;
 mod marketplace;
 mod source_check;
+#[cfg(windows)]
+mod win;
 
 use inventory::access::{Action, Targets};
 use std::{
     path::{Path, PathBuf},
     sync::Mutex,
 };
+
+fn curl() -> std::process::Command {
+    #[cfg(windows)]
+    {
+        win::system("curl.exe")
+    }
+    #[cfg(not(windows))]
+    {
+        std::process::Command::new("/usr/bin/curl")
+    }
+}
 
 fn config_root(home: &Path, key: &str, fallback: &str) -> PathBuf {
     std::env::var_os(key)
@@ -54,7 +69,7 @@ async fn open_skill(
 
 #[tauri::command]
 async fn uninstall_skill(locations: tauri::State<'_, Locations>, id: u64) -> Result<(), String> {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     {
         let removal = locations
             .lock()
@@ -65,7 +80,7 @@ async fn uninstall_skill(locations: tauri::State<'_, Locations>, id: u64) -> Res
             .map_err(|err| err.to_string())?
             .map_err(String::from)
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         let _ = (locations, id);
         Err("Moving to Trash requires macOS.".into())

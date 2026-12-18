@@ -1,0 +1,12 @@
+{
+  "app": {
+    "windows": [
+      { "label": "main", "title": "SkillMallow", "width": 1100, "height": 796, "minWidth": 740, "minHeight": 530, "backgroundColor": "#FFD555" }
+    ]
+  },
+  "bundle": {
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "windows": { "nsis": { "installMode": "currentUser", "installerIcon": "icons/icon.ico" } }
+  }
+}

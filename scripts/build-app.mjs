@@ -10,7 +10,7 @@ import { buildNotices } from './notices.mjs'
 const root = fileURLToPath(new URL('../', import.meta.url))
 const separator = '\u001f'
 
-export function rustFlags(env, home, project) {
+export function rustFlags(env, home, project, platform=process.platform) {
   const existing = env.CARGO_ENCODED_RUSTFLAGS ??
     (env.RUSTFLAGS || '').split(/\s+/).filter(Boolean).join(separator)
   const flags = [existing]
@@ -20,7 +20,7 @@ export function rustFlags(env, home, project) {
   }
   // Apple's linker can also embed absolute paths to precompiled Rust archives.
   // Omit that debug map before signing instead of modifying the signed app.
-  flags.push('-C', 'link-arg=-Wl,-S')
+  if(platform==='darwin')flags.push('-C', 'link-arg=-Wl,-S')
   return flags.filter(Boolean).join(separator)
 }
 
@@ -53,11 +53,22 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   mkdirSync(join(root, 'src-tauri/gen'), {recursive:true})
   writeFileSync(join(root, 'src-tauri', noticeFile), notices)
   const resources = [...config.bundle.resources, noticeFile]
-  const build = spawnSync('tauri', ['build', '--bundles', 'app', '--config',
+  const win=process.platform==='win32'
+  const build = spawnSync(process.execPath, [join(root,'node_modules/@tauri-apps/cli/tauri.js'),'build', '--bundles', win?'nsis':'app', '--config',
     JSON.stringify({bundle:{resources}})], { cwd: root, env, stdio: 'inherit' })
   if (build.error) throw build.error
   if (build.status !== 0) process.exit(build.status || 1)
   const target = resolve(root, env.CARGO_TARGET_DIR || 'src-tauri/target')
+  if(win){
+    const setup=join(target,'release/bundle/nsis')
+    const prefixes=[homedir()+'\\', resolve(root)+'\\']
+    checkBundle(setup,prefixes)
+    const binary=readFileSync(join(target,'release/skillmallow.exe'))
+    if(prefixes.some(p=>binary.includes(p)||binary.includes(Buffer.from(p,'utf16le'))))
+      throw new Error('Local path found in Windows build.')
+    console.log('Checked Windows executable and installer for local paths.')
+    process.exit(0)
+  }
   const bundle = join(target, 'release/bundle/macos', config.productName + '.app')
   try {
     checkBundle(bundle, [homedir() + '/', root, '/var/folders/'])

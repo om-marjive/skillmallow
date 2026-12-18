@@ -85,6 +85,12 @@ struct Location<'a> {
 }
 
 pub(crate) fn label(home: &Path, file: &Path) -> String {
+    #[cfg(windows)]
+    {
+        let _ = home;
+        dunce::simplified(file).to_string_lossy().replace('/', "\\")
+    }
+    #[cfg(not(windows))]
     file.strip_prefix(home)
         .map(|p| format!("~/{}", p.display()))
         .unwrap_or_else(|_| file.display().to_string())
@@ -119,7 +125,12 @@ fn file_key(file: &Path) -> Option<String> {
     let meta = fs::metadata(file).ok()?;
     Some(format!("{}:{}", meta.dev(), meta.ino()))
 }
-#[cfg(not(unix))]
+#[cfg(windows)]
+fn file_key(file: &Path) -> Option<String> {
+    let (volume, id) = crate::win::identity(&file.canonicalize().ok()?)?;
+    Some(format!("{volume}:{id}"))
+}
+#[cfg(not(any(unix, windows)))]
 fn file_key(file: &Path) -> Option<String> {
     file.canonicalize()
         .ok()
@@ -248,7 +259,7 @@ impl Scanner<'_> {
             folders.push(folder);
         }
         let hash = format!("{:x}", Sha256::digest(original.as_bytes()));
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", windows))]
         let remove_kind = if matches!(loc.source, "Personal" | "Shared folder")
             && loc.workspace.is_none()
             && loc.assignment.is_none()
@@ -264,9 +275,9 @@ impl Scanner<'_> {
             name: name.to_string(),
             description: description.split_whitespace().collect::<Vec<_>>().join(" "),
             hash,
-            #[cfg(target_os = "macos")]
+            #[cfg(any(target_os = "macos", windows))]
             remove_kind,
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(not(any(target_os = "macos", windows)))]
             remove_kind: None,
             file_key: file_key(&file),
             path: label(self.home, &file),
@@ -476,6 +487,17 @@ impl Scanner<'_> {
     }
 }
 
+fn openbot_path(home: &Path) -> PathBuf {
+    #[cfg(windows)]
+    {
+        home.join("AppData/Roaming/OpenBot/openbot.db")
+    }
+    #[cfg(not(windows))]
+    {
+        home.join("Library/Application Support/OpenBot/openbot.db")
+    }
+}
+
 pub fn scan(home: &Path, codex: &Path, claude: &Path) -> Inventory {
     let mut reader = Scanner {
         home,
@@ -509,7 +531,7 @@ pub fn scan(home: &Path, codex: &Path, claude: &Path) -> Inventory {
     for provider in ["codex", "openbot"] {
         reader.folder(&home.join(".agents/skills"), provider, "Shared folder");
     }
-    reader.openbot(&home.join("Library/Application Support/OpenBot/openbot.db"));
+    reader.openbot(&openbot_path(home));
     reader.result.storage = reader.meter.finish();
     reader.result
 }
@@ -577,7 +599,7 @@ mod tests {
     fn openbot_does_not_double_count_mirrors() {
         let temp = tempfile::tempdir().unwrap();
         let root = temp.path();
-        let db = root.join("Library/Application Support/OpenBot/openbot.db");
+        let db = openbot_path(root);
         fs::create_dir_all(db.parent().unwrap()).unwrap();
         let conn = Connection::open(&db).unwrap();
         conn.execute_batch("CREATE TABLE projection_agents(agent_json TEXT)")

@@ -24,6 +24,10 @@ tempfile = "3"
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["NSFileManager", "NSURL", "NSString", "NSError"] }
 
+[target.'cfg(windows)'.dependencies]
+dunce = "1"
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_SystemInformation", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
 [features]
 custom-protocol = ["tauri/custom-protocol"]
 

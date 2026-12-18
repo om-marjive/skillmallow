@@ -1,5 +1,23 @@
 use super::*;
+#[cfg(unix)]
 use std::os::unix::fs::symlink;
+
+#[test]
+fn windows_device_names_and_aliases_are_rejected() {
+    for name in [
+        "cOn.md",
+        "f.",
+        "bad ",
+        "dir:stream",
+        "lpt9",
+        "Com¹.txt",
+        "NUL .md",
+        "what?",
+    ] {
+        assert!(!windows_name(name));
+    }
+    assert!(windows_name("console.md"));
+}
 
 const DOC: &str = "---\nname: demo\ndescription: Test skill\n---\nReview this.";
 fn blob(path: &str) -> Entry {
@@ -96,6 +114,7 @@ fn interrupted_or_mismatched_download_never_publishes() {
 }
 
 #[test]
+#[cfg(unix)]
 fn links_and_late_collisions_cannot_replace_existing_files() {
     let tmp = tempfile::tempdir().unwrap();
     let home = tmp.path().canonicalize().unwrap();

@@ -1,0 +1,61 @@
+name: Windows installer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Test frontend
+        run: node --test tests/*.test.mjs
+      - name: Build Windows installer with notices
+        run: npm run app
+      - name: Test native commands
+        shell: pwsh
+        run: |
+          $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$HOME=/builder$([char]31)--remap-path-prefix=$pwd=/skillmallow"
+          cargo test --release --locked --manifest-path src-tauri/Cargo.toml --features custom-protocol
+      - name: Install and launch in a temporary folder
+        shell: pwsh
+        run: |
+          $setup = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
+          if ($setup.Count -ne 1) { throw 'Expected one NSIS installer' }
+          $dir = Join-Path $env:RUNNER_TEMP 'SkillMallow Test'
+          $process = Start-Process $setup[0].FullName -ArgumentList '/S',"/D=$dir" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw 'Installation failed' }
+          $exe = Join-Path $dir 'skillmallow.exe'
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash src-tauri/target/release/skillmallow.exe).Hash) { throw 'Executable mismatch' }
+          if (!(Test-Path "$dir/gen/Third-Party-Notices.txt")) { throw 'Notices missing' }
+          $app = Start-Process $exe -PassThru
+          try {
+            for ($i=0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              $app.Refresh()
+              if ($app.HasExited) { throw 'Launch failed' }
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) { break }
+            }
+            if ($app.MainWindowHandle -eq 0 -or !$app.Responding) { throw 'No responsive window' }
+            Write-Host 'Verified installed executable, notices and responsive app window'
+          } finally { if (!$app.HasExited) { $app.Kill() } }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory -Path release | Out-Null
+          $name = "SkillMallow-$version-windows-x64-setup.exe"
+          Copy-Item $setup[0].FullName "release/$name"
+          $hash = (Get-FileHash "release/$name").Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Encoding ascii "release/$name.sha256"
+          Write-Host $hash
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skillmallow-windows-x64
+          path: release/*
+          if-no-files-found: error
+          retention-days: 7

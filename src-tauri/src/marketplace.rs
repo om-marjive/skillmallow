@@ -57,7 +57,7 @@ pub(crate) fn valid_source(source: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b))
 }
 
-// Accept only a GitHub owner/repo. Never pass a feed-supplied URL to macOS.
+// Accept only a GitHub owner/repo. Never pass a feed-supplied URL to the shell.
 fn repo_command(source: &str) -> Result<Command, &'static str> {
     let invalid = "Invalid GitHub repository.";
     if !valid_source(source) {
@@ -71,6 +71,9 @@ fn repo_command(source: &str) -> Result<Command, &'static str> {
     if !valid_source(name) {
         return Err(invalid);
     }
+    #[cfg(windows)]
+    let mut command = crate::win::system("explorer.exe");
+    #[cfg(not(windows))]
     let mut command = Command::new("/usr/bin/open");
     command.arg(format!("https://github.com/{name}"));
     Ok(command)
@@ -79,11 +82,21 @@ fn repo_command(source: &str) -> Result<Command, &'static str> {
 #[tauri::command]
 pub async fn open_repo(source: String) -> Result<(), String> {
     let mut command = repo_command(&source)?;
-    let output = tauri::async_runtime::spawn_blocking(move || command.output()).await;
-    if matches!(output, Ok(Ok(out)) if out.status.success()) {
-        Ok(())
-    } else {
-        Err("Couldn’t open GitHub in the default browser.".into())
+    #[cfg(windows)]
+    {
+        return command
+            .spawn()
+            .map(|_| ())
+            .map_err(|_| "Couldn’t open GitHub.".into());
+    }
+    #[cfg(not(windows))]
+    {
+        let output = tauri::async_runtime::spawn_blocking(move || command.output()).await;
+        if matches!(output, Ok(Ok(out)) if out.status.success()) {
+            Ok(())
+        } else {
+            Err("Couldn’t open GitHub in the default browser.".into())
+        }
     }
 }
 
@@ -163,13 +176,14 @@ fn download(url: &str, timeout: &str) -> Result<Vec<u8>, &'static str> {
 }
 
 pub(crate) fn request(url: &str, timeout: &str) -> Result<(u16, Vec<u8>), &'static str> {
-    let mut child = Command::new("/usr/bin/curl")
+    let mut child = crate::curl()
         .args([
             "--disable",
             "--globoff",
             "--write-out",
             "%{http_code}",
             "--silent",
+            #[cfg(not(windows))]
             "--compressed",
             "--proto",
             "=https",
@@ -243,6 +257,9 @@ mod tests {
         use std::ffi::OsStr;
         for source in ["Nutlope/hallmark", "Nutlope/hallmark.GIT"] {
             let command = repo_command(source).unwrap();
+            #[cfg(windows)]
+            assert!(std::path::Path::new(command.get_program()).ends_with("explorer.exe"));
+            #[cfg(not(windows))]
             assert_eq!(command.get_program(), OsStr::new("/usr/bin/open"));
             assert_eq!(
                 command.get_args().collect::<Vec<_>>(),

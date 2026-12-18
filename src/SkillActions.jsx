@@ -1,3 +1,4 @@
+import {bin,skillFolder} from './platform.mjs'
 import React, {createContext, useContext, useEffect, useRef, useState} from 'react'
 import {Icon, Mark} from './Icons'
 import {agents} from './inventory.mjs'
@@ -106,7 +107,7 @@ function UninstallDialog({request,api,finish,close}) {
     setBusy(true)
     try {
       await api.uninstall(loc.folders[0].open_id)
-      await finish('Moved '+loc.name+' to Trash · '+(shared?'Shared folder':agents[loc.provider]))
+      await finish('Moved '+loc.name+' to '+bin+' · '+(shared?'Shared folder':agents[loc.provider]))
     } catch(err) {
       setError(errorText(err))
       setBusy(false)
@@ -114,14 +115,14 @@ function UninstallDialog({request,api,finish,close}) {
   }
   return <Dialog close={close} busy={busy} title="Uninstall skill?"
     footer={<button className="ss-danger" disabled={busy||!!error} onClick={uninstall}>
-      {busy?'Moving…':'Move to Trash'}</button>}>
+      {busy?'Moving…':'Move to '+bin}</button>}>
     <div className="ss-review-title"><strong>{loc.name}</strong>
       <span>{shared?'Shared · Codex & OpenBot':agents[loc.provider]}</span></div>
-    <code className="ss-remove-path">{loc.path.replace(/\/SKILL\.md$/,'')}</code>
+    <code className="ss-remove-path">{skillFolder(loc.path)}</code>
     {shared&&<p><b>This removes access for all agents using this shared location, including Codex and OpenBot.</b></p>}
-    <p>{link?'Only this link moves to Trash. The original folder stays in place.':
-      'The entire folder moves to Trash, including supporting files and any local changes.'}</p>
-    <p>You can restore it from Trash in Finder until you empty it.</p>
+    <p>{link?'Only this link moves to '+bin+'. The original folder stays in place.':
+      'The entire folder moves to '+bin+', including supporting files and any local changes.'}</p>
+    <p>You can restore it from {bin} until you empty it.</p>
     {error&&<p className="ss-action-error" role="alert">{error}</p>}
   </Dialog>
 }

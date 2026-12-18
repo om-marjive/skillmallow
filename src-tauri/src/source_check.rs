@@ -31,7 +31,7 @@ pub async fn check_source(url: String) -> Result<u16, String> {
     // Use the system HTTPS client without a shell, user config, redirects,
     // cookies or credentials. Limit time and discard the entire response.
     tauri::async_runtime::spawn_blocking(move || {
-        let output = std::process::Command::new("/usr/bin/curl")
+        let output = crate::curl()
             .args([
                 "--disable",
                 "--silent",
@@ -44,7 +44,7 @@ pub async fn check_source(url: String) -> Result<u16, String> {
                 "--max-time",
                 "8",
                 "--output",
-                "/dev/null",
+                if cfg!(windows) { "NUL" } else { "/dev/null" },
                 "--write-out",
                 "%{http_code}",
                 "--url",

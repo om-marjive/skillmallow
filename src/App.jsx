@@ -1,3 +1,4 @@
+import {shortcut,windows} from './platform.mjs'
 import React, { useState, useMemo, useRef, useEffect, useLayoutEffect } from 'react'
 import Checks, {CheckButton} from './Checks.jsx'
 import {duplicates, conflicts, forAgent, linkFindings} from './checks.mjs'
@@ -237,10 +238,10 @@ export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,
     window.addEventListener('pointerdown',outside)
     return ()=>{window.removeEventListener('keydown',key);window.removeEventListener('pointerdown',outside)}
   })
-  return <div className={'ss-window '+(scan?'ss-native':'ss-preview')} ref={view}>
+  return <div className={'ss-window '+(scan?(windows?'ss-native ss-windows':'ss-native'):'ss-preview')} ref={view}>
     <SkillActions api={manager} reload={()=>load(true)}>
     <header className="ss-sky">
-      {scan&&<div className="ss-drag" data-tauri-drag-region=""/>}
+      {scan&&!windows&&<div className="ss-drag" data-tauri-drag-region=""/>}
       <div className="ss-mast">
         <div className="ss-brand">
           <h1>SkillMallow</h1>
@@ -279,7 +280,7 @@ export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,
             <label className="ss-search">
               <Icon name="search" size={20}/>
               <input aria-label="Search skills" placeholder="Search skills or sources…" ref={search} value={query} onChange={e=>change({query:e.target.value})}/>
-              {query?<button aria-label="Clear search" onClick={()=>{change({query:''});search.current.focus()}}><Icon name="close"/></button>:<kbd>⌘ K</kbd>}
+              {query?<button aria-label="Clear search" onClick={()=>{change({query:''});search.current.focus()}}><Icon name="close"/></button>:<kbd>{shortcut}</kbd>}
             </label>
             <button className="ss-control ss-stars" aria-pressed={starred} onClick={()=>change({starred:!starred})}><Icon name="star" filled={starred}/><span>Starred</span></button>
             <div className="ss-filter" ref={popup}>

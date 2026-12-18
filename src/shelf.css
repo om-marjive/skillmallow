@@ -46,6 +46,8 @@
 .ss-mast, .ss-inner { position:relative; max-width:1320px; margin:0 auto; padding-inline:var(--ss-size) }
 .ss-mast { height:196px; display:flex; align-items:center; overflow:hidden }
 .ss-native .ss-mast { height:222px; padding-top:24px }
+.ss-windows .ss-mast { height:196px; padding-top:0 }
+.ss-windows .ss-scan { top:22px }
 .ss-native .ss-drag { height:32px; width:100%; position:fixed; top:0; left:0; z-index:8; background:var(--ss-gold) }
 .ss-brand { position:relative; z-index:1; white-space:nowrap; margin-top:-5px }
 .ss-brand h1 {

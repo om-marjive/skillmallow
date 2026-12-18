@@ -70,7 +70,7 @@ export function installedKeys(items) {
     if(repo) {
       const prefix=repo[1].replace(/\.git$/i,'').toLowerCase()+'/'
       keys.add(prefix+loc.name.trim().toLowerCase())
-      const folder=loc.path?.split('/').at(-2)
+      const folder=loc.path?.split(/[\\/]/).at(-2)
       if(folder)keys.add(prefix+folder.toLowerCase())
     }
   }

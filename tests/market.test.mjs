@@ -255,3 +255,8 @@ test('an installed skill can have a different display name and repository folder
   assert.ok(keys.has('org/skills/review code'))
   assert.ok(!keys.has('org/other/review'))
 })
+
+test('Windows skill directories match the marketplace folder name', () => {
+  const keys=installedKeys([{locations:[{name:'My skill',path:'C:\\Example\\.codex\\skills\\example\\SKILL.md',origin:{url:'https://github.com/org/skills'}}]}])
+  assert.ok(keys.has('org/skills/example'))
+})

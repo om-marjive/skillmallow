@@ -42,9 +42,9 @@ export function renderNotices(libraries) {
   ].join('\n\n') + '\n'
 }
 
-export function buildNotices(root) {
+export function buildNotices(root, target) {
   const run = (cmd, args) => execFileSync(cmd, args, {cwd:root, encoding:'utf8', maxBuffer:32*1024*1024})
-  const host = run('rustc', ['-vV']).match(/^host: (\S+)/m)[1]
+  const host = target || run('rustc', ['-vV']).match(/^host: (\S+)/m)[1]
   const packages = rustLibraries(JSON.parse(run('cargo', [
     'metadata', '--locked', '--manifest-path', 'src-tauri/Cargo.toml',
     '--format-version', '1', '--filter-platform', host, '--features', 'custom-protocol'
@@ -56,6 +56,9 @@ export function buildNotices(root) {
     }
     let notices = crateFiles(pkg)
     // These workspace crates omit the common license file from their archive.
+    if (!notices.length && pkg.repository === 'https://github.com/wravery/webview2-rs' && pkg.license === 'MIT') {
+      notices = [read(join(root,'scripts/licenses/webview2-rs.txt'))]
+    }
     if (!notices.length && pkg.name === 'alloc-stdlib') {
       notices = crateFiles(packages.find(p => p.name === 'alloc-no-stdlib'))
     }

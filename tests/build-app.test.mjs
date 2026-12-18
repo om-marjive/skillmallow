@@ -2,17 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { checkBundle, rustFlags } from '../scripts/build-app.mjs'
 
 test('the build keeps existing compiler flags and remaps whole paths with spaces', () => {
-  const home = '/test/builder'
-  const project = home + '/my projects/skillmallow'
-  const flags = rustFlags({ RUSTFLAGS: '-C opt-level=s' }, home, project)
+  const home = resolve('/test/builder')
+  const project = join(home,'my projects','skillmallow')
+  const flags = rustFlags({ RUSTFLAGS: '-C opt-level=s' }, home, project, 'darwin')
   assert.deepEqual(flags.split('\u001f'), ['-C', 'opt-level=s',
     '--remap-path-prefix=' + home + '=/builder',
     '--remap-path-prefix=' + project + '=/skillmallow', '-C', 'link-arg=-Wl,-S'])
-  assert.ok(rustFlags({ CARGO_ENCODED_RUSTFLAGS: '--cfg=sample' }, home, project).startsWith('--cfg=sample\u001f'))
+  assert.ok(rustFlags({ CARGO_ENCODED_RUSTFLAGS: '--cfg=sample' }, home, project, 'darwin').startsWith('--cfg=sample\u001f'))
 })
 
 test('the local path check covers nested resources and binaries without printing private paths', t => {

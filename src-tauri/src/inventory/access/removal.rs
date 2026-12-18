@@ -1,14 +1,15 @@
-//! Uninstall one scanned installation through Finder's recoverable Trash.
+//! Uninstall one scanned installation through the operating system.
 use super::{Target, Targets, MAX_SKILL, STALE};
 use crate::{install::safe_root, inventory::read_text};
+#[cfg(target_os = "macos")]
 use objc2_foundation::{NSFileManager, NSString, NSURL};
 use sha2::{Digest, Sha256};
-use std::{
-    fs,
-    io::ErrorKind,
-    os::unix::fs::MetadataExt,
-    path::{Path, PathBuf},
-};
+use std::{fs, io::ErrorKind, path::Path};
+
+#[cfg(windows)]
+use std::os::windows::fs::MetadataExt;
+#[cfg(target_os = "macos")]
+use std::{os::unix::fs::MetadataExt, path::PathBuf};
 
 const LINKED: &str =
     "Another installation depends on this folder. Uninstall the link first, then rescan.";
@@ -70,6 +71,10 @@ impl Removal {
         }
         safe_root(root, false).ok()?;
         let meta = fs::symlink_metadata(dir).ok()?;
+        #[cfg(windows)]
+        if crate::win::reparse(&meta) {
+            return None;
+        }
         let kind = if meta.is_symlink() {
             "link"
         } else if meta.is_dir()
@@ -83,6 +88,17 @@ impl Removal {
         Some(Self {
             target: target.clone(),
             kind,
+            #[cfg(windows)]
+            identity: {
+                let (volume, id) = crate::win::identity(dir)?;
+                (
+                    volume,
+                    id,
+                    meta.creation_time() as i64,
+                    meta.last_write_time() as i64,
+                )
+            },
+            #[cfg(target_os = "macos")]
             identity: (meta.dev(), meta.ino(), meta.ctime(), meta.ctime_nsec()),
             hash: hash.to_owned(),
         })
@@ -101,6 +117,7 @@ impl Removal {
         Ok(&self.target.dir)
     }
 
+    #[cfg(target_os = "macos")]
     fn move_to_trash(&self) -> Result<Option<PathBuf>, &'static str> {
         let path = NSString::from_str(self.checked_path()?.to_str().ok_or(STALE)?);
         // A trailing slash could cause a directory link to be followed.
@@ -117,6 +134,11 @@ impl Removal {
     }
 
     pub fn trash(self) -> Result<(), &'static str> {
+        #[cfg(windows)]
+        {
+            crate::win::recycle(self.checked_path()?)
+        }
+        #[cfg(target_os = "macos")]
         self.move_to_trash().map(|_| ())
     }
 }
@@ -125,6 +147,7 @@ impl Removal {
 mod tests {
     use super::*;
     use crate::inventory::{scan, Inventory};
+    #[cfg(unix)]
     use std::os::unix::fs::symlink;
 
     fn library(home: &Path) -> Inventory {
@@ -136,6 +159,7 @@ mod tests {
         fs::write(dir.join("SKILL.md"), "# Sample skill\n").unwrap();
     }
 
+    #[cfg(unix)]
     fn id(inv: &Inventory, path: &str) -> u64 {
         inv.records
             .iter()
@@ -172,6 +196,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn allows_link_only_and_rejects_replaced_links_and_changed_files() {
         let temp = tempfile::tempdir().unwrap();
         let home = temp.path().canonicalize().unwrap();
@@ -199,6 +224,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn linked_skill_roots_and_late_folder_swaps_are_rejected() {
         let temp = tempfile::tempdir().unwrap();
         let home = temp.path().canonicalize().unwrap();
@@ -214,6 +240,7 @@ mod tests {
 
     #[test]
     #[ignore = "moves two disposable entries to macOS Trash and restores them"]
+    #[cfg(unix)]
     fn live_trash_round_trip() {
         let temp = tempfile::tempdir().unwrap();
         let home = temp.path().canonicalize().unwrap();

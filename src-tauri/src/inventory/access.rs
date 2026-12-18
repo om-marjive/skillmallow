@@ -1,6 +1,6 @@
 //! Native file actions are limited to locations in the current scan.
 //! The webview can request an ID and an action. It cannot supply a path or app.
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod removal;
 
 use super::{file_key, MAX_SKILL};
@@ -27,7 +27,7 @@ pub enum Action {
 #[derive(Default)]
 pub struct Targets {
     entries: HashMap<u64, Target>,
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     removals: HashMap<u64, removal::Removal>,
 }
 
@@ -77,30 +77,55 @@ impl Target {
         if Self::capture(&self.dir).as_ref() != Some(self) {
             return Err(STALE);
         }
-        let mut command = Command::new("/usr/bin/open");
-        match action {
-            // Force a text editor, including for executable Markdown files.
-            Action::Instructions => command.arg("-t").arg(&self.resolved),
-            // Reveal the installed entry, even if only SKILL.md is a symlink.
-            Action::Reveal => command.arg("-R").arg(&self.entry),
-        };
-        Ok(command)
+        #[cfg(windows)]
+        {
+            let mut command = match action {
+                Action::Instructions => crate::win::system("notepad.exe"),
+                Action::Reveal => crate::win::system("explorer.exe"),
+            };
+            match action {
+                Action::Instructions => command.arg(dunce::simplified(&self.resolved)),
+                Action::Reveal => command.arg("/select,").arg(dunce::simplified(&self.entry)),
+            };
+            Ok(command)
+        }
+        #[cfg(not(windows))]
+        {
+            let mut command = Command::new("/usr/bin/open");
+            match action {
+                // Force a text editor, including for executable Markdown files.
+                Action::Instructions => command.arg("-t").arg(&self.resolved),
+                // Reveal the installed entry, even if only SKILL.md is a symlink.
+                Action::Reveal => command.arg("-R").arg(&self.entry),
+            };
+            Ok(command)
+        }
     }
 
     pub fn open(self, action: Action) -> Result<(), String> {
-        let output = self.command(action)?.output();
-        if output.is_ok_and(|out| out.status.success()) {
-            return Ok(());
+        #[cfg(windows)]
+        {
+            self.command(action)?
+                .spawn()
+                .map_err(|_| "Couldn’t open this location. Try rescanning.")?;
+            Ok(())
         }
-        let message = match action {
-            Action::Instructions => {
-                "macOS couldn’t open SKILL.md in a text editor. Try Show in Finder."
+        #[cfg(not(windows))]
+        {
+            let output = self.command(action)?.output();
+            if output.is_ok_and(|out| out.status.success()) {
+                return Ok(());
             }
-            Action::Reveal => {
-                "Finder couldn’t show this file. Copy the path or rescan the library."
-            }
-        };
-        Err(message.to_owned())
+            let message = match action {
+                Action::Instructions => {
+                    "macOS couldn’t open SKILL.md in a text editor. Try Show in Finder."
+                }
+                Action::Reveal => {
+                    "Finder couldn’t show this file. Copy the path or rescan the library."
+                }
+            };
+            Err(message.to_owned())
+        }
     }
 }
 
@@ -117,11 +142,31 @@ mod tests {
 
     fn assert_opens(target: &Target, action: Action, flag: &str, path: &Path) {
         let command = target.command(action).unwrap();
-        assert_eq!(command.get_program(), OsStr::new("/usr/bin/open"));
-        assert_eq!(
-            command.get_args().collect::<Vec<_>>(),
-            [OsStr::new(flag), path.as_os_str()]
-        );
+        #[cfg(windows)]
+        {
+            let _ = flag;
+            let mut args = command.get_args();
+            let program = Path::new(command.get_program());
+            match action {
+                Action::Instructions => assert!(program.ends_with("notepad.exe")),
+                Action::Reveal => {
+                    assert!(program.ends_with("explorer.exe"));
+                    assert_eq!(args.next(), Some(OsStr::new("/select,")));
+                }
+            }
+            assert_eq!(
+                args.collect::<Vec<_>>(),
+                [dunce::simplified(path).as_os_str()]
+            );
+        }
+        #[cfg(not(windows))]
+        {
+            assert_eq!(command.get_program(), OsStr::new("/usr/bin/open"));
+            assert_eq!(
+                command.get_args().collect::<Vec<_>>(),
+                [OsStr::new(flag), path.as_os_str()]
+            );
+        }
     }
 
     #[test]

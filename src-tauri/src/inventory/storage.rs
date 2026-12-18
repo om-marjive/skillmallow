@@ -31,7 +31,7 @@ pub(super) struct Usage {
 #[cfg(unix)]
 type Identity = (u64, u64);
 #[cfg(not(unix))]
-type Identity = PathBuf;
+type Identity = String;
 
 #[cfg(unix)]
 fn identity(_: &Path, meta: &fs::Metadata) -> (Identity, u64) {
@@ -41,7 +41,10 @@ fn identity(_: &Path, meta: &fs::Metadata) -> (Identity, u64) {
 
 #[cfg(not(unix))]
 fn identity(path: &Path, meta: &fs::Metadata) -> (Identity, u64) {
-    (path.to_path_buf(), meta.len())
+    (
+        super::file_key(path).unwrap_or_else(|| path.to_string_lossy().into_owned()),
+        meta.len(),
+    )
 }
 
 #[derive(Default)]
@@ -99,6 +102,10 @@ impl Meter {
                     partial = true;
                     continue;
                 };
+                #[cfg(windows)]
+                if crate::win::reparse(&meta) {
+                    continue;
+                }
                 if meta.is_dir() {
                     pending.push(path);
                 } else if meta.is_file() {

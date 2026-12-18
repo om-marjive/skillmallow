@@ -1,3 +1,4 @@
+import {shortcut} from './platform.mjs'
 import React, {useEffect, useMemo, useRef, useState} from 'react'
 import {Artwork,Icon} from './Icons'
 import {InstallButton} from './SkillActions'
@@ -325,7 +326,7 @@ export default function Marketplace({fetchBoard,openRepo,sample,items,back}) {
         <Icon name="search" size={20}/>
         <input aria-label="Search marketplace" placeholder={fetchBoard?'Name or GitHub repo link…':'Search this ranking by skill or repo…'}
           autoComplete="off" spellCheck={false} value={query} ref={input} onChange={e=>edit(e.target.value)}/>
-        {query?<button type="button" aria-label="Clear marketplace search" onClick={clear}><Icon name="close"/></button>:<kbd>⌘ K</kbd>}
+        {query?<button type="button" aria-label="Clear marketplace search" onClick={clear}><Icon name="close"/></button>:<kbd>{shortcut}</kbd>}
         {fetchBoard&&<button className="ss-search-github" type="submit" disabled={!query.trim()||lookup?.pending}
           title="Search public repositories on GitHub (Enter)">Search GitHub</button>}
       </form>

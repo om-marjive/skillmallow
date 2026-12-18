@@ -2769,6 +2769,7 @@ name = "skillmallow"
 version = "0.14.0"
 dependencies = [
  "dom_query",
+ "dunce",
  "libc",
  "objc2-foundation",
  "percent-encoding",
@@ -2781,6 +2782,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tempfile",
+ "windows",
 ]
 
 [[package]]

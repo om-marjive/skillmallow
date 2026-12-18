@@ -1,3 +1,4 @@
+import {managerName,manifestPath} from './platform.mjs'
 import React, {useState} from 'react'
 import {agents} from './inventory.mjs'
 import {Icon, Mark} from './Icons'
@@ -25,8 +26,8 @@ function FileActions({loc,folder,path,openSkill,copy,copied}) {
         <button disabled={!available||!!pending} onClick={()=>launch('instructions')} aria-label={'Open SKILL.md at '+path}>
           <Icon name="document" size={16}/>{pending==='instructions'?'Opening…':'Open SKILL.md'}
         </button>
-        <button disabled={!available||!!pending} onClick={()=>launch('reveal')} aria-label={'Show in Finder at '+path}>
-          <Icon name="folder" size={16}/>{pending==='reveal'?'Revealing…':'Show in Finder'}
+        <button disabled={!available||!!pending} onClick={()=>launch('reveal')} aria-label={'Show in '+managerName+' at '+path}>
+          <Icon name="folder" size={16}/>{pending==='reveal'?'Revealing…':'Show in '+managerName}
         </button>
         <button aria-label={'Copy '+path} onClick={()=>copy(path)}>
           <Icon name={copied===path?'tick':'copy'} size={15}/>{copied===path?'Copied':'Copy path'}
@@ -50,7 +51,7 @@ export default function SkillLocation({loc,openSkill,copy,copied}) {
     <FileActions key={primary.open_id} folder={primary} path={loc.path} {...actions}/>
     {mirrors.map(folder=><details className="ss-mirror" key={folder.path}>
       <summary>OpenBot mirror</summary>
-      <FileActions key={folder.open_id} folder={folder} path={folder.path+'/SKILL.md'} {...actions}/>
+      <FileActions key={folder.open_id} folder={folder} path={manifestPath(folder.path)} {...actions}/>
     </details>)}
   </section>
 }
