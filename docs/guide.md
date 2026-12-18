@@ -6,10 +6,10 @@
 
 - Pick a character or an agent name to filter the shelf.
 - Choose **Marketplace** to browse skills and apps and copy GitHub clone links.
-- Use **⌘ K** to search skill names, descriptions, agents, OpenBot workspaces, source links and authors.
-- Star a skill for quick access. Use **Filters** to find shared skills and disabled OpenBot assignments, or include built-ins.
+- Use **⌘ K** on Mac or **Ctrl K** on Windows to search skill names, descriptions, agents, OpenBot workspaces, source links and authors.
+- Star a skill for quick access. Use **Filters** to find shared skills and disabled copies, or include built-ins.
 - Open a skill to inspect its paths, source, assignment status and instruction excerpt. Press **Esc** to return.
-- Under **Locations**, choose **Open SKILL.md** to read the full instructions in the Mac’s text editor. **Show in Finder** opens the skill folder and selects its SKILL.md.
+- Under **Locations**, choose **Open SKILL.md** to read the full instructions in a text editor. Use **Show in Finder** or **Show in File Explorer** to reveal the file.
 - Select **Largest first** to sort by space on disk. Select it again for alphabetical order.
 - Select **Rescan** after making changes in an agent.
 
@@ -19,7 +19,7 @@ Choose **Skills** or **Apps**. Typing filters the current ranking locally and ke
 
 ### Search GitHub
 
-Press **⌘ K**, type a project name such as `ecc`, then press **Enter** or choose **Search GitHub**. Both views can find public repositories outside the rankings. For a specific project, paste `affaan-m/ecc`, `https://github.com/affaan-m/ecc` or its `.git` clone link. Direct lookups work in either view. **Esc** or **Back to rankings** clears the search and restores the previous ranking.
+Press **⌘ K** on Mac or **Ctrl K** on Windows, type a project name such as `ecc`, then press **Enter** or choose **Search GitHub**. Both views can find public repositories outside the rankings. For a specific project, paste `affaan-m/ecc`, `https://github.com/affaan-m/ecc` or its `.git` clone link. Direct lookups work in either view. **Esc** or **Back to rankings** clears the search and restores the previous ranking.
 
 Name searches use up to 50 GitHub matches by name and description. If no likely skill appears, Skills also checks up to 50 matches that mention `SKILL.md` in GitHub’s index. SkillMallow uses names, descriptions and topics to suggest results for each view, prioritizing exact names and then stars. Classification is approximate. **Show other GitHub matches** reveals the remaining repositories.
 
@@ -74,13 +74,13 @@ Open a skill and select **Disable** beside an eligible folder. SkillMallow moves
 
 ## Uninstall a skill
 
-Open a skill in the library, find the exact location and choose **Uninstall**. Check the path and agent before confirming **Move to Trash**. The library refreshes automatically.
+Open a skill in the library, find the exact location and choose **Uninstall**. Check the path and agent before confirming the move to Trash or the Recycle Bin. The library refreshes automatically.
 
 - **Folder** moves the whole folder, including local changes and supporting files. Other independent copies stay in place.
 - **Link** moves only the folder link. The original folder stays in place. If another installation links to a folder you want to remove, uninstall the link first.
 - **Shared folder** affects every agent using that location. Codex and OpenBot both read `~/.agents/skills`.
 
-To undo, restore the item from Trash in Finder to its original location and choose **Rescan**. You can recover it until the Trash is emptied.
+To undo, restore the item from Trash or the Recycle Bin to its original location and choose **Rescan**. You can recover it until the bin is emptied.
 
 Built-ins and OpenBot workspace assignments stay under the agent’s control. SkillMallow offers removal only for eligible personal and shared locations. It leaves other installers’ lockfiles alone. If a path or its instructions change, rescan and review the location again.
 
@@ -88,7 +88,7 @@ Built-ins and OpenBot workspace assignments stay under the agent’s control. Sk
 
 Each installation has its own file actions and **Copy path** button. A selected agent’s copies appear first. If you choose **Inspect** from a duplicate or conflict, that exact location comes first. Expand **OpenBot mirror** to access a second workspace copy when present.
 
-File actions are available in the desktop app. They use IDs from the current scan. SkillMallow rechecks the location and file identity before asking macOS to open it. For a linked SKILL.md, the editor opens the Markdown target and Finder selects the installed link. If a skill moved, was replaced or became unavailable, choose **Rescan**. Changes you save in the editor affect the actual installation, including agents sharing that file.
+File actions are available in the desktop app. They use IDs from the current scan. SkillMallow rechecks the location and file identity before asking the operating system to open it. For a linked SKILL.md, the editor opens the Markdown target and the file manager selects the installed link. If a skill moved, was replaced or became unavailable, choose **Rescan**. Changes you save in the editor affect the actual installation, including agents sharing that file.
 
 ## Storage
 
@@ -126,9 +126,9 @@ Expand a finding to compare versions, source links, paths and the first ten char
 
 Open a skill and look under **Source**. A link can come from a local SkillMallow receipt, an OpenBot assignment, a matching installer record in `~/.agents/.skill-lock.json`, the skill folder’s own Git origin, or the skill’s front matter. The label identifies the evidence. A declared homepage can point to the upstream project without identifying the exact download. SkillMallow never infers an origin from an unrelated URL in the instruction text.
 
-If there is no recorded link, choose **Filters → Missing source link** and open a skill. **Add source link** saves an HTTPS repository or website on this Mac. Use a canonical address without credentials, a query or a fragment. A custom link is marked **Saved by you**. Removing it restores the detected source. The app never contacts these URLs during a scan.
+If there is no recorded link, choose **Filters → Missing source link** and open a skill. **Add source link** saves an HTTPS repository or website on this device. Use a canonical address without credentials, a query or a fragment. A custom link is marked **Saved by you**. Removing it restores the detected source. The app never contacts these URLs during a scan.
 
-A saved link follows a physical skill folder through edits and is shared by symlink aliases. OpenBot assignments use the skill ID so the same library skill can be tracked across multiple workspaces. Separate folders with matching instructions retain their own links. Reusing a folder for a different skill can retain the prior saved link. Installing on another Mac will not transfer your saved links.
+A saved link follows a physical skill folder through edits and is shared by symlink aliases. OpenBot assignments use the skill ID so the same library skill can be tracked across multiple workspaces. Separate folders with matching instructions retain their own links. Reusing a folder for a different skill can retain the prior saved link. Installing on another computer will not transfer your saved links.
 
 ## What the count means
 
@@ -149,14 +149,14 @@ The scanner discovers direct child skill directories and reads regular SKILL.md 
 
 ## Development
 
-From the repository root, use a current stable Rust toolchain, Node.js 22.12 or later and the Xcode Command Line Tools.
+Use a current stable Rust toolchain and Node.js 22.12 or later. On macOS install the Xcode Command Line Tools. For Windows see the [Windows build](#windows-build) section.
 
 ```sh
 npm ci
 npm run desktop
 ```
 
-`npm run app` builds a fresh application in `src-tauri/target/release/bundle/macos/`. The local build remaps Rust paths, checks the bundle for local home, project and temporary paths, and verifies the ad hoc signature. It skips notarization. The browser-only `npm run dev` uses illustrative skills. The native app gets its data from the Rust command.
+On macOS, `npm run app` builds a fresh application in `src-tauri/target/release/bundle/macos/`. The local build remaps Rust paths, checks the bundle for local home, project and temporary paths, and verifies the ad hoc signature. It skips notarization. The browser-only `npm run dev` uses illustrative skills. The native app gets its data from the Rust command.
 
 The app bundle includes the project license and the notices for React Bits and the fonts under `Contents/Resources/_up_/`. The packaging script collects dependency notices and version-specific source links in `Contents/Resources/gen/Third-Party-Notices.txt`. The latter includes links to the unmodified source of Mozilla Public License 2.0 dependencies. Keep these files when distributing a build. Review the licenses and verify the source links whenever dependencies change.
 
@@ -174,7 +174,7 @@ On Windows x64 with the Rust MSVC toolchain, Visual Studio C++ build tools, WebV
 
 Use **Ctrl K** to search. Open instructions in Notepad or reveal them in File Explorer. SkillMallow uses the Windows user profile and checks `AppData/Roaming/OpenBot/openbot.db` for compatible OpenBot workspaces. Storage on Windows reports file lengths. Only local, unlinked folders can be moved to the Recycle Bin. Linked skills stay available for inspection.
 
-## Package a disk image
+### Package a disk image
 
 The packaging script targets Apple silicon. It was tested with macOS 27, its `diskutil image` commands, Python 3.15 and the development tools above. Use Python 3.11 or newer. From the project root after `npm ci`, run the following commands.
 

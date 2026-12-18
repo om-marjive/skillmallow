@@ -5,13 +5,9 @@
 ## v0.15.0
 
 - Estimate tokens locally in the library and skill previews. Compare the full instructions with a selectable context size.
-
 - Added local security checks for skill files and instruction warnings in install and update previews.
-
 - Review and apply GitHub updates to skills installed by SkillMallow. Local changes block replacement and the previous folder is retained.
-
 - Disable and re-enable personal or shared skill folders, with conflict checks before every move.
-
 - Added a Windows x64 installer, native Windows file actions and Recycle Bin support for local skill folders.
 
 ## v0.14.0

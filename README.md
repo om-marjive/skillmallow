@@ -6,11 +6,13 @@
 
 <p align="center">
   <strong>Install skills, compare copies and see which agents share them.</strong><br>
-  A macOS skill manager for Codex, Claude Code, Antigravity and OpenBot.
+  A skill manager for Codex, Claude Code, Antigravity and OpenBot on macOS and Windows.
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.14.0/SkillMallow-0.14.0-arm64.dmg">Download for Mac (Apple silicon) ↓</a></strong>
+  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-0.15.0-arm64.dmg">Download for Mac (Apple silicon) ↓</a></strong>
+  &nbsp; · &nbsp;
+  <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-0.15.0-windows-x64-setup.exe">Download for Windows (x64) ↓</a></strong>
 </p>
 
 <p align="center">
@@ -28,13 +30,21 @@
 
 ## Get started
 
-1. [Download SkillMallow](https://github.com/om-marjive/skillmallow/releases/download/v0.14.0/SkillMallow-0.14.0-arm64.dmg) on an Apple silicon Mac.
+### Mac · Apple silicon
+
+1. [Download SkillMallow](https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-0.15.0-arm64.dmg) on an Apple silicon Mac.
 2. Open the DMG and drag **SkillMallow** into **Applications**.
 3. Eject the disk image and open **SkillMallow** from Applications.
 
+### Windows · Intel and AMD x64
+
+1. [Download the Windows installer](https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-0.15.0-windows-x64-setup.exe).
+2. Run the setup file and follow the prompts.
+3. Open **SkillMallow** from the Start menu.
+
 ### Build from source
 
-With the Xcode Command Line Tools, a current stable Rust toolchain and Node.js 22.12 or later installed, run these commands.
+Install a current stable Rust toolchain and Node.js 22.12 or later. On Mac, add the Xcode Command Line Tools. On Windows, see the [Windows build requirements](docs/guide.md#windows-build).
 
 ```sh
 git clone https://github.com/om-marjive/skillmallow.git
@@ -43,15 +53,15 @@ npm ci
 npm run desktop
 ```
 
-Prefer to explore with sample skills first? Run `npm run dev` instead of `npm run desktop` and open the local URL printed by Vite. The browser preview uses demo records and skips the Mac scan.
+Prefer to explore with sample skills first? Run `npm run dev` instead of `npm run desktop` and open the local URL printed by Vite. The browser preview uses demo records and skips the local scan.
 
-To build a standalone copy, run `npm run app`. Find **SkillMallow.app** in `src-tauri/target/release/bundle/macos/`. See [packaging a disk image](docs/guide.md#package-a-disk-image) to build the installer.
+To build a standalone copy, run `npm run app`. On Windows, find the setup file in `src-tauri/target/release/bundle/nsis/`. On Mac, find **SkillMallow.app** in `src-tauri/target/release/bundle/macos/`. See [packaging a disk image](docs/guide.md#package-a-disk-image) to build the installer.
 
 ## Find a skill
 
-Press **⌘ K** and type a name, author or repository. Select an agent to narrow the results. Open any card to see each installation, read its instructions or reveal the exact folder in Finder.
+Press **⌘ K** on Mac or **Ctrl K** on Windows and type a name, author or repository. Select an agent to narrow the results. Open any card to see each installation, read its instructions or reveal the exact folder in Finder or File Explorer.
 
-To remove a copy, choose **Uninstall** beside its location and confirm **Move to Trash**. Removing a shared folder affects every agent that reads it. [Which copies can I remove?](docs/guide.md#uninstall-a-skill)
+To remove a copy, choose **Uninstall** beside its location and confirm the move to Trash or the Recycle Bin. Removing a shared folder affects every agent that reads it. [Which copies can I remove?](docs/guide.md#uninstall-a-skill)
 
 | When you want to… | Choose |
 | --- | --- |
@@ -59,6 +69,10 @@ To remove a copy, choose **Uninstall** beside its location and confirm **Move to
 | Trace a skill back to its repository | **Source** on the skill’s detail page |
 | See what takes up space | **Largest first**, then expand a skill’s storage breakdown |
 | Pick up a new installation | **Rescan** |
+| Pause a skill without losing files | [Disable or enable a copy](docs/guide.md#disable-or-enable-a-copy) |
+| Review a newer GitHub revision | [Check for updates](docs/guide.md#update-a-skill) on an active copy installed by SkillMallow |
+| Look for risky instructions or scripts | [Checks → Security → Scan skills](docs/guide.md#review-security) |
+| Estimate context use | Expand the [token estimate](docs/guide.md#token-estimates) in a skill |
 
 ## Compare copies
 
@@ -80,8 +94,8 @@ Expand a repository in **Skills** and choose **Install** beside a skill. Review 
 
 ## Privacy
 
-- **On your Mac** — SkillMallow reads local skill files and OpenBot workspace metadata. Scans keep the inventory on your device. Install and uninstall actions require confirmation. SkillMallow never runs downloaded instructions or scripts.
-- **Online** — Opening Marketplace can fetch public rankings. Submitting a search sends the query or repository name to GitHub. Reviewing and installing a skill fetches its files from GitHub. **Check URL** contacts the displayed source host only when you select it. [Network activity and stored data](SECURITY.md#data-handling)
+- **On your device** — SkillMallow reads local skill files and OpenBot workspace metadata. Scans keep the inventory on your device. Install and uninstall actions require confirmation. SkillMallow never runs downloaded instructions or scripts.
+- **Online** — Opening Marketplace can fetch public rankings. Submitting a search sends the query or repository name to GitHub. Installs and skill updates use GitHub. Token estimates and security scans run locally. **Check URL** contacts the displayed source host only when you select it. [Network activity and stored data](SECURITY.md#data-handling)
 
 ## Project notes
 
