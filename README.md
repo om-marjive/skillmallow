@@ -15,11 +15,10 @@
   <strong><a href="https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-0.15.0-windows-x64-setup.exe">Download for Windows (x64) ↓</a></strong>
 </p>
 
+https://github.com/user-attachments/assets/f4de60c8-a09a-411f-bcd1-606a4d0d12ab
+
 <p align="center">
-  <a href="https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-demo.mp4">
-    <img src="docs/images/skillmallow-demo.jpg" width="800" alt="Download the 25-second SkillMallow demo showing library search and the Marketplace"><br>
-    <strong>SkillMallow in 25 seconds · Download the demo (MP4, 6 MB)</strong>
-  </a>
+  <sub>SkillMallow in 25 seconds &nbsp;·&nbsp; <a href="https://github.com/om-marjive/skillmallow/releases/download/v0.15.0/SkillMallow-demo.mp4">Download MP4 (6 MB)</a></sub>
 </p>
 
 <p align="center">
