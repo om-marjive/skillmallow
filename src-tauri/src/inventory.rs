@@ -97,7 +97,7 @@ pub(crate) fn label(home: &Path, file: &Path) -> String {
         .unwrap_or_else(|_| file.display().to_string())
 }
 
-fn read_text(path: &Path, limit: u64) -> io::Result<String> {
+pub(crate) fn read_text(path: &Path, limit: u64) -> io::Result<String> {
     let meta = fs::symlink_metadata(path)?;
     if !meta.is_file() || meta.len() > limit {
         return Err(io::Error::new(

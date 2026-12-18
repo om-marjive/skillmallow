@@ -1,7 +1,7 @@
 //! Native file actions are limited to locations in the current scan.
 //! The webview can request an ID and an action. It cannot supply a path or app.
 #[cfg(any(target_os = "macos", windows))]
-mod removal;
+pub(crate) mod removal;
 
 use super::{file_key, MAX_SKILL};
 use serde::Deserialize;

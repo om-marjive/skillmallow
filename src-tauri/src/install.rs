@@ -15,6 +15,8 @@ use std::{
     time::{Duration, Instant},
 };
 
+pub(crate) mod updates;
+
 type Result<T> = std::result::Result<T, &'static str>;
 const MISSING: &str = "Couldn’t find this skill on the default branch. Search the repository on GitHub for its current folder name.";
 const UNSAFE: &str =
@@ -39,6 +41,7 @@ struct Tree {
 }
 #[derive(Deserialize)]
 struct Entry {
+    sha: String,
     path: String,
     mode: String,
     #[serde(rename = "type")]
@@ -48,6 +51,8 @@ struct Entry {
 
 #[derive(Clone, Serialize)]
 struct File {
+    #[serde(skip)]
+    sha: String,
     path: String,
     size: u64,
     executable: bool,
@@ -282,6 +287,7 @@ fn files(tree: Tree, folder: &str) -> Result<Vec<File>> {
         }
         total += size;
         result.push(File {
+            sha: e.sha,
             path: path.to_string(),
             size,
             executable: e.mode == "100755",
@@ -439,6 +445,19 @@ fn apply(
         .ok_or(ROOT)?
         .root;
     available(root, &plan.slug)?;
+    safe_root(root, true)?;
+    let staged = stage(&plan, root, download)?;
+    available(root, &plan.slug)?;
+    publish(staged.path(), &root.join(&plan.slug))?;
+    let _ = staged.keep();
+    Ok(())
+}
+
+fn stage(
+    plan: &Review,
+    root: &Path,
+    download: impl Fn(&File) -> Result<Vec<u8>> + Sync,
+) -> Result<tempfile::TempDir> {
     let mut contents = vec![plan.instructions.as_bytes().to_vec()];
     let start = Instant::now();
     for chunk in plan.files[1..].chunks(4) {
@@ -456,8 +475,7 @@ fn apply(
             Ok(())
         })?;
     }
-    safe_root(root, true)?;
-    available(root, &plan.slug)?;
+    safe_root(root, false)?;
     let stage = tempfile::Builder::new()
         .prefix(".skillmallow-")
         .tempdir_in(root)
@@ -483,9 +501,7 @@ fn apply(
     fs::File::create_new(stage.path().join(".skillmallow.json"))
         .and_then(|mut f| f.write_all(receipt.to_string().as_bytes()))
         .map_err(|_| WRITE)?;
-    publish(stage.path(), &root.join(&plan.slug))?;
-    let _ = stage.keep();
-    Ok(())
+    Ok(stage)
 }
 
 fn install(plan: Review, agent: &str) -> Result<()> {

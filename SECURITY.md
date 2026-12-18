@@ -17,6 +17,7 @@ Use a minimal example with fictional skills. Remove usernames, home directories,
 | Browse Marketplace | The selected ranking can contact The Skill Leaderboard, skills.sh, OSS Today and GitHub for public data. The app caches rankings locally. |
 | Search GitHub | GitHub receives the submitted text or the owner and repository. Switching categories during an active search can repeat it. Expanding a result can request the repository’s public file list. |
 | Review and install a skill | SkillMallow requests a public repository revision, file tree and SKILL.md from GitHub. Confirmation downloads the remaining public files from raw.githubusercontent.com at the same revision. It stages the files locally and refuses to replace an existing destination. |
+| Check or apply a skill update | On request the app sends the recorded public repository and revision to GitHub, compares file identities locally and backs up the previous copy before replacing it. Local file contents stay on the device. |
 | Uninstall a skill | After confirmation, Rust rechecks the selected scan ID, folder or link identity and SKILL.md contents. It asks macOS to move that entry to Trash. This makes no network requests and has no permanent deletion fallback. |
 | Check URL | The selected host receives an anonymous HTTPS request for the displayed URL. Access restrictions can make a working link look unavailable. |
 | Open or copy | The selected page opens in your default browser. Copied URLs and paths go to the system clipboard. Your browser, clipboard manager or sync settings may retain them. |

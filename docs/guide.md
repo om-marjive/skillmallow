@@ -62,6 +62,12 @@ SkillMallow downloads regular, non-hidden files from the selected folder at the 
 
 Limits include 96 files, 4 MiB per file, 1 MiB for SKILL.md and 16 MiB total. Truncated trees, missing or invalid manifests, unsafe paths, links, submodules and nested skills can prevent installation. The Apps view only offers repository links.
 
+## Update a skill
+
+For a copy installed through SkillMallow, open the skill and choose **Check for updates** at the active location. SkillMallow compares the recorded Git revision with the current default branch, within that skill folder. Review the file changes and new instructions. Choose **Update skill** to apply the reviewed revision. Changed or extra files block replacement. A shared update affects all readers.
+
+The old folder stays under .skillmallow-backups next to the agent’s skills directory. To restore it, move the current copy aside, return the previous folder to its original location and rescan. The backup uses disk space until you remove it. A custom source URL alone cannot establish a trusted installed revision.
+
 ## Disable or enable a copy
 
 Open a skill and select **Disable** beside an eligible folder. SkillMallow moves it from the agent’s skills directory to a sibling folder named .skillmallow-disabled. **Filters → Disabled** finds these copies. **Enable** moves the folder back. Either action stops if a copy already exists at the destination. Shared locations affect all readers. Restart the agent to reload its available skills. Built-ins, links and managed workspace assignments stay under their agent’s control.

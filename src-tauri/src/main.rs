@@ -119,6 +119,7 @@ fn main() {
             scan_skills,
             install::review_install,
             install::install_skill,
+            install::updates::skill_update,
             uninstall_skill,
             set_skill_enabled,
             open_skill,

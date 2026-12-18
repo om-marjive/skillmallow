@@ -107,7 +107,7 @@ impl Removal {
         })
     }
 
-    fn checked_path(&self) -> Result<&Path, &'static str> {
+    pub(crate) fn checked_path(&self) -> Result<&Path, &'static str> {
         let current = Target::capture(&self.target.dir).ok_or(STALE)?;
         if current != self.target {
             return Err(STALE);

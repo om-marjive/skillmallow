@@ -19,7 +19,10 @@ export function InstallButton({source,slug,installed}) {
 export function LocationButtons({loc}) {
   const start=useContext(Actions)
   if(!start||!loc.remove_kind)return null
+  const repo=loc.origin?.evidence==='SkillMallow receipt'&&loc.origin.detected?.replace('https://github.com/','')
   return <>
+    {repo&&!loc.disabled&&loc.remove_kind==='folder'&&<button onClick={()=>start({loc,repo})}
+      title={'Check '+repo+' on GitHub'}><Icon name="refresh" size={15}/>Check for updates</button>}
     {loc.remove_kind==='folder'&&<button onClick={()=>start({loc,toggle:true})}
       aria-label={(loc.disabled?'Enable ':'Disable ')+loc.name+' at '+loc.path}>
       {loc.disabled?'Enable':'Disable'}</button>}
@@ -100,6 +103,45 @@ function InstallDialog({request,api,finish,close}) {
   </Dialog>
 }
 
+function UpdateDialog({request,api,finish,close}) {
+  const {loc,repo}=request
+  const [report,setReport]=useState(null)
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const id=loc.folders[0].open_id
+  useEffect(()=>{
+    let active=true
+    api.update(id,repo,null).then(value=>{if(active)setReport(value)})
+      .catch(err=>{if(active)setError(errorText(err))})
+    return ()=>{active=false}
+  },[api,id,repo])
+  const apply=async()=>{
+    if(busy||!report?.changes.length||report.blocked)return
+    setBusy(true)
+    try {
+      const result=await api.update(id,repo,report.latest)
+      if(!result.backup)throw 'No update applied. Please check again.'
+      await finish('Updated '+loc.name+' · Previous copy saved in .skillmallow-backups')
+    } catch(err) {
+      setError(errorText(err));setBusy(false)
+    }
+  }
+  return <Dialog close={close} busy={busy} title="Skill updates"
+    footer={!!report?.changes.length&&!report.blocked&&!error&&<button className="ss-primary" disabled={busy} onClick={apply}>
+      {busy?'Updating…':'Update skill'}</button>}>
+    <div className="ss-review-title"><strong>{loc.name}</strong><span>{repo}</span></div>
+    <code className="ss-remove-path">{skillFolder(loc.path)}</code>
+    {error?<p role="alert" className="ss-action-error">{error}</p>:!report?<p role="status">Comparing this skill with GitHub…</p>:
+      !report.changes.length?<p role="status">This skill is up to date.</p>:<>
+        <p><b>Update available</b> · {report.current.slice(0,10)} → {report.latest.slice(0,10)}</p>
+        <details open><summary>File changes ({report.changes.length})</summary><pre>{report.changes.join('\n')}</pre></details>
+        <details><summary>Review new SKILL.md</summary><pre>{report.instructions}</pre></details>
+        {report.blocked?<p className="ss-action-error">{report.blocked}</p>:
+          <p>{loc.source==='Shared folder'&&'All agents sharing this folder will receive the update. '}The previous copy will be saved in .skillmallow-backups beside the skills folder.</p>}
+      </>}
+  </Dialog>
+}
+
 function LocationDialog({request,api,finish,close}) {
   const {loc,toggle}=request
   const verb=toggle?(loc.disabled?'Enable':'Disable'):'Uninstall'
@@ -154,7 +196,8 @@ export default function SkillActions({api,reload,children}) {
   }
   return <Actions.Provider value={api?start:null}>
     {children}
-    {request&&(request.loc?<LocationDialog {...{request,api,finish,close}}/>:
+    {request&&(request.repo?<UpdateDialog {...{request,api,finish,close}}/>:
+      request.loc?<LocationDialog {...{request,api,finish,close}}/>:
       <InstallDialog {...{request,api,finish,close}}/>)}
     {notice&&<div className="ss-action-notice" role="status"><Icon name="tick"/>{notice}</div>}
   </Actions.Provider>

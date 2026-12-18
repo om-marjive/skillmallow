@@ -22,6 +22,7 @@ fn windows_device_names_and_aliases_are_rejected() {
 const DOC: &str = "---\nname: demo\ndescription: Test skill\n---\nReview this.";
 fn blob(path: &str) -> Entry {
     Entry {
+        sha: "a".repeat(40),
         path: path.into(),
         mode: "100644".into(),
         kind: "blob".into(),
@@ -177,7 +178,9 @@ fn live_install_in_temporary_home() {
         blocked: None,
     }];
     println!("Reviewed {} files at {}", item.files.len(), item.commit);
+    let files = item.files.clone();
     install(*item, "test").unwrap();
+    updates::clean(&home.join(".claude/skills/frontend-design"), &files).unwrap();
     let inv = inventory::scan(&home, &home.join(".codex"), &home.join(".claude"));
     assert_eq!(inv.records.len(), 1);
     assert_eq!(inv.records[0].name, "frontend-design");
