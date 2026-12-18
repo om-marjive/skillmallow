@@ -532,3 +532,11 @@
 @container shelf (max-width: 610px) {
   .ss-install-actions { flex-direction:column-reverse; gap:4px }
 }
+
+.ss-risk { margin:12px 0; background:var(--ss-quiet); padding:13px 16px; border-radius:13px; font-size:14px; overflow-wrap:anywhere }
+.ss-risk>b { color:light-dark(#953b1a,#ffcb9a) }
+.ss-risk>div { padding-top:9px; margin-top:9px; border-top:1px solid var(--ss-line) }
+.ss-risk code { display:block; font-size:12px; color:var(--ss-muted); user-select:text }
+.ss-review-controls { display:flex; align-items:center; gap:14px; margin:17px 0; color:var(--ss-muted); font-size:14px }
+.ss-review-controls button { border-radius:19px; padding:9px 18px; font-weight:700; background:var(--ss-on); color:var(--ss-inverse) }
+.ss-review-controls button:disabled { opacity:.55; cursor:default }

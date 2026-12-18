@@ -98,6 +98,12 @@ On macOS, **on disk** counts the blocks allocated to regular files in decimal KB
 
 The total counts a shared file once by device and inode, even when several paths or agents reference it. Independent copies use space even when their instructions match. Folder amounts can overlap. Filesystem compression, snapshots and cloned blocks affect how much space deletion would free. Incomplete scans show a warning and a lower bound or an unavailable size. A scan checks up to 100,000 entries per skill folder and 500,000 across the library.
 
+## Review security
+
+Choose **Checks → Security → Scan skills** to review locations for the selected agent. Expand a finding for its relative file path and line number. The scan flags patterns such as direct download and execution, sensitive configuration access, recursive deletion, uploads and attempts to override instructions. Examples in documentation can trigger warnings. A clean scan cannot establish safety.
+
+Checks read up to 512 entries, 8 MiB of text and 50 findings per location, with a 1 MiB file limit. Binary files, nested links and Git history are skipped. Marketplace previews check the instructions alone. Review supporting files before letting an agent use the skill.
+
 ## Library checks
 
 Choose **Checks** beside the agent tabs. Choose an agent to see groups involving it, including the other agents in each comparison. Library search and starred filters do not hide findings. The built-in setting applies to both views.

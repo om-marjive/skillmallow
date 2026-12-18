@@ -3,6 +3,7 @@
 mod install;
 mod inventory;
 mod marketplace;
+mod security;
 mod source_check;
 #[cfg(windows)]
 mod win;
@@ -117,6 +118,7 @@ fn main() {
         .manage(install::Pending::default())
         .invoke_handler(tauri::generate_handler![
             scan_skills,
+            security::scan_security,
             install::review_install,
             install::install_skill,
             install::updates::skill_update,

@@ -1,3 +1,4 @@
+import {Findings} from './Security'
 import {bin,skillFolder} from './platform.mjs'
 import React, {createContext, useContext, useEffect, useRef, useState} from 'react'
 import {Icon, Mark} from './Icons'
@@ -86,6 +87,7 @@ function InstallDialog({request,api,finish,close}) {
       review.folders?<div className="ss-choices"><h3>Choose the skill folder</h3>
         {review.folders.map(path=><button key={path} onClick={()=>setFolder(path)}>{path||'Repository root'}<Icon name="right"/></button>)}
       </div>:<>
+        <Findings report={review.security} preview/>
         <details><summary>Review SKILL.md</summary><pre>{review.instructions}</pre></details>
         <details><summary>{review.files.length} {review.files.length===1?'file':'files'} · {formatBytes(review.files.reduce((n,f)=>n+f.size,0))}</summary>
           <pre>{review.files.map(f=>(review.folder?review.folder+'/':'')+f.path+(f.executable?' (executable)':'')).join('\n')}</pre>
@@ -135,6 +137,7 @@ function UpdateDialog({request,api,finish,close}) {
       !report.changes.length?<p role="status">This skill is up to date.</p>:<>
         <p><b>Update available</b> · {report.current.slice(0,10)} → {report.latest.slice(0,10)}</p>
         <details open><summary>File changes ({report.changes.length})</summary><pre>{report.changes.join('\n')}</pre></details>
+        <Findings report={report.security} preview/>
         <details><summary>Review new SKILL.md</summary><pre>{report.instructions}</pre></details>
         {report.blocked?<p className="ss-action-error">{report.blocked}</p>:
           <p>{loc.source==='Shared folder'&&'All agents sharing this folder will receive the update. '}The previous copy will be saved in .skillmallow-backups beside the skills folder.</p>}

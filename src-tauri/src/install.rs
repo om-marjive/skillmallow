@@ -76,6 +76,7 @@ pub struct Review {
     slug: String,
     name: String,
     files: Vec<File>,
+    security: crate::security::Report,
     instructions: String,
     destinations: Vec<Destination>,
 }
@@ -359,6 +360,7 @@ fn review(source: String, slug: String, folder: Option<String>, id: u64) -> Resu
         slug,
         name,
         files,
+        security: crate::security::instructions(&instructions),
         instructions,
         destinations,
     })))

@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Added local security checks for skill files and instruction warnings in install and update previews.
+
 - Review and apply GitHub updates to skills installed by SkillMallow. Local changes block replacement and the previous folder is retained.
 
 - Disable and re-enable personal or shared skill folders, with conflict checks before every move.

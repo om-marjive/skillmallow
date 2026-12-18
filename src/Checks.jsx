@@ -1,4 +1,5 @@
 import React from 'react'
+import Security from './Security'
 import {agents} from './inventory.mjs'
 import {Icon, Mark} from './Icons'
 
@@ -69,7 +70,7 @@ function Conflict({finding,open}) {
   </details>
 }
 
-export default function Checks({groups,links,conflicts,category,select,open,back,builtIns,include,scanning,partial}) {
+export default function Checks({security,items,agent,groups,links,conflicts,category,select,open,back,builtIns,include,scanning,partial}) {
   const sections={
     duplicates:{title:'Duplicates',entries:groups,Finding:Duplicate,empty:'No duplicate copies found.',
       description:'Separate copies of the same instructions. Linked folders and repeated OpenBot assignments count once.'},
@@ -78,6 +79,7 @@ export default function Checks({groups,links,conflicts,category,select,open,back
     conflicts:{title:'Conflicts',entries:conflicts,Finding:Conflict,empty:'No conflicting versions or differing copies found.',
       description:'Compare versions across agents and OpenBot workspaces. Different contents or sources are flagged for review.'}
   }
+  if(security)sections.security={title:'Security',description:'Look for sensitive file access, risky commands and attempts to override instructions. These patterns can miss risks or flag harmless examples. Review the source before trusting a skill.'}
   const current=sections[category]
   const {Finding}=current
   return <section className="ss-checks" aria-label="Library checks">
@@ -87,12 +89,12 @@ export default function Checks({groups,links,conflicts,category,select,open,back
     </div>
     <div className="ss-categories" role="group" aria-label="Check type">
       {Object.entries(sections).map(([key,section])=><button key={key} data-check={key}
-        onClick={()=>select(key)} aria-pressed={category===key}>{section.title} <span>{section.entries.length}</span></button>)}
+        onClick={()=>select(key)} aria-pressed={category===key}>{section.title} {section.entries&&<span>{section.entries.length}</span>}</button>)}
     </div>
     <p>{current.description}</p>
-    <div className="ss-findings" aria-live="polite">
+    {category==='security'?<Security items={items} agent={agent} scan={security} open={open}/>:<div className="ss-findings" aria-live="polite">
       {current.entries.map(g=><Finding key={g.key} finding={g} open={open}/>)}
       {!current.entries.length&&<p className="ss-check-empty">{scanning?'Checking skills…':partial?'No findings in the readable files. See scan warnings above.':current.empty}</p>}
-    </div>
+    </div>}
   </section>
 }

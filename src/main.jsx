@@ -22,6 +22,7 @@ if(isTauri()){
     review:(source,slug,folder)=>invoke('review_install',{source,slug,folder}),
     install:(id,agent)=>invoke('install_skill',{id,agent}),
     update:(id,source,expected)=>invoke('skill_update',{id,source,expected}),
+    security:id=>invoke('scan_security',{id}),
     enable:(id,enabled)=>invoke('set_skill_enabled',{id,enabled}),
     uninstall:id=>invoke('uninstall_skill',{id})
   }

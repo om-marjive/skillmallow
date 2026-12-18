@@ -2785,6 +2785,7 @@ dependencies = [
  "objc2-foundation",
  "percent-encoding",
  "pulldown-cmark",
+ "regex",
  "rusqlite",
  "serde",
  "serde-saphyr",

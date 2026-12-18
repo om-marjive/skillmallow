@@ -72,6 +72,13 @@ impl Target {
         })
     }
 
+    pub(crate) fn checked_files(&self) -> Result<(&Path, &Path), &'static str> {
+        if Self::capture(&self.dir).as_ref() != Some(self) {
+            return Err(STALE);
+        }
+        Ok((self.entry.parent().ok_or(STALE)?, &self.resolved))
+    }
+
     fn command(&self, action: Action) -> Result<Command, &'static str> {
         // Recheck the directory and file links as well as the physical file.
         if Self::capture(&self.dir).as_ref() != Some(self) {

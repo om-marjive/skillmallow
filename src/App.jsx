@@ -274,7 +274,7 @@ export default function App({demo,scan,manager,checkSource,openSkill,fetchBoard,
               <button className="ss-market-button" ref={marketButton} onClick={showMarket} title="Browse popular skills and apps on GitHub"><Icon name="store" size={18}/>Marketplace</button>
             </div>
           </div>
-          {checking?<Checks category={category} select={setCategory} links={visibleLinks} groups={visibleDuplicates} conflicts={visibleConflicts} open={open} back={()=>setChecking(false)} builtIns={builtIns}
+          {checking?<Checks security={manager?.security} items={items} agent={agent} category={category} select={setCategory} links={visibleLinks} groups={visibleDuplicates} conflicts={visibleConflicts} open={open} back={()=>setChecking(false)} builtIns={builtIns}
             include={()=>change({builtIns:!builtIns})} scanning={scanning} partial={!!(error||data.warnings.length)}/>:<>
           <div className="ss-tools">
             <label className="ss-search">
